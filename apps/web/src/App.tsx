@@ -1,20 +1,60 @@
-import { useState } from "react";
-import { messages, type Lang } from "./i18n";
+import { useEffect, useMemo, useState } from "react";
+import type { Meta } from "./api";
+import { Shell } from "./components/Shell";
+import { fill, initialLang, messages, saveLang, type Lang } from "./i18n";
+import { Home } from "./pages/Home";
+import { About, Feed, NotFound, Stats, Tokens } from "./pages/Lists";
+import { Token } from "./pages/Token";
+import { Wallet } from "./pages/Wallet";
+import { usePath } from "./router";
+import { UiContext } from "./ui";
 
-// Scaffold page only. The designed pages arrive with docs/DESIGN.md.
+function route(path: string, t: ReturnType<typeof messages>) {
+  const [, head, arg] = path.split("/");
+  const a = arg ? decodeURIComponent(arg) : "";
+  switch (head) {
+    case "":
+      return { page: <Home />, title: t.home.title };
+    case "w":
+      return { page: <Wallet key={a} address={a} />, title: fill(t.wallet.title, { address: a.slice(0, 6) + "…" + a.slice(-4) }) };
+    case "t":
+      return { page: <Token key={a} symbol={a} />, title: fill(t.token.title, { symbol: a }) };
+    case "tokens":
+      return { page: <Tokens />, title: t.tokens.title };
+    case "feed":
+      return { page: <Feed />, title: t.feed.title };
+    case "stats":
+      return { page: <Stats />, title: t.stats.title };
+    case "about":
+      return { page: <About />, title: t.about.title };
+    default:
+      return { page: <NotFound />, title: t.app.name };
+  }
+}
+
 export function App() {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const path = usePath();
   const t = messages(lang);
+
+  useEffect(() => {
+    fetch("/api/meta")
+      .then((r) => (r.ok ? (r.json() as Promise<Meta>) : null))
+      .then(setMeta)
+      .catch(() => setMeta(null));
+  }, []);
+  useEffect(() => saveLang(lang), [lang]);
+
+  const ui = useMemo(() => ({ lang, t, meta, setLang: setLangState }), [lang, t, meta]);
+  const { page, title } = route(path, t);
+  useEffect(() => {
+    document.title = title === t.app.name ? title : `${title} · ${t.app.name}`;
+  }, [title, t]);
+
   return (
-    <main lang={lang}>
-      <h1>{t.app.name}</h1>
-      <p>{t.app.tagline}</p>
-      <button type="button" onClick={() => setLang(lang === "en" ? "ms" : "en")}>
-        {t.nav.language}: {t.nav.languageName}
-      </button>
-      <footer>
-        <p>{t.disclaimer.full}</p>
-      </footer>
-    </main>
+    <UiContext.Provider value={ui}>
+      <Shell path={path}>{page}</Shell>
+    </UiContext.Provider>
   );
 }

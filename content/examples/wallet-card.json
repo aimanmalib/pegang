@@ -1,0 +1,9 @@
+{
+  "$comment": "Example card on the home page. Values are a recorded NVDAc holder reading from evidence/fixtures/positions.json (block 52041960); the wallet address is not shown.",
+  "symbol": "NVDAc",
+  "tokenUnits": "210.19713119",
+  "shareUnits": "210.31020454",
+  "eventsHeld": 1,
+  "eventsTotal": 1,
+  "block": "52041960"
+}

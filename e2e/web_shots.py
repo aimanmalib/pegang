@@ -1,0 +1,121 @@
+"""Browser check of the web app against the offline preview server (apps/api/src/web/preview.ts).
+
+Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc,
+/tokens, /feed, /stats, /about. Fails on console errors, horizontal overflow (also with a source note open after scrolling), or text
+below WCAG AA contrast. Screenshots go to the directory given as the first argument.
+
+Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parent.parent
+WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
+PAGES = [("home", "/"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("stats", "/stats"), ("about", "/about")]
+SHOT = {"home", "wallet", "token"}
+
+CONTRAST_JS = """
+() => {
+  const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return [0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]), m.length > 3 ? m[3] : 1]; };
+  const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; const a = c.match(/[\\d.]+/g).map(Number);
+    if (a.length < 4 || a[3] > 0.5) return c; } return 'rgb(255,255,255)'; };
+  const bad = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const s = getComputedStyle(el); const r = el.getBoundingClientRect();
+    if (s.visibility === 'hidden' || r.width === 0 || r.height <= 1 || s.clipPath !== 'none') continue;
+    const [lf, alpha] = lum(s.color); const [lb] = lum(bg(el)); const op = Number(s.opacity);
+    if (alpha < 1 || op < 1) continue;
+    const ratio = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+    const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && Number(s.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) bad.push(`${el.tagName}.${el.className}: ${ratio.toFixed(2)} "${el.textContent.trim().slice(0, 30)}"`);
+  }
+  return bad;
+}
+"""
+OVERFLOW_JS = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+CULPRIT_JS = """
+() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('body *')]
+  .filter((e) => e.getBoundingClientRect().right > w + 1).slice(-3).map((e) => `${e.tagName}.${e.className}`); }
+"""
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def main(out: Path) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    port = free_port()
+    tsx = REPO / "apps/api/node_modules/.bin/tsx"
+    server = subprocess.Popen([str(tsx), "src/web/preview.ts", str(port)], cwd=REPO / "apps/api", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    failures: list[str] = []
+    try:
+        for _ in range(60):
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+                break
+            except OSError:
+                time.sleep(0.5)
+        base = f"http://127.0.0.1:{port}"
+        with sync_playwright() as p:
+            runs = [
+                ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 1000}}),
+                ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
+                ("webkit-320", p.webkit, {**p.devices["iPhone 13"], "viewport": {"width": 320, "height": 640}}),
+            ]
+            for name, engine, ctx_opts in runs:
+                browser = engine.launch()
+                for lang in ("en", "ms"):
+                    ctx = browser.new_context(**ctx_opts)
+                    page = ctx.new_page()
+                    errors: list[str] = []
+                    page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
+                    page.on("pageerror", lambda x, e=errors: e.append(str(x)))
+                    for key, path in PAGES:
+                        page.goto(f"{base}{path}?lang={lang}", wait_until="networkidle")
+                        page.wait_for_selector("main h1, main .status")
+                        tag = f"{name}/{lang}{path}"
+                        if page.evaluate("document.documentElement.lang") != lang:
+                            failures.append(f"{tag}: html lang not {lang}")
+                        over = page.evaluate(OVERFLOW_JS)
+                        if over > 0:
+                            failures.append(f"{tag}: horizontal overflow {over}px {page.evaluate(CULPRIT_JS)}")
+                        bad = page.evaluate(CONTRAST_JS)
+                        if bad:
+                            failures.append(f"{tag}: contrast {bad[:3]}")
+                        if key in SHOT and name != "webkit-320":
+                            page.screenshot(path=str(out / f"pegang-{key}-{lang}-{name}.png"), full_page=True)
+                        if key == "wallet":
+                            page.evaluate("window.scrollTo(0, 400)")
+                            figs = page.locator("main details.fig summary")
+                            for i in range(figs.count()):
+                                figs.nth(i).click()
+                            over = page.evaluate(OVERFLOW_JS)
+                            if over > 0:
+                                failures.append(f"{tag}: overflow {over}px with source notes open")
+                            if name != "webkit-320":
+                                page.screenshot(path=str(out / f"pegang-wallet-sources-{lang}-{name}.png"), full_page=True)
+                    if errors:
+                        failures.append(f"{name}/{lang}: console errors {errors[:3]}")
+                    ctx.close()
+                browser.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+    print(json.dumps({"failures": failures, "shots": sorted(x.name for x in out.glob("pegang-*.png"))}, indent=1))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("AUTOPILOT_BUKTI_DIR", "shots"))))

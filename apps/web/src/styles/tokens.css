@@ -1,0 +1,35 @@
+/* Design tokens (docs/DESIGN.md). Every colour, face and space in app.css comes from here. */
+:root {
+  --paper: #f6f1e6;
+  --paper-deep: #ece4d2;
+  --ink: #1d1a15;
+  --ink-soft: #564e41;
+  --rule: #cdbfa3;
+  --rule-strong: #8f8062;
+  --green: #1f5a40;
+  --green-ink: #163f2d;
+  --green-wash: #e2eadf;
+  --rust: #8a3a12;
+  --rust-wash: #f2e1d2;
+
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+
+  --radius: 6px;
+  --measure: 68ch;
+  --page: 72rem;
+}

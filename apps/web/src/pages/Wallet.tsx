@@ -1,0 +1,138 @@
+import { useApi, type TokenPosition, type WalletView } from "../api";
+import { Status } from "../components/Shell";
+import { Ext, Figure } from "../components/Source";
+import { fill } from "../i18n";
+import { dateTime, fromRaw, isWallet, num, pct, short, usd } from "../format";
+import { Link } from "../router";
+import { useExplorer, useUi } from "../ui";
+
+export function Wallet({ address }: { address: string }) {
+  const { t } = useUi();
+  const valid = isWallet(address);
+  const load = useApi<WalletView>(valid ? `/api/w/${address}` : null);
+  if (!valid) return <Status text={t.wallet.invalid} tone="warn" />;
+
+  let body;
+  if (load.state === "loading") body = <Status text={t.meta.loading} />;
+  else if (load.state === "error") {
+    const text =
+      load.status === 429
+        ? fill(t.wallet.limited, { seconds: load.body?.retryAfterS ?? 60 })
+        : load.status === 400
+          ? t.wallet.invalid
+          : t.wallet.unavailable;
+    body = <Status text={text} tone="warn" />;
+  } else body = <Holdings view={load.data} />;
+
+  return (
+    <>
+      <p className="eyebrow">{t.app.name}</p>
+      <h1 className="addr-title">
+        <span className="sr-only">{fill(t.wallet.title, { address })}</span>
+        <span aria-hidden="true" className="mono">
+          {short(address)}
+        </span>
+      </h1>
+      {body}
+      <p className="small muted">{t.meta.noindex}</p>
+      <p>
+        <Link to="/">{t.wallet.another}</Link>
+      </p>
+    </>
+  );
+}
+
+function Holdings({ view }: { view: WalletView }) {
+  const { t } = useUi();
+  const n = view.tokens.length;
+  const summary = n === 0 ? t.wallet.summaryNone : n === 1 ? t.wallet.summaryOne : t.wallet.summary;
+  return (
+    <>
+      <p className="lead">{fill(summary, { block: view.block, count: n })}</p>
+      <div className="cards">
+        {view.tokens.map((p) => (
+          <Holding key={p.token} p={p} gap={view.prices[p.token.toLowerCase()]?.gap ?? null} block={view.block} symbol={view.symbols[p.token.toLowerCase()]?.symbol ?? short(p.token)} />
+        ))}
+      </div>
+      {n > 0 ? (
+        <div className="notes">
+          <p>{t.wallet.explainUnits}</p>
+          <p>{t.wallet.explainDividend}</p>
+          <p>{t.position.notCounted}</p>
+          <p>{t.wallet.passSoon}</p>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function priceLines(p: TokenPosition, t: ReturnType<typeof useUi>["t"], lang: ReturnType<typeof useUi>["lang"]) {
+  if (!p.price) return [t.wallet.noPrice];
+  const label = p.price.source === "reference" ? `${t.position.priceReference}: ${t.source.coinbase}` : `${t.position.pricePool}: ${t.source.gecko}`;
+  const at = p.price.at === null ? null : fill(t.source.read, { time: dateTime(lang, p.price.at) });
+  return [label, at, p.price.stale ? t.position.priceStale : null, t.source.computed];
+}
+
+function Holding({ p, gap, block, symbol }: { p: TokenPosition; gap: number | null; block: string; symbol: string }) {
+  const { t, lang } = useUi();
+  const ex = useExplorer();
+  const blockLine = (
+    <Ext href={ex.block(block)}>{fill(t.source.block, { block })}</Ext>
+  );
+  const contract = <Ext href={ex.token(p.token)}>{fill(t.source.contract, { address: short(p.token) })}</Ext>;
+  return (
+    <article className="cert">
+      <header className="cert-head">
+        <h2 className="cert-symbol">
+          <Link to={`/t/${symbol}`}>{symbol}</Link>
+        </h2>
+        {p.price?.stale ? <span className="tag warn">{t.position.priceStale}</span> : null}
+      </header>
+      <dl className="cert-grid">
+        <dt>{t.wallet.tokenUnits}</dt>
+        <dd>
+          <Figure className="numeral" value={num(lang, fromRaw(p.raw), 8)} lines={[t.source.balance, blockLine, contract]} />
+        </dd>
+        <dt>{t.wallet.shareUnits}</dt>
+        <dd>
+          <Figure className="numeral" value={num(lang, p.units, 8)} lines={[t.wallet.explainUnits, t.source.multiplier, blockLine]} />
+        </dd>
+        <dt>{t.wallet.value}</dt>
+        <dd>
+          <Figure className="numeral" value={p.valueUsd === null ? <span className="muted">{t.wallet.noPrice}</span> : usd(lang, p.valueUsd)} lines={priceLines(p, t, lang)} />
+        </dd>
+        <dt>{fill(t.wallet.eventsHeld, { held: p.eventsHeld, total: p.distributions })}</dt>
+        <dd>
+          <Figure
+            className="numeral"
+            value={p.dividendUnits === null ? <span className="muted">{t.position.historyUnavailable}</span> : num(lang, p.dividendUnits, 8)}
+            lines={[t.wallet.explainDividend, t.source.archive, contract]}
+          />
+          <span className="dd-sub">{t.wallet.dividendUnits}</span>
+        </dd>
+        {p.dividendValueUsd !== null ? (
+          <>
+            <dt>{t.wallet.dividendValue}</dt>
+            <dd>
+              <Figure className="numeral" value={usd(lang, p.dividendValueUsd)} lines={priceLines(p, t, lang)} />
+            </dd>
+          </>
+        ) : null}
+        <dt>{t.wallet.gap}</dt>
+        <dd>
+          <Figure
+            className="numeral"
+            value={gap === null ? <span className="muted">{t.wallet.noPrice}</span> : pct(lang, gap)}
+            lines={[`${t.position.pricePool}: ${t.source.gecko}`, `${t.position.priceReference}: ${t.source.coinbase}`, t.source.computed]}
+          />
+        </dd>
+      </dl>
+      {p.pending ? (
+        <p className="cert-note">{fill(t.wallet.pending, { date: dateTime(lang, p.pending.effectiveAt), units: num(lang, p.pending.unitsAfter, 8) })}</p>
+      ) : null}
+      <p className="cert-foot">
+        {t.wallet.proof}: {blockLine} · {contract}
+      </p>
+    </article>
+  );
+}
