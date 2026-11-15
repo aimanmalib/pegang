@@ -1,0 +1,28 @@
+# Heavy gate for pegang on Depot CI (remote runner). Triggered manually by the gate runner, not on push/PR.
+# Generated from the pnpm template (stack pnpm-web, folder ".") and extended with Foundry for contracts/.
+# pnpm is installed globally (npx does not put it on PATH for later steps).
+# No real secrets: synthetic values only. No network calls to Base or other RPCs from tests (offline fixtures).
+name: gerbang
+on: workflow_dispatch
+jobs:
+  gerbang:
+    runs-on: depot-ubuntu-24.04-4
+    timeout-minutes: 30
+    env:
+      NO_COLOR: "1"
+      CI: "1"
+      TERM: dumb
+      PEGANG_OFFLINE: "1"
+      PEGANG_SESSION_SECRET: synthetic-gate-secret-not-used-in-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: npm i -g pnpm@12.9.1 && pnpm install --frozen-lockfile
+      - run: bash scripts/gerbang-ujian.sh
