@@ -106,3 +106,23 @@ export function recordedLogs(fx: SpikeFixture): Rpc {
     },
   };
 }
+
+export interface RecordedHolder {
+  symbol: string;
+  token: `0x${string}`;
+  holder: `0x${string}`;
+  block: number;
+  before: string;
+  after: string;
+  raw: string;
+  balanceOfUIBefore: string;
+  balanceOfUIAt: string;
+}
+export interface PositionsFixture {
+  measuredAt: string;
+  holders: RecordedHolder[];
+  geckoTerminalMulti: { url: string; status: number; body: unknown };
+}
+/** Real holders around each vector block and one GeckoTerminal answer (scripts/spike/record-positions.mjs). */
+export const loadPositions = (): PositionsFixture =>
+  JSON.parse(readFileSync(evidence("fixtures/positions.json"), "utf8")) as PositionsFixture;

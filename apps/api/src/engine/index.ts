@@ -1,8 +1,9 @@
-// Engine wiring: config values in, two non-overlapping timers out (token sync, multiplier poll).
+// Engine wiring: config values in, three non-overlapping timers out (token sync, multiplier poll, pool prices).
 import { loadConfig } from "../config.js";
 import type { FetchJson } from "./coinbase.js";
 import { pollMultipliers, syncTokens, type PollResult } from "./cycle.js";
-import type { Db } from "./db.js";
+import { monitoredTokens, type Db } from "./db.js";
+import { pollPrices, type HttpGet, type PriceCycle, type PriceLimits } from "./prices.js";
 import type { ChainReaders } from "./history.js";
 import type { EngineConfig, Hex } from "./types.js";
 
@@ -11,7 +12,8 @@ export interface MainnetConfig {
   multicall3: Hex;
   coinbaseApi: string;
   rpc: { primary: string; logs: string; headFallbacks: string[] };
-  selectors: Record<"multiplier" | "newUIMultiplier" | "effectiveAt", Hex>;
+  selectors: Record<"multiplier" | "newUIMultiplier" | "effectiveAt" | "balanceOf", Hex>;
+  geckoTerminalApi: string;
   topics: Record<"UIMultiplierUpdated", Hex>;
 }
 
@@ -22,6 +24,10 @@ export interface EngineLimits {
   coinbase_max_pages: number;
   aggregate3_max_calls: number;
   bootstrap_tokens_per_cycle: number;
+  price_poll_interval_s: number;
+  price_max_addresses_per_call: number;
+  price_max_calls_per_cycle: number;
+  price_stop_after_refusal_s: number;
 }
 
 export function engineConfig(mainnet: MainnetConfig, limits: EngineLimits): EngineConfig {
@@ -30,10 +36,19 @@ export function engineConfig(mainnet: MainnetConfig, limits: EngineLimits): Engi
     multiplierSelector: mainnet.selectors.multiplier,
     newUIMultiplierSelector: mainnet.selectors.newUIMultiplier,
     effectiveAtSelector: mainnet.selectors.effectiveAt,
+    balanceOfSelector: mainnet.selectors.balanceOf,
     multicall3: mainnet.multicall3,
     uiMultiplierUpdatedTopic: mainnet.topics.UIMultiplierUpdated,
     dividendLikeMaxPct: limits.dividend_like_max_pct,
     aggregate3MaxCalls: limits.aggregate3_max_calls,
+  };
+}
+
+export function priceLimits(limits: EngineLimits): PriceLimits {
+  return {
+    maxPerCall: limits.price_max_addresses_per_call,
+    maxCalls: limits.price_max_calls_per_cycle,
+    stopAfterRefusalS: limits.price_stop_after_refusal_s,
   };
 }
 
@@ -43,20 +58,24 @@ export function loadEngineSettings(): { mainnet: MainnetConfig; limits: EngineLi
   return { mainnet, limits, cfg: engineConfig(mainnet, limits) };
 }
 
+type Task = "tokens" | "multipliers" | "prices";
+
 export interface EngineDeps {
   db: Db;
   readers: ChainReaders;
   fetchJson: FetchJson;
+  httpGet: HttpGet;
   mainnet: MainnetConfig;
   limits: EngineLimits;
   onPoll?: (r: PollResult) => void;
-  onError?: (task: "tokens" | "multipliers", e: unknown) => void;
+  onPrices?: (r: PriceCycle) => void;
+  onError?: (task: Task, e: unknown) => void;
 }
 
-/** Runs both cycles once immediately, then on their intervals. A cycle never overlaps itself. Returns stop(). */
+/** Runs every cycle once immediately, then on their intervals. A cycle never overlaps itself. Returns stop(). */
 export function startEngine(d: EngineDeps): () => void {
   const cfg = engineConfig(d.mainnet, d.limits);
-  const guard = (task: "tokens" | "multipliers", fn: () => Promise<void>) => {
+  const guard = (task: Task, fn: () => Promise<void>) => {
     let busy = false;
     return async () => {
       if (busy) return;
@@ -77,8 +96,14 @@ export function startEngine(d: EngineDeps): () => void {
     const r = await pollMultipliers(d.db, d.readers, cfg, d.limits.bootstrap_tokens_per_cycle, new Date());
     d.onPoll?.(r);
   });
-  void tokens().then(multipliers);
+  const prices = guard("prices", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const r = await pollPrices(d.db, d.httpGet, d.mainnet.geckoTerminalApi, monitoredTokens(d.db), priceLimits(d.limits), now);
+    d.onPrices?.(r);
+  });
+  void tokens().then(() => Promise.all([multipliers(), prices()]));
   const timers = [
+    setInterval(prices, d.limits.price_poll_interval_s * 1000),
     setInterval(tokens, d.limits.token_sync_interval_s * 1000),
     setInterval(multipliers, d.limits.multiplier_poll_interval_s * 1000),
   ];

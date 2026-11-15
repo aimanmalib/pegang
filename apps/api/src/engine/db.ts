@@ -1,5 +1,7 @@
 // SQLite store for the engine. Big integers (multipliers, blocks) are stored as decimal text to keep full precision.
 import Database from "better-sqlite3";
+import { POSITION_SCHEMA } from "./position-store.js";
+import { PRICE_SCHEMA } from "./prices.js";
 import type { Hex, MultiplierChange, TokenReading } from "./types.js";
 
 export type Db = Database.Database;
@@ -43,7 +45,7 @@ CREATE TABLE IF NOT EXISTS multiplier_changes (
 export function openDb(path: string): Db {
   const db = new Database(path);
   db.pragma("journal_mode = WAL");
-  db.exec(SCHEMA);
+  db.exec(SCHEMA + PRICE_SCHEMA + POSITION_SCHEMA);
   return db;
 }
 

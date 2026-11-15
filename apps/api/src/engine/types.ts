@@ -8,6 +8,7 @@ export interface EngineConfig {
   multiplierSelector: Hex;
   newUIMultiplierSelector: Hex;
   effectiveAtSelector: Hex;
+  balanceOfSelector: Hex;
   multicall3: Hex;
   uiMultiplierUpdatedTopic: Hex;
   /** config/limits.json engine.dividend_like_max_pct */
