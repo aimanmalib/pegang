@@ -1,0 +1,14 @@
+{
+  "chainId": 8453,
+  "network": "base-mainnet",
+  "wallets": {
+    "attester": "0x6A15f27c0cDf494115C1747aCDCc01cD07775e8E",
+    "deployer": "0xFaCbE4B460931876bdab31D19E610a2242a19BfD"
+  },
+  "builderCode": {
+    "code": "bc_odn9ipy6",
+    "wallet": "0x6A15f27c0cDf494115C1747aCDCc01cD07775e8E",
+    "registeredAt": "2026-11-15T19:20:00Z",
+    "source": "POST https://api.base.dev/v1/agents/builder-codes"
+  }
+}
