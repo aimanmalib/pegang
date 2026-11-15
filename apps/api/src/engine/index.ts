@@ -1,0 +1,86 @@
+// Engine wiring: config values in, two non-overlapping timers out (token sync, multiplier poll).
+import { loadConfig } from "../config.js";
+import type { FetchJson } from "./coinbase.js";
+import { pollMultipliers, syncTokens, type PollResult } from "./cycle.js";
+import type { Db } from "./db.js";
+import type { ChainReaders } from "./history.js";
+import type { EngineConfig, Hex } from "./types.js";
+
+export interface MainnetConfig {
+  history_start_block: number;
+  multicall3: Hex;
+  coinbaseApi: string;
+  rpc: { primary: string; logs: string; headFallbacks: string[] };
+  selectors: Record<"multiplier" | "newUIMultiplier" | "effectiveAt", Hex>;
+  topics: Record<"UIMultiplierUpdated", Hex>;
+}
+
+export interface EngineLimits {
+  dividend_like_max_pct: number;
+  token_sync_interval_s: number;
+  multiplier_poll_interval_s: number;
+  coinbase_max_pages: number;
+  aggregate3_max_calls: number;
+  bootstrap_tokens_per_cycle: number;
+}
+
+export function engineConfig(mainnet: MainnetConfig, limits: EngineLimits): EngineConfig {
+  return {
+    historyStartBlock: BigInt(mainnet.history_start_block),
+    multiplierSelector: mainnet.selectors.multiplier,
+    newUIMultiplierSelector: mainnet.selectors.newUIMultiplier,
+    effectiveAtSelector: mainnet.selectors.effectiveAt,
+    multicall3: mainnet.multicall3,
+    uiMultiplierUpdatedTopic: mainnet.topics.UIMultiplierUpdated,
+    dividendLikeMaxPct: limits.dividend_like_max_pct,
+    aggregate3MaxCalls: limits.aggregate3_max_calls,
+  };
+}
+
+export function loadEngineSettings(): { mainnet: MainnetConfig; limits: EngineLimits; cfg: EngineConfig } {
+  const mainnet = loadConfig<MainnetConfig>("mainnet");
+  const limits = loadConfig<{ engine: EngineLimits }>("limits").engine;
+  return { mainnet, limits, cfg: engineConfig(mainnet, limits) };
+}
+
+export interface EngineDeps {
+  db: Db;
+  readers: ChainReaders;
+  fetchJson: FetchJson;
+  mainnet: MainnetConfig;
+  limits: EngineLimits;
+  onPoll?: (r: PollResult) => void;
+  onError?: (task: "tokens" | "multipliers", e: unknown) => void;
+}
+
+/** Runs both cycles once immediately, then on their intervals. A cycle never overlaps itself. Returns stop(). */
+export function startEngine(d: EngineDeps): () => void {
+  const cfg = engineConfig(d.mainnet, d.limits);
+  const guard = (task: "tokens" | "multipliers", fn: () => Promise<void>) => {
+    let busy = false;
+    return async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        await fn();
+      } catch (e) {
+        d.onError?.(task, e);
+      } finally {
+        busy = false;
+      }
+    };
+  };
+  const tokens = guard("tokens", async () => {
+    await syncTokens(d.db, d.fetchJson, d.mainnet.coinbaseApi, d.limits.coinbase_max_pages, new Date());
+  });
+  const multipliers = guard("multipliers", async () => {
+    const r = await pollMultipliers(d.db, d.readers, cfg, d.limits.bootstrap_tokens_per_cycle, new Date());
+    d.onPoll?.(r);
+  });
+  void tokens().then(multipliers);
+  const timers = [
+    setInterval(tokens, d.limits.token_sync_interval_s * 1000),
+    setInterval(multipliers, d.limits.multiplier_poll_interval_s * 1000),
+  ];
+  return () => timers.forEach(clearInterval);
+}

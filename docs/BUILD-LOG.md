@@ -5,3 +5,4 @@
 - 2026-11-15 P0c: read-only spike re-verified PRD 4.2 on Base mainnet (selectors, precompile, Multicall3 reads, Coinbase API); three multiplier vectors (NVDAc, PMc, SANc) with recorded RPC fixtures and an offline replay test; event page unchanged.
 - 2026-11-15 P0d: pnpm workspaces (api, web), strict TS, eslint, vitest, Foundry with pinned submodules, config and i18n files, i18n and forbidden-phrase tests, heavy gate script, licenses (ADR 0002).
 - 2026-11-15 P0e: post 1 draft (held) with a fact check tying each number to recorded evidence, GeckoTerminal holder-count script, Apply answers and an owner post-kit page generator (ADR 0003).
+- 2026-11-15 P1a: engine token sync (Coinbase API to SQLite), multiplier history by archive bisection, aggregate3 poll with exact-block catch-up and log check, distribution/ratio classification; three vectors exact offline, sabotage red (ADR 0004).
