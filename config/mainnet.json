@@ -52,5 +52,6 @@
     "at": "2026-11-15T19:19:09.540Z",
     "block": 57899890,
     "by": "scripts/spike/spike.mjs"
-  }
+  },
+  "history_start_block": 48000000
 }

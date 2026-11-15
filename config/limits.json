@@ -1,7 +1,12 @@
 {
   "$comment": "Thresholds, rate limits, model names and notice caps. Code reads these values; it does not hard-code them.",
   "engine": {
-    "dividend_like_max_pct": 5
+    "dividend_like_max_pct": 5,
+    "token_sync_interval_s": 600,
+    "multiplier_poll_interval_s": 300,
+    "coinbase_max_pages": 50,
+    "aggregate3_max_calls": 150,
+    "bootstrap_tokens_per_cycle": 6
   },
   "language": {
     "forbiddenPhrases": [
