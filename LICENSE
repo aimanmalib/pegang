@@ -1,0 +1,7 @@
+Copyright (c) 2026 The Pegang authors. All rights reserved.
+
+Except where stated otherwise, the contents of this repository may not be copied, modified, or distributed
+without written permission from the authors.
+
+The smart contracts in contracts/ (excluding third-party code in contracts/lib/) are licensed under the
+MIT License; see contracts/LICENSE. Third-party code keeps its own license.
