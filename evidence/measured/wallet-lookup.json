@@ -1,0 +1,70 @@
+{
+ "measuredAt": "2026-11-15T21:42:21.603Z",
+ "script": "scripts/measure/wallet-lookup.mjs",
+ "base": "pegang-api container on the host network (no CDN, no public route)",
+ "headBlock": "57942815",
+ "sampleSource": "recorded holders in evidence/fixtures/positions.json",
+ "tokensRead": 72,
+ "target": {
+  "metric": "p95 cold /api/w, wallets holding >= 3 tokens",
+  "maxMs": 4000
+ },
+ "all": {
+  "n": 6,
+  "p50": 944,
+  "p95": 1121,
+  "max": 1121
+ },
+ "threePlus": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "max": null
+ },
+ "failed": 0,
+ "note": "Wallets holding 3 or more tokens are found through a recent Transfer log query. When this run was made every public host in config/mainnet.json refused that query (HTTP 403 or 429), so the sample is the recorded holders and the 3-token figure is still open.",
+ "runs": [
+  {
+   "wallet": "0x8e74…4f70",
+   "status": 200,
+   "ms": 1121,
+   "tokens": 1,
+   "block": "57942738"
+  },
+  {
+   "wallet": "0x6066…d33b",
+   "status": 200,
+   "ms": 991,
+   "tokens": 1,
+   "block": "57942754"
+  },
+  {
+   "wallet": "0x3969…a9c6",
+   "status": 200,
+   "ms": 823,
+   "tokens": 1,
+   "block": "57942770"
+  },
+  {
+   "wallet": "0x9048…e938",
+   "status": 200,
+   "ms": 725,
+   "tokens": 1,
+   "block": "57942785"
+  },
+  {
+   "wallet": "0xe531…e7df",
+   "status": 200,
+   "ms": 944,
+   "tokens": 1,
+   "block": "57942799"
+  },
+  {
+   "wallet": "0xa571…d72d",
+   "status": 200,
+   "ms": 1032,
+   "tokens": 1,
+   "block": "57942815"
+  }
+ ]
+}

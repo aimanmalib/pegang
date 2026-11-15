@@ -10,7 +10,7 @@ export function walletSection(m) {
     '## Wallet lookup, cold',
     '',
     `Measured ${m.measuredAt} at Base block ${m.headBlock} by \`${m.script}\` against the ${m.base}.`,
-    `Engine had read ${m.tokensRead} tokens. Each sample wallet was looked up once (no cache).`,
+    `Engine had read ${m.tokensRead} tokens. Sample: ${m.sampleSource}. Each wallet was looked up once (cold unless noted).`,
     '',
     '| Sample | Lookups | p50 | p95 | Max |',
     '| --- | --- | --- | --- | --- |',
@@ -19,6 +19,7 @@ export function walletSection(m) {
     '',
     `Target: ${m.target.metric} at most ${fmt(m.target.maxMs)}. Result: ${m.threePlus.n === 0 ? 'no sampled wallet held 3 or more tokens' : pass ? 'met' : 'not met'}.`,
     `Failed lookups: ${m.failed}.`,
+    ...(m.note ? ['', m.note] : []),
     '',
   ].join('\n');
 }

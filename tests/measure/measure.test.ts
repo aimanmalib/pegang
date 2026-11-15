@@ -39,10 +39,14 @@ describe("measure helpers", () => {
       all: { n: 3, p50: 900, p95: 5000, max: 5000 },
       threePlus: { n: 2, p50: 1000, p95: 1500, max: 1500 },
       failed: 0,
+      sampleSource: "fixture wallets",
+      note: "Fixture note.",
     };
     const s = walletSection(m) as string;
     expect(s).toContain("| Wallets holding 3 or more tokens | 2 | 1.00 s | 1.50 s | 1.50 s |");
     expect(s).toContain("Result: met.");
+    expect(s).toContain("Sample: fixture wallets.");
+    expect(s).toContain("Fixture note.");
     expect(walletSection({ ...m, threePlus: { n: 1, p50: 4500, p95: 4500, max: 4500 } })).toContain("Result: not met.");
     expect(walletSection({ ...m, threePlus: { n: 0, p50: null, p95: null, max: null } })).toContain("no sampled wallet held 3 or more tokens");
   });
