@@ -49,6 +49,7 @@ function Holdings({ view }: { view: WalletView }) {
   return (
     <>
       <p className="lead">{fill(summary, { block: view.block, count: n })}</p>
+      {view.pendingTokens > 0 ? <p className="small">{fill(t.wallet.pending, { count: view.pendingTokens })}</p> : null}
       <div className="cards">
         {view.tokens.map((p) => (
           <Holding key={p.token} p={p} gap={view.prices[p.token.toLowerCase()]?.gap ?? null} block={view.block} symbol={view.symbols[p.token.toLowerCase()]?.symbol ?? short(p.token)} />

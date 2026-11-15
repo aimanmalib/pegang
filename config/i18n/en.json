@@ -92,6 +92,7 @@
     "summary": "At block {block} this wallet holds {count} tokenized stock tokens monitored by Pegang.",
     "summaryOne": "At block {block} this wallet holds 1 tokenized stock token monitored by Pegang.",
     "summaryNone": "At block {block} this wallet holds none of the tokenized stock tokens monitored by Pegang.",
+    "pending": "History is still being read for {count} of the monitored tokens. Holdings of those tokens are not shown yet.",
     "tokenUnits": "Token units",
     "shareUnits": "Share-equivalent units",
     "value": "Value",

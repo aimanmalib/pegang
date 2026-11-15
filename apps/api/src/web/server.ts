@@ -8,7 +8,7 @@ import type { Hex } from "../engine/types.js";
 import type { LookupResult } from "../wallet/lookup.js";
 import { clientResolver, mintBlocked, type TrustConfig } from "./client.js";
 import { priceView } from "../engine/prices.js";
-import { feed, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
+import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
   db: Db;
@@ -72,7 +72,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     const all = symbolMap(d.db);
     const symbols = Object.fromEntries(held.filter((a) => all[a]).map((a) => [a, all[a]]));
     const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex)]));
-    return { ...result.value, symbols, prices };
+    return { ...result.value, symbols, prices, pendingTokens: pendingHistory(d.db) };
   });
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

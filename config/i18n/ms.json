@@ -92,6 +92,7 @@
     "summary": "Pada blok {block} dompet ini memegang {count} token saham bertoken yang dipantau Pegang.",
     "summaryOne": "Pada blok {block} dompet ini memegang 1 token saham bertoken yang dipantau Pegang.",
     "summaryNone": "Pada blok {block} dompet ini tidak memegang mana-mana token saham bertoken yang dipantau Pegang.",
+    "pending": "Sejarah masih dibaca bagi {count} token yang dipantau. Pegangan token itu belum dipaparkan.",
     "tokenUnits": "Unit token",
     "shareUnits": "Unit setara saham",
     "value": "Nilai",

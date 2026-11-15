@@ -53,6 +53,8 @@ export interface WalletView {
   tokens: TokenPosition[];
   symbols: Record<string, { symbol: string; name: string }>;
   prices: Record<string, PriceView>;
+  /** Monitored tokens whose history is still being read; their holdings are not in `tokens` yet. */
+  pendingTokens: number;
 }
 export interface Meta {
   mintNotice: boolean;

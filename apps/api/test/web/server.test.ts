@@ -100,10 +100,26 @@ describe("web server", () => {
     expect(ok.headers["x-robots-tag"]).toBe("noindex");
     expect(ok.json().symbols).toEqual({ [TOKEN]: { symbol: "NVDAc", name: "Fixture Corp" } });
     expect(ok.json().prices[TOKEN]).toMatchObject({ gap: null });
+    expect(ok.json().pendingTokens).toBe(0);
     await app.inject(`/api/w/${WALLET}`);
     const limited = await app.inject(`/api/w/${WALLET}`);
     expect(limited.statusCode).toBe(429);
     expect(Number(limited.headers["retry-after"])).toBeGreaterThan(0);
+  });
+
+  it("counts monitored tokens whose history is not read yet, and reports health", async () => {
+    const db = seeded();
+    const other = "0xb2000000000000000000000000000000000000aa" as Hex;
+    upsertTokens(
+      db,
+      [{ address: other, symbol: "AAPLc", name: "Fixture Two", decimals: 8, first_mint_date: null, api_multiplier: null, nav_price: null, nav_price_updated_at: null, paused_features: null, monitored: 1 }],
+      "2026-11-15T00:00:00Z",
+    );
+    const app = await server({ db });
+    expect((await app.inject(`/api/w/${WALLET}`)).json().pendingTokens).toBe(1);
+    const health = await app.inject("/api/health");
+    expect(health.json()).toEqual({ status: "ok", tokens: 2 });
+    expect(health.headers["cache-control"]).toBe("no-store");
   });
 
   it("returns 503 when the chain read fails", async () => {

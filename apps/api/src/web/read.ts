@@ -143,6 +143,12 @@ export interface Stats {
   notices: number | null;
 }
 
+/** Monitored tokens whose one-time history is not read yet: a wallet lookup cannot show them until it is. */
+export function pendingHistory(db: Db): number {
+  const sql = "SELECT count(*) AS n FROM tokens t WHERE t.monitored = 1 AND NOT EXISTS (SELECT 1 FROM token_state s WHERE s.address = t.address)";
+  return (db.prepare(sql).get() as { n: number }).n;
+}
+
 export function stats(db: Db): Stats {
   const one = <T>(sql: string) => db.prepare(sql).get() as T;
   const kinds = db.prepare("SELECT kind, count(*) AS n FROM multiplier_changes GROUP BY kind").all() as { kind: string; n: number }[];
