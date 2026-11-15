@@ -15,6 +15,7 @@ step typecheck;       pnpm typecheck
 step "unit (api)";    pnpm --filter api test
 step "unit (repo)";   pnpm test
 step "spike replay";  pnpm test:spike
+step "bip scripts";   pnpm test:bip
 step "web build";     pnpm --filter web build
 
 step foundry

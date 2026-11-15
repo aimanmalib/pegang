@@ -11,5 +11,22 @@
   },
   "disclaimer": {
     "full": "Pegang ialah alat maklumat bebas. Ia tidak bergabung dengan atau disokong oleh Coinbase, Base, atau mana-mana syarikat yang sahamnya dirujuk. Holder Pass menunjukkan bahawa sesebuah dompet memegang token ketika pas itu dikeluarkan. Ia tidak memberi apa-apa hak dalam mana-mana syarikat dan tiada nilai kewangan. Pegang tidak berdagang, tidak menyimpan dana, dan tidak memberi nasihat pelaburan. Saham bertoken Coinbase hanya tersedia kepada orang di bidang kuasa yang layak di luar Amerika Syarikat."
+  },
+  "ownerPage": {
+    "title": "Pegang: pos dan jawapan borang",
+    "held": "TAHAN: belum dilepaskan. Jangan kepos atau hantar apa-apa dari halaman ini.",
+    "post": "Pos {n}: {topic}",
+    "target": "Tarikh sasaran (MYT): {date}",
+    "noTarget": "Tarikh sasaran: bersama hantaran",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "chars": "{count} aksara",
+    "media": "Media",
+    "status": "Status",
+    "apply": "Jawapan borang Apply",
+    "applyNote": "Nama penuh, e-mel dan X handle: isi sendiri.",
+    "optional": "Pilihan",
+    "bankr": "Kumpulan Telegram Bankr (pautan dari laman Quest)",
+    "generated": "Dijana {time}"
   }
 }

@@ -1,6 +1,16 @@
 {
   "$comment": "Build-in-public post schedule. Target dates are MYT and move with what is actually live. Post text lives in docs/bip/.",
   "timezone": "Asia/Kuala_Lumpur",
+  "rules": {
+    "maxChars": 270,
+    "maxThread": 3,
+    "requiredTags": ["@buildonbase", "#StocksMaxxing"],
+    "dayPrefix": "Day ",
+    "numberLocale": "en-US"
+  },
+  "communities": {
+    "bankr": "https://t.me/+978n2C5uky5iM2Vl"
+  },
   "posts": [
     { "n": 1, "target": "2026-11-17", "topic": "start" },
     { "n": 2, "target": "2026-11-19", "topic": "multiplier-facts" },
