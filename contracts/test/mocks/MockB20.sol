@@ -37,3 +37,23 @@ contract ShortDataB20 {
         }
     }
 }
+
+/// @notice Hostile variant: balanceOf tries to call back into another contract before answering.
+/// @dev Not declared view, so a plain call succeeds while a staticcall cannot change state.
+contract ReentrantB20 {
+    address public target;
+    bytes public payload;
+    uint256 public calls;
+
+    function arm(address target_, bytes calldata payload_) external {
+        target = target_;
+        payload = payload_;
+    }
+
+    function balanceOf(address) external returns (uint256) {
+        ++calls;
+        (bool ok,) = target.call(payload);
+        require(ok, "callback failed");
+        return 1;
+    }
+}

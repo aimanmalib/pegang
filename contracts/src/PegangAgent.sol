@@ -29,6 +29,7 @@ contract PegangAgent is Ownable2Step {
     event Notice(uint256 indexed id, address indexed token, uint8 indexed kind, bytes32 dataHash, string uri);
     event AttesterChanged(address indexed previousAttester, address indexed newAttester);
 
+    error RenounceDisabled();
     error NotAttester();
     error NotAttesterOrOwner();
     error NoCode(address token);
@@ -85,6 +86,11 @@ contract PegangAgent is Ownable2Step {
     function setAttester(address newAttester) external onlyOwner {
         emit AttesterChanged(attester, newAttester);
         attester = newAttester;
+    }
+
+    /// @notice Disabled. Without an owner the attester could never be replaced after a key leak.
+    function renounceOwnership() public pure override {
+        revert RenounceDisabled();
     }
 
     function _list(address token, string calldata symbol) private {

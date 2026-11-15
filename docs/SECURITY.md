@@ -1,0 +1,111 @@
+# Security
+
+Pegang is a read-only agent for existing holders of tokenized stocks on Base, with two small contracts:
+`PegangAgent` (token registry and notice log) and `PegangPass` (free, non-transferable holder pass and dividend
+receipts). This file covers the contracts. API, session and privacy sections are added when those parts ship.
+
+This is a written self-review by the builder. It is not an external audit, and Pegang makes no claim of being audited.
+
+## What Pegang does not do
+
+- It does not trade. There is no swap, no buy or sell button, no order routing and no link to a trading venue.
+- It does not hold anything. Neither contract has a `payable` function, a `receive` or `fallback` function, or any
+  transfer of tokens. No function moves value. Holders never approve Pegang to spend anything.
+- It does not issue a token, sell anything or take royalties. The pass is free and cannot be transferred or sold.
+- It does not give advice. No ratings, price targets, forecasts or suggestions to buy, sell or hold.
+- It does not claim rights. A pass records that an address held a nonzero token balance when it joined; it is not a
+  share, a vote or any relationship with the issuer, Coinbase or Base.
+- It does not upgrade. There is no proxy, no `delegatecall` and no `selfdestruct`. A fix means a new deployment.
+
+## Contract scope
+
+| Contract | Source | Owner powers | Attester powers |
+|---|---|---|---|
+| `PegangAgent` | `contracts/src/PegangAgent.sol` | `setAttester`, `unlist`, `list`/`listMany`, two-step ownership transfer | `list`/`listMany`, `post` |
+| `PegangPass` | `contracts/src/PegangPass.sol` | `setBaseURI`, two-step ownership transfer | signs receipts checked by `collect` (no transaction) |
+
+Ownership uses OpenZeppelin `Ownable2Step`. `renounceOwnership` is disabled in both contracts (it reverts with
+`RenounceDisabled`), because a contract without an owner could never replace a leaked attester key
+(`docs/decisions/0009-security-self-review.md`).
+
+The owner cannot move, burn or alter a holder's pass or club memberships. `unlist` only stops new joins for that
+token; existing memberships stay.
+
+## Keys and what a leak means
+
+Two keys exist, both generated on the host and never stored in the repository, image, logs or browser code.
+
+**Attester key leaked** (hot key used by the agent container). Until it is replaced, whoever holds it can:
+
+- post false notices for listed tokens and false weekly reports;
+- list any contract that has code, so a fake "club" can appear on chain (joining it still needs a balance of that
+  contract, and the site only shows tokens from the Coinbase token list);
+- sign false dividend receipts. A receipt moves no value; it only increments `receiptCount` and emits an event.
+
+It cannot touch passes, move tokens or take funds; there are none.
+
+Replacement steps:
+
+1. Owner calls `PegangAgent.setAttester(newKey)`. From that block, every signature by the old key fails in
+   `collect` and the old key can no longer post or list.
+2. Owner calls `unlist` for any contract listed by the leaked key.
+3. Update the attester entry in the host secrets file and restart the agent container.
+4. Notices posted with the old key after the leak can be told apart: their `dataHash` does not match any canonical
+   document Pegang serves. Legitimate receipts that were signed but not collected are signed again with the new key.
+
+Setting the attester to `address(0)` is the emergency stop: posting, agent listing and every receipt are refused.
+
+**Owner key leaked** (deployer key, used only by the deploy script). The holder could do everything above (by setting
+an attester), change the metadata base URI and transfer ownership to itself. It still cannot touch passes or tokens.
+Recovery is a new deployment and pointing `config/mainnet.json` at it; the old contracts stay readable.
+
+## Known limitations
+
+- **Balance is checked when joining, not continuously.** An address that borrows a token for one block can take a pass
+  and join that club. A club membership is not removed when the balance later drops to zero. Club sizes on chain mean
+  "addresses that held a nonzero balance when they joined"; Pegang's wallet pages read live balances.
+- **Addresses, not people.** One person can hold several addresses and take several passes.
+- **Forced ether.** No function accepts ether, but ether can still be forced into any address (for example by another
+  contract's `selfdestruct`). It could never be withdrawn. Invariant tests cover every callable path, not forced
+  transfers.
+- **Listed tokens are trusted for gas.** The balance check is a `staticcall`, so a hostile token cannot change any
+  state during it, but it can make the caller's transaction run out of gas. Only the owner or attester can list, and
+  only tokens with code.
+- **Receipts rest on the signer.** `collect` checks the pass, the deadline, the replay key `(holder, token,
+  updateBlock)` and the attester signature. It does not check club membership or current balance; the agent is designed to sign
+  only for addresses whose archived balance before the update was nonzero.
+- **Notice URIs are untrusted text.** `post` stores any string. Clients treat it as text and verify `dataHash`
+  against the document.
+- **Precompile reads.** B20 tokens are precompiles. Whether a contract can read their balances is checked by a
+  read-only simulation on mainnet before the pass is offered; if it fails, the pass is not launched.
+
+## Self-review checklist
+
+Each item names the code that enforces it and the tests that fail if it is removed. Test paths are under
+`contracts/test/`. Line coverage of `contracts/src` is checked in the repository gate against
+`config/limits.json` `gate.contractLineCoverageMinPct`.
+
+| # | Property | Enforced in | Tests |
+|---|---|---|---|
+| 1 | No ether accepted, no value moved | no `payable`, `receive`, `fallback` (also checked by the project gate) | `PegangInvariant.t.sol:182` `invariant_noEther`; `PegangPass.t.sol:285`, `PegangAgent.t.sol:208` `test_rejectsEther` |
+| 2 | One pass per address | `PegangPass.mint` `AlreadyHasPass` | `PegangInvariant.t.sol:138`; `PegangPass.t.sol:45` |
+| 3 | Pass cannot be transferred or approved | `PegangPass._update`, `approve`, `setApprovalForAll` (`PegangPass.sol:178-190`) | `PegangInvariant.t.sol:178`; `PegangPass.t.sol:248`; `PegangSecurity.t.sol:56` (owner cannot move it) |
+| 4 | Joining needs a listed token and a nonzero balance | `PegangPass._join`, `_hasBalance` (`PegangPass.sol:228`) | `PegangPass.t.sol:53`, `:59`, `:67`, `:76`, `:85` |
+| 5 | Hostile token cannot change state during the balance check | `staticcall` in `_hasBalance` | `PegangSecurity.t.sol:92` with control `:104` |
+| 6 | Club sizes match members | `_join`, `_leave`, `burn` | `PegangInvariant.t.sol:154`, `:165`; `PegangPass.t.sol:202`, `:218` |
+| 7 | Bounded loops | `MAX_TOKENS_PER_CALL` 32, `MAX_CLUBS` 72, `MAX_LIST_BATCH` 40 | `PegangPass.t.sol:107`, `:175`; `PegangAgent.t.sol:112` |
+| 8 | Receipt collected once | `collected[holder][token][updateBlock]` | `PegangInvariant.t.sol:187`; `PegangPassReceipt.t.sol:61` |
+| 9 | Receipt signature bound to holder, contract and chain | EIP-712 domain and struct (`PegangPass.sol:119`) | `PegangPassReceipt.t.sol:38`, `:91`, `:102`, `:111`, `:129` |
+| 10 | Only the current attester signs receipts | `agent.attester()` read at call time | `PegangPassReceipt.t.sol:120`, `:154` |
+| 11 | Malformed, malleable or zero-signer signatures refused | `ECDSA.tryRecoverCalldata` | `PegangPassReceipt.t.sol:144`, `:164`, `:177` |
+| 12 | Receipts expire | `deadline` check | `PegangPassReceipt.t.sol:71` (fuzz) |
+| 13 | Only the attester posts; kinds 1 to 6; weekly report uses token zero | `PegangAgent.post` | `PegangAgent.t.sol:165`, `:173`, `:179`, `:187` |
+| 14 | Only owner or attester lists; only contracts with code; no double listing | `PegangAgent._list` | `PegangAgent.t.sol:68`, `:74`, `:81`, `:106` |
+| 15 | Owner powers limited and two-step | `Ownable2Step`; `renounceOwnership` disabled (`PegangAgent.sol:92`, `PegangPass.sol:143`) | `PegangAgent.t.sol:35`, `:142`; `PegangPass.t.sol:274`; `PegangSecurity.t.sol:14`, `:25`, `:44` |
+| 16 | `unlist` does not touch holders | `PegangAgent.unlist` | `PegangSecurity.t.sol:73`; `PegangPass.t.sol:238` |
+| 17 | Zero attester stops everything | `post`, `collect` | `PegangAgent.t.sol:200`; `PegangPassReceipt.t.sol:177` |
+| 18 | No reentrancy path | `_mint` (not `_safeMint`), so no receiver callback; external calls are the immutable agent and a `staticcall` | `PegangSecurity.t.sol:92` |
+
+## Reporting
+
+Please report a problem privately through this repository's GitHub security advisories rather than a public issue.

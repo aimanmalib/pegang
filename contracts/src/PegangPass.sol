@@ -44,6 +44,7 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     event DividendCollected(address indexed holder, address indexed token, uint256 updateBlock, uint256 shareDeltaE18);
     event BaseURIChanged(string baseURI);
 
+    error RenounceDisabled();
     error AlreadyHasPass();
     error NoPass();
     error TokenCount(uint256 length);
@@ -136,6 +137,11 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     function setBaseURI(string calldata baseURI_) external onlyOwner {
         _base = baseURI_;
         emit BaseURIChanged(baseURI_);
+    }
+
+    /// @notice Disabled. Without an owner the attester could never be replaced after a key leak.
+    function renounceOwnership() public pure override {
+        revert RenounceDisabled();
     }
 
     // ---- views ----

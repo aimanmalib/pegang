@@ -160,4 +160,31 @@ contract PegangPassReceiptTest is PegangBase {
         vm.expectRevert(PegangPass.BadSignature.selector);
         pass.collect(address(nvda), UPDATE_BLOCK, DELTA, deadline, sig);
     }
+
+    function test_collect_highSMalleatedSignatureRejected() public {
+        uint64 deadline = uint64(block.timestamp + 1 days);
+        bytes32 digest = _digest(pass, alice, address(nvda), UPDATE_BLOCK, DELTA, deadline);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(attesterKey, digest);
+        uint256 n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
+        bytes32 s2 = bytes32(n - uint256(s));
+        uint8 v2 = v == 27 ? 28 : 27;
+        assertEq(ecrecover(digest, v2, r, s2), attester, "malleated form recovers the same signer");
+        vm.prank(alice);
+        vm.expectRevert(PegangPass.BadSignature.selector);
+        pass.collect(address(nvda), UPDATE_BLOCK, DELTA, deadline, abi.encodePacked(r, s2, v2));
+    }
+
+    function test_collect_zeroAttesterAcceptsNothing() public {
+        uint64 deadline = uint64(block.timestamp + 1 days);
+        bytes memory sig = _sig(alice, deadline);
+        vm.prank(owner);
+        agent.setAttester(address(0));
+        vm.startPrank(alice);
+        vm.expectRevert(PegangPass.BadSignature.selector);
+        pass.collect(address(nvda), UPDATE_BLOCK, DELTA, deadline, sig);
+        // r = s = 0 makes ecrecover return address(0); it must not match the zero attester.
+        vm.expectRevert(PegangPass.BadSignature.selector);
+        pass.collect(address(nvda), UPDATE_BLOCK, DELTA, deadline, abi.encodePacked(bytes32(0), bytes32(0), uint8(27)));
+        vm.stopPrank();
+    }
 }
