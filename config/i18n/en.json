@@ -28,5 +28,13 @@
     "optional": "Optional",
     "bankr": "Bankr Telegram group (link from the Quest page)",
     "generated": "Generated {time}"
+  },
+  "position": {
+    "notCounted": "Tokens deposited in other protocols are not counted.",
+    "historyUnavailable": "History temporarily unavailable.",
+    "poolCredit": "Pool data: GeckoTerminal",
+    "priceStale": "Stale: last pool price kept.",
+    "priceReference": "Reference price",
+    "pricePool": "Pool price"
   }
 }

@@ -6,7 +6,11 @@
     "multiplier_poll_interval_s": 300,
     "coinbase_max_pages": 50,
     "aggregate3_max_calls": 150,
-    "bootstrap_tokens_per_cycle": 6
+    "bootstrap_tokens_per_cycle": 6,
+    "price_poll_interval_s": 300,
+    "price_max_addresses_per_call": 30,
+    "price_max_calls_per_cycle": 6,
+    "price_stop_after_refusal_s": 3600
   },
   "language": {
     "forbiddenPhrases": [
@@ -36,5 +40,15 @@
   },
   "gate": {
     "contractLineCoverageMinPct": 95
+  },
+  "rpc": {
+    "concurrency": 4,
+    "retries": 3,
+    "backoff_base_ms": 500,
+    "backoff_max_ms": 8000
+  },
+  "lookup": {
+    "per_ip_per_minute": 30,
+    "cache_s": 60
   }
 }

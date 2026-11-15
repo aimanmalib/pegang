@@ -28,5 +28,13 @@
     "optional": "Pilihan",
     "bankr": "Kumpulan Telegram Bankr (pautan dari laman Quest)",
     "generated": "Dijana {time}"
+  },
+  "position": {
+    "notCounted": "Token yang didepositkan dalam protokol lain tidak dikira.",
+    "historyUnavailable": "Sejarah tidak tersedia buat sementara.",
+    "poolCredit": "Data kolam: GeckoTerminal",
+    "priceStale": "Lapuk: harga kolam terakhir dikekalkan.",
+    "priceReference": "Harga rujukan",
+    "pricePool": "Harga kolam"
   }
 }
