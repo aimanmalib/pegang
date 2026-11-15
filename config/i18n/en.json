@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "Pegang",
+    "tagline": "The agent for people who already hold.",
+    "passName": "Holder Pass",
+    "builtOn": "Built on Base"
+  },
+  "nav": {
+    "language": "Language",
+    "languageName": "English"
+  },
+  "disclaimer": {
+    "full": "Pegang is an independent information tool. It is not affiliated with or endorsed by Coinbase, Base, or any company whose stock is referenced. A Holder Pass shows that a wallet held a token when the pass was issued. It gives no rights in any company and has no monetary value. Pegang does not trade, hold funds, or give investment advice. Coinbase tokenized stocks are available only to persons in eligible jurisdictions outside the United States."
+  }
+}

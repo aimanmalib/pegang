@@ -1,0 +1,8 @@
+{
+  "$comment": "Feature switches. Unfinished flows stay off. The owner kill switch turns off notices_onchain, telegram and ask.",
+  "mint_ui": false,
+  "notices_onchain": false,
+  "telegram": false,
+  "ask": false,
+  "us_block_mint": true
+}

@@ -1,0 +1,35 @@
+{
+  "$comment": "Thresholds, rate limits, model names and notice caps. Code reads these values; it does not hard-code them.",
+  "engine": {
+    "dividend_like_max_pct": 5
+  },
+  "language": {
+    "forbiddenPhrases": [
+      "shareholder",
+      "own shares",
+      "owns shares",
+      "you should",
+      "we recommend",
+      "buy now",
+      "sell now",
+      "good investment",
+      "undervalued",
+      "overvalued",
+      "price target",
+      "guaranteed"
+    ],
+    "forbiddenPhraseExemptKeyPrefixes": [
+      "disclaimer.",
+      "refusal."
+    ],
+    "forbiddenPhraseScan": [
+      "config/i18n/en.json",
+      "config/i18n/ms.json",
+      "content/templates",
+      "docs/bip"
+    ]
+  },
+  "gate": {
+    "contractLineCoverageMinPct": 95
+  }
+}

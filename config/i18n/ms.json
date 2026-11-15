@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "Pegang",
+    "tagline": "Ejen untuk orang yang sudah memegang.",
+    "passName": "Holder Pass",
+    "builtOn": "Dibina di Base"
+  },
+  "nav": {
+    "language": "Bahasa",
+    "languageName": "Bahasa Melayu"
+  },
+  "disclaimer": {
+    "full": "Pegang ialah alat maklumat bebas. Ia tidak bergabung dengan atau disokong oleh Coinbase, Base, atau mana-mana syarikat yang sahamnya dirujuk. Holder Pass menunjukkan bahawa sesebuah dompet memegang token ketika pas itu dikeluarkan. Ia tidak memberi apa-apa hak dalam mana-mana syarikat dan tiada nilai kewangan. Pegang tidak berdagang, tidak menyimpan dana, dan tidak memberi nasihat pelaburan. Saham bertoken Coinbase hanya tersedia kepada orang di bidang kuasa yang layak di luar Amerika Syarikat."
+  }
+}
