@@ -6,7 +6,7 @@ import type { Hex } from "./types.js";
 
 export type FetchJson = (url: string) => Promise<unknown>;
 
-interface ApiToken {
+export interface ApiToken {
   contract_address?: string;
   symbol?: string;
   name?: string;

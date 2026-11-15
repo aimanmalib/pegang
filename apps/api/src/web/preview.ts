@@ -1,0 +1,94 @@
+// Offline preview server for browser tests and screenshots. Seeds an in-memory store from recorded fixtures (Coinbase token
+// list, recorded multiplier changes and holder balances, one recorded GeckoTerminal response) and serves the built web app.
+// No network access. Usage: tsx src/web/preview.ts <port> [webDist]
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadConfig } from "../config.js";
+import { toTokenRow, type ApiToken } from "../engine/coinbase.js";
+import { changesFor, openDb, saveBootstrap, saveReading, upsertTokens, type TokenRow } from "../engine/db.js";
+import { classifyChange } from "../engine/classify.js";
+import { priceLimits, type EngineLimits } from "../engine/index.js";
+import type { WalletPosition } from "../engine/position-store.js";
+import { tokenPosition } from "../engine/position.js";
+import { pollPrices, priceView } from "../engine/prices.js";
+import type { Hex } from "../engine/types.js";
+import { walletLookup } from "../wallet/lookup.js";
+import type { TrustConfig } from "./client.js";
+import { buildServer } from "./server.js";
+
+const repo = fileURLToPath(new URL("../../../../", import.meta.url));
+const fixture = <T>(name: string) => JSON.parse(readFileSync(resolve(repo, "evidence/fixtures", name), "utf8")) as T;
+
+interface Holder {
+  token: Hex;
+  holder: Hex;
+  block: number;
+  before: string;
+  after: string;
+  raw: string;
+}
+const positions = fixture<{ measuredAt: string; holders: Holder[]; geckoTerminalMulti: { body: unknown } }>("positions.json");
+const tokens = fixture<{ tokens: ApiToken[] }>("coinbase-tokens.json");
+const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; source_explorer: string } }>("limits");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
+
+/** Base produces one block every 2 s from genesis; used only to date recorded fixture blocks. */
+const BASE_GENESIS_S = 1686789347;
+const blockTime = (b: number) => BASE_GENESIS_S + 2 * b;
+
+export async function previewServer(webDist: string | null) {
+  const db = openDb(":memory:");
+  const measured = Math.floor(Date.parse(positions.measuredAt) / 1000);
+  const recorded = new Set(positions.holders.map((h) => h.token.toLowerCase()));
+  const rows = tokens.tokens.map(toTokenRow).filter((r): r is TokenRow => r !== null).map((r) => ({ ...r, monitored: 1 as const }));
+  upsertTokens(db, rows, positions.measuredAt);
+  const head = BigInt(Math.max(...positions.holders.map((h) => h.block)) + 1);
+  for (const token of recorded) {
+    const h = positions.holders.find((x) => x.token.toLowerCase() === token) as Holder;
+    const before = BigInt(h.before);
+    const after = BigInt(h.after);
+    const change = { token: token as Hex, block: BigInt(h.block), timestamp: blockTime(h.block), before, after, kind: classifyChange(before, after, limits.engine.dividend_like_max_pct), logVerified: true };
+    saveBootstrap(db, token as Hex, BigInt(h.block) - 1000n, head, [change]);
+    saveReading(db, { token: token as Hex, block: head, multiplier: after, newUIMultiplier: null, effectiveAt: null }, [], positions.measuredAt);
+  }
+  await pollPrices(db, async () => ({ status: 200, body: positions.geckoTerminalMulti.body }), "fixture", [...recorded] as Hex[], priceLimits(limits.engine), measured);
+
+  const compute = async (wallet: Hex): Promise<WalletPosition> => {
+    const held = positions.holders.filter((h) => h.holder.toLowerCase() === wallet);
+    const out = held.map((h) =>
+      tokenPosition(
+        {
+          token: h.token.toLowerCase() as Hex,
+          raw: BigInt(h.raw),
+          multiplier: BigInt(h.after),
+          newUIMultiplier: null,
+          effectiveAt: null,
+          changes: changesFor(db, h.token),
+          rawBefore: new Map([[BigInt(h.block), BigInt(h.raw)]]),
+          price: priceView(db, h.token),
+        },
+        measured,
+      ),
+    );
+    return { wallet, block: head.toString(), tokens: out, noteKey: "position.notCounted" };
+  };
+  return buildServer({
+    db,
+    lookup: walletLookup(limits.lookup, compute),
+    trust: limits.trust,
+    flags,
+    feedLimit: limits.web.feed_limit,
+    explorer: limits.web.source_explorer,
+    webDist,
+    nowS: () => measured,
+  });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const port = Number(process.argv[2] ?? 4321);
+  const dist = resolve(process.argv[3] ?? resolve(repo, "apps/web/dist"));
+  const app = await previewServer(dist);
+  await app.listen({ port, host: "127.0.0.1" });
+  console.log(`preview on http://127.0.0.1:${port}`);
+}

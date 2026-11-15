@@ -1,0 +1,135 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { loadConfig } from "../../src/config.js";
+import { openDb, saveBootstrap, saveReading, upsertTokens } from "../../src/engine/db.js";
+import type { WalletPosition } from "../../src/engine/position-store.js";
+import type { Hex } from "../../src/engine/types.js";
+import { walletLookup } from "../../src/wallet/lookup.js";
+import { clientResolver, mintBlocked, type TrustConfig } from "../../src/web/client.js";
+import { buildServer } from "../../src/web/server.js";
+
+const trust = loadConfig<{ trust: TrustConfig }>("limits").trust;
+const TOKEN = "0xb20000000000000000000078ee7ce2fe4908108c" as Hex;
+const WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70" as Hex;
+const CF = "162.158.1.1";
+
+function seeded() {
+  const db = openDb(":memory:");
+  upsertTokens(
+    db,
+    [{ address: TOKEN, symbol: "NVDAc", name: "Fixture Corp", decimals: 8, first_mint_date: null, api_multiplier: null, nav_price: null, nav_price_updated_at: null, paused_features: null, monitored: 1 }],
+    "2026-11-15T00:00:00Z",
+  );
+  const change = { token: TOKEN, block: 100n, timestamp: 1000, before: 10n ** 18n, after: 10n ** 18n + 5n * 10n ** 14n, kind: "distribution" as const, logVerified: true };
+  saveBootstrap(db, TOKEN, 50n, 120n, [change]);
+  saveReading(db, { token: TOKEN, block: 130n, multiplier: change.after, newUIMultiplier: 2n * 10n ** 18n, effectiveAt: 5000n }, [], "2026-11-15T00:00:00Z");
+  return db;
+}
+
+const held = { token: TOKEN, raw: "100000000", units: "1.0005", dividendUnits: "0.0005", eventsHeld: 1, distributions: 1, ratioChanges: 0, pending: null, price: null, valueUsd: null, dividendValueUsd: null, historyUnavailable: false };
+const position = (w: Hex): WalletPosition => ({ wallet: w, block: "130", tokens: [held], noteKey: "position.notCounted" });
+
+const dist = mkdtempSync(join(tmpdir(), "pegang-web-"));
+writeFileSync(join(dist, "index.html"), "<!doctype html><title>t</title>");
+afterAll(() => rmSync(dist, { recursive: true, force: true }));
+
+async function server(over: Partial<Parameters<typeof buildServer>[0]> = {}) {
+  return buildServer({
+    db: seeded(),
+    lookup: walletLookup({ per_ip_per_minute: 2, cache_s: 60 }, async (w) => position(w)),
+    trust,
+    flags: { us_block_mint: true, mint_ui: false },
+    feedLimit: 10,
+    explorer: "https://example.invalid",
+    webDist: dist,
+    nowS: () => 2000,
+    ...over,
+  });
+}
+
+describe("client resolver", () => {
+  const resolve = clientResolver(trust);
+  it("trusts cf headers only through a local proxy whose hop is Cloudflare", () => {
+    const h = { "x-forwarded-for": `9.9.9.9, ${CF}`, "cf-connecting-ip": "203.0.113.7", "cf-ipcountry": "us" };
+    expect(resolve("172.18.0.5", h)).toEqual({ ip: "203.0.113.7", country: "US", viaCloudflare: true });
+  });
+  it("ignores spoofed cf headers from a direct peer", () => {
+    const h = { "cf-connecting-ip": "203.0.113.7", "cf-ipcountry": "US" };
+    expect(resolve("198.51.100.2", h)).toEqual({ ip: "198.51.100.2", country: null, viaCloudflare: false });
+  });
+  it("ignores cf headers when the proxy hop is not Cloudflare", () => {
+    const h = { "x-forwarded-for": "198.51.100.9", "cf-connecting-ip": "203.0.113.7", "cf-ipcountry": "US" };
+    expect(resolve("::ffff:172.18.0.5", h)).toEqual({ ip: "198.51.100.9", country: null, viaCloudflare: false });
+  });
+  it("blocks mint only for listed countries with the flag on", () => {
+    expect(mintBlocked("US", trust, true)).toBe(true);
+    expect(mintBlocked("US", trust, false)).toBe(false);
+    expect(mintBlocked("MY", trust, true)).toBe(false);
+    expect(mintBlocked(null, trust, true)).toBe(false);
+  });
+});
+
+describe("web server", () => {
+  it("serves token detail with history, pending update and block", async () => {
+    const app = await server();
+    const r = await app.inject("/api/t/nvdac");
+    expect(r.statusCode).toBe(200);
+    const t = r.json();
+    expect(t.symbol).toBe("NVDAc");
+    expect(t.readBlock).toBe("130");
+    expect(t.changes).toHaveLength(1);
+    expect(t.changes[0]).toMatchObject({ block: "100", kind: "distribution" });
+    expect(t.pending).toEqual({ newMultiplier: (2n * 10n ** 18n).toString(), effectiveAt: 5000 });
+    expect((await app.inject("/api/t/NOPE")).statusCode).toBe(404);
+  });
+
+  it("lists tokens, feed and stats", async () => {
+    const app = await server();
+    expect((await app.inject("/api/tokens")).json()).toHaveLength(1);
+    expect((await app.inject("/api/feed")).json()[0]).toMatchObject({ symbol: "NVDAc", block: "100" });
+    expect((await app.inject("/api/stats")).json()).toMatchObject({ tokensMonitored: 1, distributions: 1, latestBlock: "130", passHolders: null });
+  });
+
+  it("validates addresses, marks wallet pages noindex and applies the per-IP limit", async () => {
+    const app = await server();
+    expect((await app.inject("/api/w/0x123")).statusCode).toBe(400);
+    const ok = await app.inject(`/api/w/${WALLET}`);
+    expect(ok.statusCode).toBe(200);
+    expect(ok.headers["x-robots-tag"]).toBe("noindex");
+    expect(ok.json().symbols).toEqual({ [TOKEN]: { symbol: "NVDAc", name: "Fixture Corp" } });
+    expect(ok.json().prices[TOKEN]).toMatchObject({ gap: null });
+    await app.inject(`/api/w/${WALLET}`);
+    const limited = await app.inject(`/api/w/${WALLET}`);
+    expect(limited.statusCode).toBe(429);
+    expect(Number(limited.headers["retry-after"])).toBeGreaterThan(0);
+  });
+
+  it("returns 503 when the chain read fails", async () => {
+    const app = await server({ lookup: async () => Promise.reject(new Error("rpc down")) });
+    expect((await app.inject(`/api/w/${WALLET}`)).statusCode).toBe(503);
+  });
+
+  it("reports the mint notice only for trusted US visitors", async () => {
+    const app = await server();
+    const us = { "x-forwarded-for": CF, "cf-connecting-ip": "203.0.113.7", "cf-ipcountry": "US" };
+    const viaProxy = await app.inject({ url: "/api/meta", headers: us, remoteAddress: "172.18.0.5" });
+    expect(viaProxy.json().mintNotice).toBe(true);
+    const direct = await app.inject({ url: "/api/meta", headers: us, remoteAddress: "198.51.100.2" });
+    expect(direct.json().mintNotice).toBe(false);
+  });
+
+  it("serves the app shell for page routes with no-transform and noindex on wallet pages", async () => {
+    const app = await server();
+    const home = await app.inject("/");
+    expect(home.statusCode).toBe(200);
+    expect(home.headers["cache-control"]).toContain("no-transform");
+    const w = await app.inject(`/w/${WALLET}`);
+    expect(w.statusCode).toBe(200);
+    expect(w.headers["x-robots-tag"]).toBe("noindex");
+    expect((await app.inject("/t/NVDAc")).headers["x-robots-tag"]).toBeUndefined();
+    expect((await app.inject("/api/nothing")).statusCode).toBe(404);
+    expect((await app.inject("/assets/missing.js")).statusCode).toBe(404);
+  });
+});

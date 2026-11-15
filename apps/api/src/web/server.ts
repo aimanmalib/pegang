@@ -1,0 +1,96 @@
+// Read-only HTTP server: JSON under /api and the built web app (PRD 4.8). Pages work without a wallet.
+import fastifyStatic from "@fastify/static";
+import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
+import { isAddress } from "viem";
+import type { Db } from "../engine/db.js";
+import type { WalletPosition } from "../engine/position-store.js";
+import type { Hex } from "../engine/types.js";
+import type { LookupResult } from "../wallet/lookup.js";
+import { clientResolver, mintBlocked, type TrustConfig } from "./client.js";
+import { priceView } from "../engine/prices.js";
+import { feed, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
+
+export interface WebDeps {
+  db: Db;
+  lookup: (ip: string, wallet: Hex) => Promise<LookupResult<WalletPosition>>;
+  trust: TrustConfig;
+  flags: { us_block_mint: boolean; mint_ui: boolean };
+  feedLimit: number;
+  explorer: string;
+  /** Built web app (apps/web/dist); null serves the API only. */
+  webDist: string | null;
+  nowS?: () => number;
+}
+
+const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
+const noStore = (reply: FastifyReply) => reply.header("cache-control", "no-store");
+
+export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
+  const app = Fastify({ logger: false, trustProxy: false });
+  const client = clientResolver(d.trust);
+  const nowS = d.nowS ?? (() => Math.floor(Date.now() / 1000));
+  const who = (req: { socket: { remoteAddress?: string | undefined }; headers: Record<string, string | string[] | undefined> }) =>
+    client(req.socket.remoteAddress ?? "", req.headers);
+
+  app.get("/api/meta", async (req, reply) => {
+    const c = who(req);
+    noStore(reply);
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer };
+  });
+
+  app.get("/api/stats", async () => stats(d.db));
+  app.get("/api/tokens", async () => tokenList(d.db));
+  app.get("/api/feed", async () => feed(d.db, d.feedLimit));
+
+  app.get<{ Params: { symbol: string } }>("/api/t/:symbol", async (req, reply) => {
+    const t = tokenDetail(d.db, req.params.symbol, nowS());
+    if (!t) return reply.code(404).send({ error: "unknown_token" });
+    return t;
+  });
+
+  app.get<{ Params: { address: string } }>("/api/w/:address", async (req, reply) => {
+    reply.header("x-robots-tag", "noindex");
+    noStore(reply);
+    const address = req.params.address;
+    if (!isAddress(address, { strict: false })) return reply.code(400).send({ error: "invalid_address" });
+    let result: LookupResult<WalletPosition>;
+    try {
+      result = await d.lookup(who(req).ip, address as Hex);
+    } catch {
+      return reply.code(503).send({ error: "unavailable" });
+    }
+    if (result.status === "limited") {
+      return reply.code(429).header("retry-after", String(result.retryAfterS)).send({ error: "limited", retryAfterS: result.retryAfterS });
+    }
+    const held = result.value.tokens.map((t) => t.token.toLowerCase());
+    const all = symbolMap(d.db);
+    const symbols = Object.fromEntries(held.filter((a) => all[a]).map((a) => [a, all[a]]));
+    const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex)]));
+    return { ...result.value, symbols, prices };
+  });
+
+  app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
+
+  if (d.webDist) {
+    await app.register(fastifyStatic, {
+      root: d.webDist,
+      wildcard: true,
+      index: false,
+      cacheControl: false,
+      setHeaders: (res, path) => {
+        if (path.includes("/assets/")) res.setHeader("cache-control", "public, max-age=31536000, immutable");
+        else res.setHeader("cache-control", HTML_HEADERS["cache-control"]);
+      },
+    });
+    const page = (url: string, reply: FastifyReply) => {
+      if (url.startsWith("/w/")) reply.header("x-robots-tag", "noindex");
+      return reply.headers(HTML_HEADERS).sendFile("index.html");
+    };
+    app.get("/", (req, reply) => page(req.url, reply));
+    app.setNotFoundHandler((req, reply) => {
+      if (req.method !== "GET" || req.url.startsWith("/assets/")) return reply.code(404).send({ error: "not_found" });
+      return page(req.url, reply);
+    });
+  }
+  return app;
+}
