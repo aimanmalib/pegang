@@ -1,0 +1,201 @@
+{
+  "measuredAt": "2026-11-15T19:19:09.540Z",
+  "latestBlock": 57899890,
+  "rpc": {
+    "primary": "https://mainnet.base.org",
+    "logs": "https://base-rpc.publicnode.com",
+    "headFallbacks": [
+      "https://base.drpc.org",
+      "https://base-rpc.publicnode.com",
+      "https://1rpc.io/base"
+    ]
+  },
+  "chainId": 8453,
+  "coinbase": {
+    "records": 358,
+    "pages": 4,
+    "withFirstMintDate": 72,
+    "withNavPrice": 12,
+    "chain": {
+      "chainId": "8453",
+      "chain": "base",
+      "policyRegistry": "0x8453000000000000000000000000000000000002",
+      "supplyManager": "0xD1Ca4dAcdf3231011D175351f1f02D15C7c5664C",
+      "factory": "0x4bA3E29E254F25E94E61C4c9d67b37027331534D"
+    }
+  },
+  "reference": {
+    "symbol": "NVDAc",
+    "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+    "code": "0xef",
+    "decimals": 8,
+    "multiplier": "1000537939576369481",
+    "uiMultiplier": "1000537939576369481",
+    "newUIMultiplier": "1000537939576369481",
+    "effectiveAt": "0"
+  },
+  "multicall3BalanceOf": {
+    "holderFoundFromTransferLogs": true,
+    "logsSeen": 304,
+    "balanceOf": "1840077747",
+    "balanceOfUI": "1841067597"
+  },
+  "multiplierNotOne": [
+    {
+      "symbol": "PMc",
+      "multiplier": "1558821201905386994"
+    },
+    {
+      "symbol": "SANc",
+      "multiplier": "1010571078868727418"
+    },
+    {
+      "symbol": "NOKc",
+      "multiplier": "1001960475625609247"
+    },
+    {
+      "symbol": "NVDAc",
+      "multiplier": "1000537939576369481"
+    },
+    {
+      "symbol": "GOOGLc",
+      "multiplier": "1000377118676784179"
+    },
+    {
+      "symbol": "METAc",
+      "multiplier": "1000313792289598084"
+    },
+    {
+      "symbol": "MUc",
+      "multiplier": "1000100681176479289"
+    },
+    {
+      "symbol": "ORCLc",
+      "multiplier": "1000039988323338582"
+    },
+    {
+      "symbol": "MRVLc",
+      "multiplier": "1000001865048279598"
+    }
+  ],
+  "aggregate3Failures": [],
+  "vectors": [
+    {
+      "symbol": "NVDAc",
+      "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "firstBlock": 49145311,
+      "initialMultiplier": "1000000000000000000",
+      "currentMultiplier": "1000537939576369481",
+      "bisectionCalls": 72,
+      "changes": [
+        {
+          "block": 52041960,
+          "timestamp": "2026-10-01T16:47:47.000Z",
+          "before": "1000000000000000000",
+          "after": "1000537939576369481",
+          "knownTopicsInBlock": [
+            "UIMultiplierUpdated",
+            "MultiplierUpdated",
+            "CorporateAction",
+            "CorporateActionId"
+          ],
+          "topicsInBlock": [
+            "0xccebf8218a62875909564adef86a6f4df81503cb617221e793357d62f8e813f7",
+            "0x4dbe4840d7465bd162f67814cea0b519567a2e0e578bcde61e7f4ced361e5a3d",
+            "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
+            "0x96d64dafe2c790596430196b982ad1da3221cb3b0f4e6e2df77f2e4f71a90037",
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+          ],
+          "corporateAction": {
+            "id": "0d25ab63-6a9b-4f46-93fd-9d7f6fae92da",
+            "kind": "Cash Dividend",
+            "url": "https://api.coinbase.com/v1/tokenized-stocks/corporate-actions/0d25ab63-6a9b-4f46-93fd-9d7f6fae92da",
+            "emitter": "0x5da41bddc73406f246d73cbe2e319f3cfc814d9a",
+            "tx": "0x7aef5d1292d0f78b1cdc05518301553fc7220e5a0022d98b822dc09ac925ddcd"
+          }
+        }
+      ],
+      "multipleChanges": false
+    },
+    {
+      "symbol": "PMc",
+      "address": "0xB2000000000000000000008FC2A8C23cf5937b66",
+      "firstBlock": 51791077,
+      "initialMultiplier": "1000000000000000000",
+      "currentMultiplier": "1558821201905386994",
+      "bisectionCalls": 72,
+      "changes": [
+        {
+          "block": 53116034,
+          "timestamp": "2026-10-26T13:30:15.000Z",
+          "before": "1000000000000000000",
+          "after": "1558821201905386994",
+          "knownTopicsInBlock": [
+            "UIMultiplierUpdated",
+            "MultiplierUpdated",
+            "CorporateAction",
+            "CorporateActionId"
+          ],
+          "topicsInBlock": [
+            "0xccebf8218a62875909564adef86a6f4df81503cb617221e793357d62f8e813f7",
+            "0x4dbe4840d7465bd162f67814cea0b519567a2e0e578bcde61e7f4ced361e5a3d",
+            "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
+            "0x96d64dafe2c790596430196b982ad1da3221cb3b0f4e6e2df77f2e4f71a90037"
+          ],
+          "corporateAction": {
+            "id": "e4071568-89ad-4f41-9a31-565225066857",
+            "kind": "Cash Dividend",
+            "url": "https://api.coinbase.com/v1/tokenized-stocks/corporate-actions/e4071568-89ad-4f41-9a31-565225066857",
+            "emitter": "0x5da41bddc73406f246d73cbe2e319f3cfc814d9a",
+            "tx": "0xf2a1b9ef2dcb909ce294a590c326decf6fdcbc1e08b069a11aae4b3ec0aafa3c"
+          }
+        }
+      ],
+      "multipleChanges": false
+    },
+    {
+      "symbol": "SANc",
+      "address": "0xB20000000000000000000017BB66E9301E913A99",
+      "firstBlock": 52386255,
+      "initialMultiplier": "1000000000000000000",
+      "currentMultiplier": "1010571078868727418",
+      "bisectionCalls": 70,
+      "changes": [
+        {
+          "block": 53559803,
+          "timestamp": "2026-11-05T18:12:16.000Z",
+          "before": "1000000000000000000",
+          "after": "1010571078868727418",
+          "knownTopicsInBlock": [
+            "UIMultiplierUpdated",
+            "MultiplierUpdated",
+            "CorporateAction",
+            "CorporateActionId"
+          ],
+          "topicsInBlock": [
+            "0xccebf8218a62875909564adef86a6f4df81503cb617221e793357d62f8e813f7",
+            "0x4dbe4840d7465bd162f67814cea0b519567a2e0e578bcde61e7f4ced361e5a3d",
+            "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
+            "0x96d64dafe2c790596430196b982ad1da3221cb3b0f4e6e2df77f2e4f71a90037"
+          ],
+          "corporateAction": {
+            "id": "1df90f83-7c4f-4a7d-8739-3ad598ae0388",
+            "kind": "Cash Dividend",
+            "url": "https://api.coinbase.com/v1/tokenized-stocks/corporate-actions/1df90f83-7c4f-4a7d-8739-3ad598ae0388",
+            "emitter": "0x5da41bddc73406f246d73cbe2e319f3cfc814d9a",
+            "tx": "0x60ded8fc227ccc3e7e301ab20f398ed046bb117dc50c584d93b3d4261b11cf58"
+          }
+        }
+      ],
+      "multipleChanges": false
+    }
+  ],
+  "rpcCalls": {
+    "archive": 238,
+    "logs": 3
+  },
+  "rpcThrottled": {
+    "archive": 0,
+    "logs": 0
+  }
+}

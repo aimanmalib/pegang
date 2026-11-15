@@ -1,0 +1,13 @@
+{
+  "name": "pegang",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "spike": "node scripts/spike/spike.mjs",
+    "test:spike": "node --test scripts/spike/replay.test.mjs"
+  },
+  "devDependencies": {
+    "viem": "2.57.19"
+  }
+}

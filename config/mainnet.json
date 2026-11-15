@@ -10,5 +10,46 @@
     "wallet": "0x6A15f27c0cDf494115C1747aCDCc01cD07775e8E",
     "registeredAt": "2026-11-15T19:20:00Z",
     "source": "POST https://api.base.dev/v1/agents/builder-codes"
+  },
+  "rpc": {
+    "primary": "https://mainnet.base.org",
+    "logs": "https://base-rpc.publicnode.com",
+    "headFallbacks": [
+      "https://base.drpc.org",
+      "https://base-rpc.publicnode.com",
+      "https://1rpc.io/base"
+    ]
+  },
+  "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+  "coinbaseApi": "https://api.coinbase.com/v1/tokenized-stocks",
+  "coinbaseChain": {
+    "policyRegistry": "0x8453000000000000000000000000000000000002",
+    "supplyManager": "0xD1Ca4dAcdf3231011D175351f1f02D15C7c5664C",
+    "factory": "0x4bA3E29E254F25E94E61C4c9d67b37027331534D"
+  },
+  "b20": {
+    "code": "0xef",
+    "decimals": 8,
+    "multiplierScale": "1000000000000000000"
+  },
+  "selectors": {
+    "multiplier": "0x1b3ed722",
+    "uiMultiplier": "0xa60bf13d",
+    "balanceOfUI": "0x437a9958",
+    "newUIMultiplier": "0xdc767007",
+    "effectiveAt": "0x97a4064f",
+    "balanceOf": "0x70a08231",
+    "decimals": "0x313ce567"
+  },
+  "topics": {
+    "UIMultiplierUpdated": "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
+    "MultiplierUpdated": "0x4dbe4840d7465bd162f67814cea0b519567a2e0e578bcde61e7f4ced361e5a3d",
+    "CorporateAction": "0xccebf8218a62875909564adef86a6f4df81503cb617221e793357d62f8e813f7",
+    "CorporateActionId": "0x96d64dafe2c790596430196b982ad1da3221cb3b0f4e6e2df77f2e4f71a90037"
+  },
+  "verified": {
+    "at": "2026-11-15T19:19:09.540Z",
+    "block": 57899890,
+    "by": "scripts/spike/spike.mjs"
   }
 }
