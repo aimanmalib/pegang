@@ -32,7 +32,7 @@ const held = { token: TOKEN, raw: "100000000", units: "1.0005", dividendUnits: "
 const position = (w: Hex): WalletPosition => ({ wallet: w, block: "130", tokens: [held], noteKey: "position.notCounted" });
 
 const dist = mkdtempSync(join(tmpdir(), "pegang-web-"));
-writeFileSync(join(dist, "index.html"), "<!doctype html><title>t</title>");
+writeFileSync(join(dist, "index.html"), "<!doctype html><head><title>t</title></head>");
 afterAll(() => rmSync(dist, { recursive: true, force: true }));
 
 async function server(over: Partial<Parameters<typeof buildServer>[0]> = {}) {
@@ -147,5 +147,22 @@ describe("web server", () => {
     expect((await app.inject("/t/NVDAc")).headers["x-robots-tag"]).toBeUndefined();
     expect((await app.inject("/api/nothing")).statusCode).toBe(404);
     expect((await app.inject("/assets/missing.js")).statusCode).toBe(404);
+  });
+
+  it("answers HEAD on page routes (wallet SDKs check the page headers)", async () => {
+    const app = await server();
+    expect((await app.inject({ method: "HEAD", url: "/pass" })).statusCode).toBe(200);
+    expect((await app.inject({ method: "POST", url: "/pass" })).statusCode).toBe(404);
+    expect((await app.inject("/v1/stats")).json()).toEqual({ error: "not_found" });
+  });
+
+  it("injects Open Graph tags on /p and /t pages only, and reports share settings in meta", async () => {
+    const og = { publicUrl: "https://example.test", text: { passTitle: "Holder Pass on Pegang", tokenTitle: "{symbol} on Pegang", description: "d" } };
+    const app = await server({ og, shareIntent: "https://x.com/intent/post" });
+    const p = (await app.inject(`/p/${WALLET}`)).body;
+    expect(p).toContain(`<meta property="og:image" content="https://example.test/card/p/${WALLET.toLowerCase()}.png">`);
+    expect((await app.inject("/t/NVDAc")).body).toContain('content="NVDAc on Pegang"');
+    expect((await app.inject("/tokens")).body).not.toContain("og:");
+    expect((await app.inject("/api/meta")).json()).toMatchObject({ publicUrl: "https://example.test", shareIntent: "https://x.com/intent/post" });
   });
 });

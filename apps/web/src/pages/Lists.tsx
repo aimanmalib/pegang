@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApi, type FeedItem, type Stats as StatsData, type TokenSummary } from "../api";
+import { useApi, type ChainStats, type FeedItem, type Stats as StatsData, type TokenSummary } from "../api";
 import { Status } from "../components/Shell";
 import { Figure } from "../components/Source";
 import { fill } from "../i18n";
@@ -87,6 +87,8 @@ export function Feed() {
 export function Stats() {
   const { t, lang } = useUi();
   const load = useApi<StatsData>("/api/stats");
+  const chain = useApi<ChainStats>("/v1/stats");
+  const live = chain.state === "ok" && chain.data?.live ? chain.data : null;
   if (load.state !== "ok") return <Status text={load.state === "loading" ? t.meta.loading : t.meta.error} />;
   const s = load.data;
   const block = s.latestBlock ? fill(t.source.block, { block: s.latestBlock }) : null;
@@ -95,8 +97,8 @@ export function Stats() {
     [t.stats.history, s.tokensWithHistory, [t.source.multiplier, block]],
     [t.stats.distributions, s.distributions, [t.source.multiplier, block]],
     [t.stats.ratios, s.ratioChanges, [t.source.multiplier, block]],
-    [t.stats.passes, s.passHolders, [t.source.notLive]],
-    [t.stats.notices, s.notices, [t.source.notLive]],
+    [t.stats.passes, live?.passes ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" }), fill(t.chain.internal, { n: live.internalPasses ?? 0 })] : [t.source.notLive]],
+    [t.stats.notices, live?.notices ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" })] : [t.source.notLive]],
   ];
   return (
     <>
@@ -116,6 +118,21 @@ export function Stats() {
           <dd className="mono">{s.latestBlock ?? "…"}</dd>
         </div>
       </dl>
+      {live?.clubs?.length ? (
+        <>
+          <h2>{t.chain.clubs}</h2>
+          <dl className="stat-list">
+            {live.clubs.map((c) => (
+              <div key={c.address}>
+                <dt className="mono">{c.symbol}</dt>
+                <dd>
+                  <Figure className="numeral" value={num(lang, c.size)} lines={[t.chain.title, fill(t.chain.block, { block: live.block ?? "" }), fill(t.chain.internal, { n: live.internal?.length ?? 0 })]} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : null}
     </>
   );
 }

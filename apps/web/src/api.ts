@@ -60,6 +60,17 @@ export interface Meta {
   mintNotice: boolean;
   mintUi: boolean;
   explorer: string;
+  publicUrl: string | null;
+  shareIntent: string | null;
+}
+export interface ChainStats {
+  live: boolean;
+  block?: string;
+  passes?: number;
+  internalPasses?: number;
+  notices?: number;
+  clubs?: { address: string; symbol: string; size: number }[];
+  internal?: string[];
 }
 
 export type Load<T> =

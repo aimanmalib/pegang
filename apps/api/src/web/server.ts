@@ -8,6 +8,10 @@ import type { Hex } from "../engine/types.js";
 import type { LookupResult } from "../wallet/lookup.js";
 import { clientResolver, mintBlocked, type TrustConfig } from "./client.js";
 import { priceView } from "../engine/prices.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { registerPassRoutes, type PassDeps } from "../pass/routes.js";
+import { ogTags, withOg, type OgText } from "./og.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -20,6 +24,11 @@ export interface WebDeps {
   /** Built web app (apps/web/dist); null serves the API only. */
   webDist: string | null;
   nowS?: () => number;
+  /** Pass routes (src/pass); given the per-request mint check built here. */
+  pass?: ((mintAllowed: PassDeps["mintAllowed"]) => PassDeps) | undefined;
+  og?: { publicUrl: string; text: OgText };
+  /** X post intent URL (limits.json web.share_intent). */
+  shareIntent?: string;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -35,7 +44,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -75,7 +84,10 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return { ...result.value, symbols, prices, pendingTokens: pendingHistory(d.db) };
   });
 
+  if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
+
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
+  app.all("/v1/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
 
   if (d.webDist) {
     await app.register(fastifyStatic, {
@@ -88,13 +100,18 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
         else res.setHeader("cache-control", HTML_HEADERS["cache-control"]);
       },
     });
+    const dist = d.webDist;
+    let index: string | null = null;
     const page = (url: string, reply: FastifyReply) => {
       if (url.startsWith("/w/")) reply.header("x-robots-tag", "noindex");
-      return reply.headers(HTML_HEADERS).sendFile("index.html");
+      const tags = d.og ? ogTags(url, d.og.publicUrl, d.og.text) : null;
+      if (!tags) return reply.headers(HTML_HEADERS).sendFile("index.html");
+      index ??= readFileSync(join(dist, "index.html"), "utf8");
+      return reply.headers(HTML_HEADERS).send(withOg(index, tags));
     };
     app.get("/", (req, reply) => page(req.url, reply));
     app.setNotFoundHandler((req, reply) => {
-      if (req.method !== "GET" || req.url.startsWith("/assets/")) return reply.code(404).send({ error: "not_found" });
+      if ((req.method !== "GET" && req.method !== "HEAD") || req.url.startsWith("/assets/")) return reply.code(404).send({ error: "not_found" });
       return page(req.url, reply);
     });
   }

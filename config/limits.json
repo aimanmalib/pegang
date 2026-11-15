@@ -92,6 +92,24 @@
     "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database.",
     "feed_limit": 50,
     "source_explorer": "https://basescan.org",
-    "engine_wait_s": 120
+    "engine_wait_s": 120,
+    "public_url": "https://pegang.sasateguh.com",
+    "share_intent": "https://x.com/intent/post"
+  },
+  "pass": {
+    "cache_s": 60,
+    "max_tokens": 32,
+    "card_symbols_max": 6,
+    "card_cache_entries": 200,
+    "card_width": 1200,
+    "card_height": 675,
+    "$comment": "Pass pages and share card. card_palette mirrors apps/web/src/styles/tokens.css (paper, ink-soft, green, rule); a test keeps them equal.",
+    "card_palette": {
+      "paper": "#f6f1e6",
+      "ink": "#1d1a15",
+      "muted": "#564e41",
+      "accent": "#1f5a40",
+      "rule": "#cdbfa3"
+    }
   }
 }

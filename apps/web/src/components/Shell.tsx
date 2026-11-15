@@ -7,6 +7,7 @@ const NAV = [
   ["/tokens", "tokens"],
   ["/feed", "feed"],
   ["/stats", "stats"],
+  ["/pass", "pass"],
   ["/about", "about"],
 ] as const;
 

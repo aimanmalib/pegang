@@ -16,6 +16,9 @@ import type { Hex } from "../engine/types.js";
 import { walletLookup } from "../wallet/lookup.js";
 import type { TrustConfig } from "./client.js";
 import { buildServer } from "./server.js";
+import { passDeps } from "../pass/setup.js";
+import { ogText } from "./og-text.js";
+import { localChain } from "../pass/local.js";
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixture = <T>(name: string) => JSON.parse(readFileSync(resolve(repo, "evidence/fixtures", name), "utf8")) as T;
@@ -30,14 +33,16 @@ interface Holder {
 }
 const positions = fixture<{ measuredAt: string; holders: Holder[]; geckoTerminalMulti: { body: unknown } }>("positions.json");
 const tokens = fixture<{ tokens: ApiToken[] }>("coinbase-tokens.json");
-const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; source_explorer: string } }>("limits");
+const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; source_explorer: string; share_intent: string; public_url: string } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
 
 /** Base produces one block every 2 s from genesis; used only to date recorded fixture blocks. */
 const BASE_GENESIS_S = 1686789347;
 const blockTime = (b: number) => BASE_GENESIS_S + 2 * b;
 
+/** With PEGANG_ANVIL_JSON + PEGANG_ANVIL_RPC (scripts/anvil-local.sh) the pass routes read the local chain and minting is on. */
 export async function previewServer(webDist: string | null) {
+  const local = await localChain();
   const db = openDb(":memory:");
   const measured = Math.floor(Date.parse(positions.measuredAt) / 1000);
   const recorded = new Set(positions.holders.map((h) => h.token.toLowerCase()));
@@ -77,11 +82,14 @@ export async function previewServer(webDist: string | null) {
     db,
     lookup: walletLookup(limits.lookup, compute),
     trust: limits.trust,
-    flags,
+    flags: local ? { ...flags, mint_ui: true } : flags,
     feedLimit: limits.web.feed_limit,
     explorer: limits.web.source_explorer,
     webDist,
     nowS: () => measured,
+    pass: (mintAllowed) => passDeps(db, mintAllowed, local),
+    shareIntent: limits.web.share_intent,
+    og: { publicUrl: limits.web.public_url, text: ogText() },
   });
 }
 

@@ -53,5 +53,15 @@
     "block": 57899890,
     "by": "scripts/spike/spike.mjs"
   },
-  "history_start_block": 48000000
+  "history_start_block": 48000000,
+  "pegang": {
+    "$comment": "Pegang contracts on Base. Empty until the mainnet deploy (PRD 4.3.5); the pass flow, cards and chain stats stay off until set.",
+    "agent": null,
+    "pass": null,
+    "deployBlock": null
+  },
+  "internalWallets": [
+    "deployer",
+    "attester"
+  ]
 }

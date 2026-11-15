@@ -15,7 +15,8 @@
     "about": "About",
     "switchTo": "Bahasa Melayu",
     "switchShort": "BM",
-    "main": "Main"
+    "main": "Main",
+    "pass": "Pass"
   },
   "disclaimer": {
     "full": "Pegang is an independent information tool. It is not affiliated with or endorsed by Coinbase, Base, or any company whose stock is referenced. A Holder Pass shows that a wallet held a token when the pass was issued. It gives no rights in any company and has no monetary value. Pegang does not trade, hold funds, or give investment advice. Coinbase tokenized stocks are available only to persons in eligible jurisdictions outside the United States."
@@ -92,7 +93,7 @@
     "summary": "At block {block} this wallet holds {count} tokenized stock tokens monitored by Pegang.",
     "summaryOne": "At block {block} this wallet holds 1 tokenized stock token monitored by Pegang.",
     "summaryNone": "At block {block} this wallet holds none of the tokenized stock tokens monitored by Pegang.",
-    "pending": "History is still being read for {count} of the monitored tokens. Holdings of those tokens are not shown yet.",
+    "pending": "Scheduled update: from {date} the same tokens become {units} share-equivalent units.",
     "tokenUnits": "Token units",
     "shareUnits": "Share-equivalent units",
     "value": "Value",
@@ -101,7 +102,6 @@
     "dividendValue": "Value of those units",
     "gap": "Pool against reference",
     "noPrice": "No price available",
-    "pending": "Scheduled update: from {date} the same tokens become {units} share-equivalent units.",
     "paused": "Paused on the token: {features}",
     "proof": "Proof",
     "limited": "Too many lookups from your connection. Try again in {seconds} seconds.",
@@ -180,5 +180,73 @@
   "alerts": {
     "unhealthy": "Pegang is not healthy: two checks in a row failed. Check the containers with deploy/deploy.sh --status; undo the last deploy with deploy/deploy.sh --rollback.",
     "recovered": "Pegang is healthy again: containers running and /api/health answers. No action needed."
+  },
+  "card": {
+    "brand": "Pegang",
+    "pass": "Holder Pass #{n}",
+    "since": "Pass since {date}",
+    "dividends": "Dividend events held: {n}",
+    "onchain": "Verified onchain on Base · block {block}",
+    "disclaimer": "Information only. No rights in any company, no monetary value, not advice.",
+    "more": "+{n}",
+    "dateLocale": "en-GB"
+  },
+  "og": {
+    "passTitle": "Holder Pass on Pegang",
+    "tokenTitle": "{symbol} on Pegang",
+    "description": "Share-equivalent units, dividends through the multiplier and the pool gap for tokenized stocks on Base."
+  },
+  "pass": {
+    "title": "Holder Pass",
+    "lead": "A free pass that cannot be transferred. The contract checks your balance of each token itself, and Pegang never holds your tokens.",
+    "notLive": "The Holder Pass opens when the contract goes live.",
+    "blocked": "The Holder Pass is not offered in your region.",
+    "connect": "Connect a wallet",
+    "wallets": "Wallets found in this browser",
+    "noWallet": "No browser wallet found. Open this page in a wallet app's browser, or use Coinbase Wallet.",
+    "coinbase": "Coinbase Wallet",
+    "connected": "Connected: {address}",
+    "disconnect": "Disconnect",
+    "wrongChain": "Your wallet is on another network.",
+    "switchChain": "Switch network",
+    "choose": "Tokens you hold",
+    "chooseLead": "Pick the clubs to join. Only listed tokens with a balance above zero appear here.",
+    "none": "This wallet holds none of the listed tokens right now.",
+    "already": "This wallet already has Holder Pass #{n}.",
+    "viewPass": "View your pass",
+    "gas": "Estimated network fee: {fee} ETH",
+    "gasUnknown": "The network fee estimate is not available.",
+    "mint": "Get your free Holder Pass",
+    "signing": "Confirm in your wallet…",
+    "confirming": "Waiting for the transaction…",
+    "done": "Holder Pass #{n} issued.",
+    "rejected": "You declined in your wallet.",
+    "failed": "The transaction did not go through.",
+    "tx": "Transaction {hash}",
+    "selected": "{n} selected"
+  },
+  "passPage": {
+    "title": "Holder Pass #{n}",
+    "noPass": "This wallet has no Holder Pass.",
+    "since": "Pass since",
+    "clubs": "Clubs",
+    "receipts": "Dividend receipts collected",
+    "events": "Dividend events held",
+    "amountsHidden": "Amounts are hidden on this page.",
+    "share": "Share on X",
+    "shareText": "I hold ${symbol} on @base and I can prove it onchain. Holder Pass #{n} via Pegang. @buildonbase #StocksMaxxing",
+    "cardAlt": "Share card for Holder Pass #{n}",
+    "holder": "Holder",
+    "source": "Read from the PegangPass contract at block {block}",
+    "shareTextPlain": "I hold tokenized stocks on @base and I can prove it onchain. Holder Pass #{n} via Pegang. @buildonbase #StocksMaxxing"
+  },
+  "chain": {
+    "title": "Onchain",
+    "passes": "Holder Passes held",
+    "notices": "Notices published",
+    "clubs": "Club members by token",
+    "internal": "Internal wallets excluded: {n}",
+    "notLive": "The contracts are not live yet.",
+    "block": "Read at block {block}"
   }
 }

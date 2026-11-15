@@ -1,0 +1,159 @@
+/* Pass flow and public pass page (docs/DESIGN.md). Colours, faces and spaces come from tokens.css. */
+.pass-step {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-5);
+  min-width: 0;
+}
+.pass-step h2 {
+  margin: 0;
+}
+.wallet-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+}
+.btn-main,
+.btn-wallet,
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding-inline: var(--space-5);
+  font: 600 var(--step-0) var(--sans);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-main {
+  color: var(--paper);
+  background: var(--green);
+  border: 0;
+  justify-self: start;
+}
+.btn-main:hover {
+  background: var(--green-ink);
+  color: var(--paper);
+}
+.btn-main:disabled {
+  background: var(--ink-soft);
+  cursor: not-allowed;
+}
+.btn-wallet {
+  color: var(--ink);
+  background: var(--paper-deep);
+  border: 1px solid var(--rule-strong);
+}
+.btn-wallet:hover {
+  border-color: var(--green);
+}
+.btn-quiet {
+  color: var(--green-ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding-inline: var(--space-3);
+}
+.pass-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+}
+.token-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: calc(var(--tap) + 2px);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  cursor: pointer;
+}
+.pick {
+  position: relative;
+}
+/* The whole label is the touch target: the native box covers it, invisible; .box draws the state. */
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick .box {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--paper);
+}
+.pick:has(input:checked) .box {
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+.pick:has(input:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.pick:has(input:checked) {
+  border-color: var(--green);
+  background: var(--green-wash);
+}
+.fee {
+  font-family: var(--mono);
+  margin: 0;
+}
+.hash {
+  overflow-wrap: anywhere;
+}
+.share-card {
+  margin: var(--space-5) 0;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.share-card img {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.club-chips {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  font: 500 var(--step-0) var(--mono);
+  color: var(--green-ink);
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  text-decoration: none;
+}

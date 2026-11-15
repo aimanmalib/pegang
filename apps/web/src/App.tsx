@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Meta } from "./api";
-import { Shell } from "./components/Shell";
+import { Shell, Status } from "./components/Shell";
 import { fill, initialLang, messages, saveLang, type Lang } from "./i18n";
 import { Home } from "./pages/Home";
+import { PassPublic } from "./pages/PassPublic";
 import { About, Feed, NotFound, Stats, Tokens } from "./pages/Lists";
 import { Token } from "./pages/Token";
 import { Wallet } from "./pages/Wallet";
 import { usePath } from "./router";
 import { UiContext } from "./ui";
+
+const Pass = lazy(() => import("./pages/Pass"));
 
 function route(path: string, t: ReturnType<typeof messages>) {
   const [, head, arg] = path.split("/");
@@ -25,6 +28,10 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <Feed />, title: t.feed.title };
     case "stats":
       return { page: <Stats />, title: t.stats.title };
+    case "pass":
+      return { page: <Suspense fallback={<Status text={t.meta.loading} />}><Pass /></Suspense>, title: t.pass.title };
+    case "p":
+      return { page: <PassPublic key={a} address={a} />, title: fill(t.passPage.title, { n: "" }).trim() };
     case "about":
       return { page: <About />, title: t.about.title };
     default:

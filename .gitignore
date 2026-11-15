@@ -42,3 +42,4 @@ test-results/
 
 # Deploy run-time state
 deploy/.uptime-state
+__pycache__/
