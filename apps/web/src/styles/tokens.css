@@ -30,6 +30,10 @@
   --space-6: 2.5rem;
 
   --radius: 6px;
+
+  /* Minimum touch target (WCAG 2.5.5, Apple HIG 44 pt). */
+
+  --tap: 2.75rem;
   --measure: 68ch;
   --page: 72rem;
 }

@@ -1,8 +1,8 @@
 """Browser check of the web app against the offline preview server (apps/api/src/web/preview.ts).
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc,
-/tokens, /feed, /stats, /about. Fails on console errors, horizontal overflow (also with a source note open after scrolling), or text
-below WCAG AA contrast. Screenshots go to the directory given as the first argument.
+/tokens, /feed, /stats, /about. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
+below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too. Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
 """
@@ -40,6 +40,14 @@ CONTRAST_JS = """
   }
   return bad;
 }
+"""
+TAP_MIN = 44
+TAP_JS = """
+(min) => [...document.querySelectorAll('a, button, summary, input')].filter((e) => {
+  const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+  if (r.width === 0 || r.height === 0 || s.visibility === 'hidden' || r.bottom + window.scrollY < 0) return false;
+  return r.width < min - 0.5 || r.height < min - 0.5;
+}).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)} "${e.textContent.trim().slice(0, 20)}"`)
 """
 OVERFLOW_JS = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
 CULPRIT_JS = """
@@ -91,6 +99,10 @@ def main(out: Path) -> int:
                         over = page.evaluate(OVERFLOW_JS)
                         if over > 0:
                             failures.append(f"{tag}: horizontal overflow {over}px {page.evaluate(CULPRIT_JS)}")
+                        phone = name != "chromium-1440"
+                        small = page.evaluate(TAP_JS, TAP_MIN) if phone else []
+                        if small:
+                            failures.append(f"{tag}: {len(small)} touch targets under {TAP_MIN}px {small[:4]}")
                         bad = page.evaluate(CONTRAST_JS)
                         if bad:
                             failures.append(f"{tag}: contrast {bad[:3]}")
@@ -101,6 +113,9 @@ def main(out: Path) -> int:
                             figs = page.locator("main details.fig summary")
                             for i in range(figs.count()):
                                 figs.nth(i).click()
+                            small = page.evaluate(TAP_JS, TAP_MIN) if phone else []
+                            if small:
+                                failures.append(f"{tag}: {len(small)} touch targets under {TAP_MIN}px with source notes open {small[:4]}")
                             over = page.evaluate(OVERFLOW_JS)
                             if over > 0:
                                 failures.append(f"{tag}: overflow {over}px with source notes open")
