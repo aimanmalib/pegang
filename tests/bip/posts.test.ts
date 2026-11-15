@@ -33,6 +33,7 @@ describe("post checker", () => {
     expect(formatFact("1000537939576369481", "wad6", "en-US")).toBe("1.000538");
     expect(formatFact("1558821201905386994", "wad6", "en-US")).toBe("1.558821");
     expect(formatFact("2026-10-01T16:47:47.000Z", "monthDayUtc", "en-US")).toBe("Oct 1");
+    expect(formatFact(1460, "msToS1", "en-US")).toBe("1.5");
     expect(() => formatFact(1, "nope", "en-US")).toThrow();
   });
 

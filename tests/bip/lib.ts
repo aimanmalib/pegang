@@ -66,6 +66,8 @@ export function formatFact(value: unknown, format: string, locale: string): stri
     }
     case "monthDayUtc":
       return new Date(String(value)).toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+    case "msToS1":
+      return (Number(value) / 1000).toFixed(1);
     default:
       throw new Error(`unknown fact format ${format}`);
   }

@@ -1,4 +1,5 @@
-"""Browser check of the web app against the offline preview server (apps/api/src/web/preview.ts).
+"""Browser check of the web app against the offline preview server (apps/api/src/web/preview.ts), or against a running
+deploy when PEGANG_BASE_URL is set (for example the pegang-api container address on the host network).
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc,
 /tokens, /feed, /stats, /about. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
@@ -64,18 +65,23 @@ def free_port() -> int:
 
 def main(out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
-    port = free_port()
-    tsx = REPO / "apps/api/node_modules/.bin/tsx"
-    server = subprocess.Popen([str(tsx), "src/web/preview.ts", str(port)], cwd=REPO / "apps/api", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    live = os.environ.get("PEGANG_BASE_URL")
+    server = None
     failures: list[str] = []
     try:
-        for _ in range(60):
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
-                break
-            except OSError:
-                time.sleep(0.5)
-        base = f"http://127.0.0.1:{port}"
+        if live:
+            base = live.rstrip("/")
+        else:
+            port = free_port()
+            tsx = REPO / "apps/api/node_modules/.bin/tsx"
+            server = subprocess.Popen([str(tsx), "src/web/preview.ts", str(port)], cwd=REPO / "apps/api", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            for _ in range(60):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+                    break
+                except OSError:
+                    time.sleep(0.5)
+            base = f"http://127.0.0.1:{port}"
         with sync_playwright() as p:
             runs = [
                 ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 1000}}),
@@ -126,8 +132,9 @@ def main(out: Path) -> int:
                     ctx.close()
                 browser.close()
     finally:
-        server.terminate()
-        server.wait(timeout=10)
+        if server:
+            server.terminate()
+            server.wait(timeout=10)
     print(json.dumps({"failures": failures, "shots": sorted(x.name for x in out.glob("pegang-*.png"))}, indent=1))
     return 1 if failures else 0
 
