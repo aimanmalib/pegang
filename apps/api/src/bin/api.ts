@@ -1,0 +1,46 @@
+// pegang-api process: read-only HTTP server over the engine database (opened read-only) plus live wallet positions.
+// Wallet archive balances are cached in the API's own database. Listens on PORT (default 8080).
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { loadConfig } from "../config.js";
+import { monitoredTokens } from "../engine/db.js";
+import { engineConfig, loadEngineSettings } from "../engine/index.js";
+import { walletPosition } from "../engine/position-store.js";
+import type { Hex } from "../engine/types.js";
+import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
+import type { TrustConfig } from "../web/client.js";
+import { buildServer } from "../web/server.js";
+import { apiDbPath, dataDir, engineDbPath, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number } }>("limits");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
+const { mainnet, limits: engineLimits } = loadEngineSettings();
+const cfg = engineConfig(mainnet, engineLimits);
+const { wallet: readers } = productionReaders(mainnet);
+
+mkdirSync(dataDir(), { recursive: true });
+const db = await openEngineReadOnly(engineDbPath(), limits.web.engine_wait_s);
+const cache = openApiDb(apiDbPath());
+
+const compute = (w: Hex) => walletPosition(db, readers, cfg, w, monitoredTokens(db), Math.floor(Date.now() / 1000), cache);
+const app = await buildServer({
+  db,
+  lookup: walletLookup(limits.lookup, compute),
+  trust: limits.trust,
+  flags,
+  feedLimit: limits.web.feed_limit,
+  explorer: limits.web.source_explorer,
+  webDist: process.env.PEGANG_WEB_DIST ? resolve(process.env.PEGANG_WEB_DIST) : null,
+});
+const port = Number(process.env.PORT ?? 8080);
+await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });
+log("api_started", { port });
+
+const shutdown = async () => {
+  await app.close();
+  db.close();
+  cache.close();
+  process.exit(0);
+};
+process.on("SIGTERM", () => void shutdown());
+process.on("SIGINT", () => void shutdown());

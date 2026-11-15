@@ -1,0 +1,45 @@
+# Pegang: two containers from one image on the host's shared proxy network. No published port.
+# Run through deploy/deploy.sh, which sources deploy/hos.env (host values, not tracked) first.
+# Service and container names carry the project prefix: on the shared network a compose service name is a global alias.
+name: pegang
+services:
+  pegang-agent:
+    image: pegang:${PEGANG_TAG:-latest}
+    container_name: pegang-agent
+    command: ["node", "apps/api/dist/bin/agent.js"]
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+    volumes:
+      - ${PEGANG_DATA:?set PEGANG_DATA in deploy/hos.env}:/data
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "test", "-s", "/data/pegang.db"]
+      interval: 30s
+      start_period: 20s
+    cpus: 0.5
+    mem_limit: 512m
+    networks: [proxy]
+
+  pegang-api:
+    image: pegang:${PEGANG_TAG:-latest}
+    container_name: pegang-api
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+    volumes:
+      - ${PEGANG_DATA:?set PEGANG_DATA in deploy/hos.env}:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cpus: 0.75
+    mem_limit: 1g
+    depends_on:
+      pegang-agent:
+        condition: service_healthy
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: ${PEGANG_NETWORK:?set PEGANG_NETWORK in deploy/hos.env}
+    external: true

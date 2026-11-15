@@ -70,6 +70,16 @@ describe("walletPosition", () => {
     expect(c.archiveReads()).toBe(1);
   });
 
+  it("writes archive balances to the separate cache database, never to the engine database", async () => {
+    const engine = db();
+    const cache = openDb(":memory:");
+    const c = chain({ [A.toLowerCase() as Hex]: 3n * 10n ** 8n });
+    await walletPosition(engine, queuedReaders(c.rpc, [], limits, noSleep), cfg, WALLET, [A], 0, cache);
+    const count = (x: typeof engine) => (x.prepare("SELECT COUNT(*) AS n FROM balance_archive").get() as { n: number }).n;
+    expect(count(engine)).toBe(0);
+    expect(count(cache)).toBe(1);
+  });
+
   it("marks history unavailable when the archive host fails", async () => {
     const c = chain({ [A.toLowerCase() as Hex]: 10n ** 8n }, true);
     const p = await walletPosition(db(), queuedReaders(c.rpc, [], limits, noSleep), cfg, WALLET, [A], 0);

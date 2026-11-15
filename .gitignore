@@ -39,3 +39,6 @@ playwright-report/
 test-results/
 *.log
 .DS_Store
+
+# Deploy run-time state
+deploy/.uptime-state

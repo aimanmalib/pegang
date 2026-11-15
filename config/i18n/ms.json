@@ -175,5 +175,9 @@
     "ai": "Pegang dibina dengan bantuan pengekodan AI di bawah pelan bertulis. Setiap angka rantaian dibaca dari Base, bukan dijana.",
     "apiTitle": "API",
     "api": "Data baca-sahaja yang sama tersedia sebagai JSON di bawah /api."
+  },
+  "alerts": {
+    "unhealthy": "Pegang tidak sihat: dua semakan berturut gagal. Semak kontena dengan deploy/deploy.sh --status; undur deploy terakhir dengan deploy/deploy.sh --rollback.",
+    "recovered": "Pegang sihat semula: kontena berjalan dan /api/health menjawab. Tiada tindakan perlu."
   }
 }

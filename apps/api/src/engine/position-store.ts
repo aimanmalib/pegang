@@ -81,8 +81,17 @@ export interface WalletPosition {
 /**
  * Position of `wallet` at the head block over every token with a stored history. Tokens with a zero balance are left
  * out (dividends are shown for tokens held now). An unavailable archive read marks that token, it does not fail all.
+ * `cache` holds balance_archive; in production it is the API's own database, so the engine database stays single-writer.
  */
-export async function walletPosition(db: Db, readers: QueuedReaders, cfg: EngineConfig, wallet: Hex, tokens: Hex[], nowS: number): Promise<WalletPosition> {
+export async function walletPosition(
+  db: Db,
+  readers: QueuedReaders,
+  cfg: EngineConfig,
+  wallet: Hex,
+  tokens: Hex[],
+  nowS: number,
+  cache: Db = db,
+): Promise<WalletPosition> {
   const head = await headBlock(readers.head);
   const live = tokens.filter((t) => tokenState(db, t) !== null);
   const states = (await readWalletStates(readers.head, cfg, wallet, live, head)).filter((s) => s.raw > 0n && s.multiplier !== null);
@@ -92,7 +101,7 @@ export async function walletPosition(db: Db, readers: QueuedReaders, cfg: Engine
     const rawBefore = new Map<bigint, bigint>();
     for (const c of changes.filter((x) => x.kind === "distribution")) {
       try {
-        rawBefore.set(c.block, await archivedBalance(db, readers.archive, cfg, wallet, s.token, c.block - 1n));
+        rawBefore.set(c.block, await archivedBalance(cache, readers.archive, cfg, wallet, s.token, c.block - 1n));
       } catch (e) {
         if (!(e instanceof HistoryUnavailableError)) throw e;
       }

@@ -175,5 +175,9 @@
     "ai": "Pegang was built with AI coding assistance under a written plan. Every chain figure is read from Base, not generated.",
     "apiTitle": "API",
     "api": "The same read-only data is available as JSON under /api."
+  },
+  "alerts": {
+    "unhealthy": "Pegang is not healthy: two checks in a row failed. Check the containers with deploy/deploy.sh --status; undo the last deploy with deploy/deploy.sh --rollback.",
+    "recovered": "Pegang is healthy again: containers running and /api/health answers. No action needed."
   }
 }

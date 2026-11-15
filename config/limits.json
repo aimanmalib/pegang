@@ -89,8 +89,9 @@
     ]
   },
   "web": {
-    "$comment": "Web page limits.",
+    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database.",
     "feed_limit": 50,
-    "source_explorer": "https://basescan.org"
+    "source_explorer": "https://basescan.org",
+    "engine_wait_s": 120
   }
 }

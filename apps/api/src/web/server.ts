@@ -38,6 +38,12 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer };
   });
 
+  app.get("/api/health", async (_req, reply) => {
+    noStore(reply);
+    const row = d.db.prepare("SELECT COUNT(*) AS n FROM tokens").get() as { n: number };
+    return { status: "ok", tokens: row.n };
+  });
+
   app.get("/api/stats", async () => stats(d.db));
   app.get("/api/tokens", async () => tokenList(d.db));
   app.get("/api/feed", async () => feed(d.db, d.feedLimit));
