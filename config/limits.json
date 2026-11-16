@@ -45,7 +45,9 @@
       "docs/bip",
       "README.md",
       "README.ms.md",
-      "docs/hantar"
+      "docs/hantar",
+      "scripts/video/skrip.json",
+      "scripts/video/kongsi.txt"
     ]
   },
   "gate": {

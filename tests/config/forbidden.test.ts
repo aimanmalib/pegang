@@ -15,8 +15,10 @@ describe("forbidden phrases", () => {
     expect(rules.forbiddenPhraseExemptKeyPrefixes).toEqual(expect.arrayContaining(["disclaimer.", "refusal."]));
   });
 
-  it("the scan covers the public documents: both READMEs and the submission material", () => {
-    expect(rules.forbiddenPhraseScan).toEqual(expect.arrayContaining(["README.md", "README.ms.md", "docs/hantar"]));
+  it("the scan covers the public documents: both READMEs, the submission material and the video narration", () => {
+    expect(rules.forbiddenPhraseScan).toEqual(
+      expect.arrayContaining(["README.md", "README.ms.md", "docs/hantar", "scripts/video/skrip.json", "scripts/video/kongsi.txt"]),
+    );
   });
 
   it("checker flags a phrase in a normal key and ignores exempt keys", () => {

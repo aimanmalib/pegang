@@ -1,0 +1,207 @@
+{
+ "video": {
+  "nama": "demo-v1",
+  "awalan_filedrop": "pegang-",
+  "fps": 30,
+  "panjang": 73.0,
+  "poster": 6.0,
+  "format": {
+   "l": {
+    "saiz": [
+     1920,
+     1080
+    ],
+    "nama": "desktop-16x9"
+   }
+  },
+  "suara": {
+   "id": "Ote1SdIQw1HEueVQdGnX",
+   "model": "eleven_v3",
+   "bahasa": "en"
+  },
+  "muzik": {
+   "fail": "happy-beats-business-moves-vol-1-by-ende-dot-app.mp3",
+   "db": -9,
+   "kredit": "Music: Sascha Ende, ende.app (CC BY 4.0)"
+  }
+ },
+ "babak": {
+  "hook": [
+   0,
+   13.8
+  ],
+  "reveal": [
+   13.8,
+   20.4
+  ],
+  "wallet": [
+   20.4,
+   31.0
+  ],
+  "sumber": [
+   31.0,
+   35.4
+  ],
+  "token": [
+   35.4,
+   44.8
+  ],
+  "agent": [
+   44.8,
+   52.1
+  ],
+  "api": [
+   52.1,
+   58.8
+  ],
+  "tutup": [
+   58.8,
+   73.0
+  ]
+ },
+ "suara": {
+  "hook": 0.4,
+  "reveal": 14.1,
+  "wallet": 20.7,
+  "sumber": 31.25,
+  "token": 35.7,
+  "agent": 45.1,
+  "api": 52.4,
+  "tutup": 59.1
+ },
+ "sari_kata": [
+  "hook",
+  "reveal",
+  "wallet",
+  "sumber",
+  "token",
+  "agent",
+  "api",
+  "tutup"
+ ],
+ "peristiwa": {
+  "oct": {
+   "kata": [
+    "hook",
+    "October"
+   ],
+   "anjak": -0.1
+  },
+  "nonotice": {
+   "kata": [
+    "hook",
+    "No"
+   ],
+   "anjak": -0.1
+  },
+  "taip": {
+   "kata": [
+    "wallet",
+    "Paste"
+   ],
+   "anjak": 0.1
+  },
+  "klik": {
+   "kata": [
+    "wallet",
+    "Pegang"
+   ],
+   "anjak": -0.1
+  },
+  "tokens": {
+   "kata": [
+    "wallet",
+    "tokens"
+   ],
+   "anjak": -0.1
+  },
+  "share": {
+   "kata": [
+    "wallet",
+    "share-equivalents"
+   ],
+   "anjak": -0.1
+  },
+  "hist": {
+   "kata": [
+    "token",
+    "multiplier"
+   ],
+   "anjak": -0.1
+  },
+  "pool": {
+   "kata": [
+    "token",
+    "pool"
+   ],
+   "anjak": -0.1
+  },
+  "gap": {
+   "kata": [
+    "token",
+    "gap"
+   ],
+   "anjak": -0.1
+  },
+  "tick": {
+   "kata": [
+    "agent",
+    "checks"
+   ],
+   "anjak": 0
+  },
+  "notice": {
+   "kata": [
+    "agent",
+    "notice"
+   ],
+   "anjak": -0.1
+  },
+  "skill": {
+   "kata": [
+    "api",
+    "skill"
+   ],
+   "anjak": -0.1
+  },
+  "never": {
+   "kata": [
+    "tutup",
+    "never"
+   ],
+   "anjak": -0.1
+  },
+  "url": {
+   "kata": [
+    "tutup",
+    "at"
+   ],
+   "anjak": 0
+  }
+ },
+ "bunyi": [
+  {
+   "taip_kata": "hook",
+   "db": -24
+  },
+  {
+   "t": "babak.reveal",
+   "fail": "impact/impactSoft_medium_001.ogg",
+   "db": -12
+  },
+  {
+   "t": "klik",
+   "fail": "interface/click_002.ogg",
+   "db": -8
+  },
+  {
+   "t": "babak.tutup",
+   "fail": "impact/impactSoft_heavy_001.ogg",
+   "db": -8
+  }
+ ],
+ "teks": {
+  "url_bar": "pegang.sasateguh.com/",
+  "url": "pegang.sasateguh.com"
+ }
+}
