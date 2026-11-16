@@ -26,8 +26,9 @@ export interface AskAnswer {
   sources: string[];
 }
 
-export async function answerQuestion(d: AnswerDeps, question: string): Promise<AskAnswer> {
-  const lang = d.guard.language(question);
+/** `uiLang` is the language the caller's UI is in; without it the language is guessed by guard.language() (a heuristic). */
+export async function answerQuestion(d: AnswerDeps, question: string, uiLang?: Lang): Promise<AskAnswer> {
+  const lang = uiLang ?? d.guard.language(question);
   const t = d.texts[lang];
   const kind = d.guard.refuse(question);
   if (kind) return { lang, answer: t.refusal[kind], refused: kind, sources: [] };
