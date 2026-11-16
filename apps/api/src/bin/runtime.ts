@@ -1,12 +1,12 @@
 // Production wiring shared by the two processes: data paths, RPC readers from config/mainnet.json and limits.json, a plain
 // HTTP client for prices (default user agent, no proxy) and one-line JSON logs.
 import Database from "better-sqlite3";
+import { existsSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadConfig } from "../config.js";
 import type { Db } from "../engine/db.js";
 import type { ChainReaders } from "../engine/history.js";
 import type { MainnetConfig } from "../engine/index.js";
-import { POSITION_SCHEMA } from "../engine/position-store.js";
 import type { HttpGet } from "../engine/prices.js";
 import { queuedReaders, type QueuedReaders, type QueueLimits } from "../engine/queue.js";
 import { httpRpc } from "../engine/rpc.js";
@@ -18,8 +18,8 @@ export function dataDir(): string {
 
 /** Engine data: written only by the agent process. */
 export const engineDbPath = () => join(dataDir(), "pegang.db");
-/** Data the API process writes itself (archive balance cache). */
-export const apiDbPath = () => join(dataDir(), "api.db");
+/** Former archive balance cache of the API (before ADR 0019). Removed at start; nothing writes it now. */
+export const legacyApiDbPath = () => join(dataDir(), "api.db");
 /** Wallet sessions and inbox settings (PRD 4.6.3): a file of its own so "delete my data" and backups stay simple. */
 export const sessionDbPath = () => join(dataDir(), "sessions.db");
 
@@ -63,10 +63,9 @@ export async function openEngineReadOnly(path: string, waitS: number): Promise<D
   }
 }
 
-/** The API's own database: the archive balance cache only. */
-export function openApiDb(path: string): Db {
-  const db = new Database(path);
-  db.pragma("journal_mode = WAL");
-  db.exec(POSITION_SCHEMA);
-  return db;
+/** Deletes the former on-disk archive cache (and its WAL files), which held looked-up wallets. Returns the files removed. */
+export function removeLegacyApiDb(path: string): string[] {
+  const files = [path, `${path}-wal`, `${path}-shm`].filter((f) => existsSync(f));
+  for (const f of files) rmSync(f, { force: true });
+  return files;
 }

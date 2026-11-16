@@ -18,7 +18,7 @@
   <a href="README.ms.md">Bahasa Melayu</a>
 </p>
 
-Thousands of wallets on Base hold Coinbase tokenized stocks such as NVDAc, AAPLc and TSLAc. When a company pays a dividend, the
+Wallets on Base hold Coinbase tokenized stocks such as NVDAc, AAPLc and TSLAc. When a company pays a dividend, the
 token does not send cash: its multiplier goes up, so each token stands for a little more of a share. Nothing arrives in the wallet
 to say so. The pool price on a decentralized exchange can also drift away from the reference price, and a wallet app does not show
 the gap.

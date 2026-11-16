@@ -18,7 +18,7 @@
   <a href="README.md">English</a>
 </p>
 
-Beribu-ribu dompet di Base memegang saham bertoken Coinbase seperti NVDAc, AAPLc dan TSLAc. Bila syarikat membayar dividen, token
+Dompet di Base memegang saham bertoken Coinbase seperti NVDAc, AAPLc dan TSLAc. Bila syarikat membayar dividen, token
 itu tidak menghantar wang tunai: pengganda (multiplier) naik, jadi setiap token mewakili sedikit lebih banyak saham. Tiada apa-apa
 sampai ke dompet untuk memberitahu. Harga kolam di bursa terdesentralisasi juga boleh menyimpang daripada harga rujukan, dan
 aplikasi dompet tidak menunjukkan jurang itu.

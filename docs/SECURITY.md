@@ -92,8 +92,11 @@ Recovery is a new deployment and pointing `config/mainnet.json` at it; the old c
 
 ## Privacy
 
-- **Wallet lookups are not stored.** The server keeps no record of which addresses were looked up and writes no request
-  log (`Fastify` logger off). Rate limit counters are held in memory by IP for one minute and then dropped.
+- **Wallet lookups are not written to disk.** Balances read for a lookup are held in the API process memory only, keyed by
+  address, token and block: the computed position for `limits.json lookup.cache_s` seconds and past balances for
+  `lookup.archive_cache_s` seconds (at most `lookup.archive_cache_entries` entries). A restart clears them. No database
+  table, request log (`Fastify` logger off), timestamp or IP is kept for a lookup; the former on-disk balance cache is
+  deleted when the API starts (ADR 0019). Rate limit counters are held in memory by IP for one minute and then dropped.
 - **No third-party analytics** and no tracking pixels. The only cookie is the session cookie of a signed-in pass holder;
   the language choice is kept in the browser's own storage and never sent to the server.
 - **Personal data held off chain** is limited to what a pass holder chooses to save: notification settings for their

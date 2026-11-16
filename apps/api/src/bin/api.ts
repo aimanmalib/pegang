@@ -1,10 +1,11 @@
 // pegang-api process: read-only HTTP server over the engine database (opened read-only) plus live wallet positions.
-// Wallet archive balances are cached in the API's own database. Listens on PORT (default 8080).
+// Wallet archive balances are held briefly in memory only (ADR 0019). Listens on PORT (default 8080).
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadConfig } from "../config.js";
 import { monitoredTokens } from "../engine/db.js";
 import { engineConfig, loadEngineSettings } from "../engine/index.js";
+import { memoryBalanceCache, type BalanceCacheLimits } from "../engine/balance-cache.js";
 import { archivedBalance, walletPosition } from "../engine/position-store.js";
 import type { Hex } from "../engine/types.js";
 import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
@@ -24,9 +25,9 @@ import { receiptDeps } from "../receipt/setup.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
 import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
-import { apiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { legacyApiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
@@ -34,7 +35,9 @@ const { wallet: readers } = productionReaders(mainnet);
 
 mkdirSync(dataDir(), { recursive: true });
 const db = await openEngineReadOnly(engineDbPath(), limits.web.engine_wait_s);
-const cache = openApiDb(apiDbPath());
+const removed = removeLegacyApiDb(legacyApiDbPath());
+if (removed.length > 0) log("legacy_cache_removed", { files: removed.length });
+const cache = memoryBalanceCache(limits.lookup);
 const sessionDb = openSessionDb(sessionDbPath());
 const passFor = passDeps(db, () => false);
 
@@ -105,7 +108,6 @@ log("api_started", { port });
 const shutdown = async () => {
   await app.close();
   db.close();
-  cache.close();
   sessionDb.close();
   process.exit(0);
 };

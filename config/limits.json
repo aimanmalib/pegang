@@ -59,7 +59,9 @@
   },
   "lookup": {
     "per_ip_per_minute": 30,
-    "cache_s": 60
+    "cache_s": 60,
+    "archive_cache_s": 3600,
+    "archive_cache_entries": 20000
   },
   "trust": {
     "$comment": "Client IP and country headers. The socket peer must be a local proxy (traefik); the hop it saw must be Cloudflare. Ranges from cloudflare.com/ips.",

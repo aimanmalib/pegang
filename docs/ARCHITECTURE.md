@@ -37,15 +37,16 @@ Diagram source: `evidence/architecture.svg`; render with `node scripts/architect
    type and reference. Posting on chain waits for the contracts and the `flags.json notices_onchain` switch; until then
    notices are recorded off chain only (ADR 0011).
 5. **Wallet lookups.** `/w/<address>` and `/v1/wallet/<address>` read balances at the head and at the archive block before
-   each multiplier change, through a shared RPC queue with fallbacks (`rpc.headFallbacks`). Archive balances are cached in
-   the server's own `api.db`. Results are cached per address and limited per IP (`limits.json lookup`) (ADR 0005).
+   each multiplier change, through a shared RPC queue with fallbacks (`rpc.headFallbacks`). Archive balances are held in
+   process memory for at most `limits.json lookup.archive_cache_s` and never written to disk (ADR 0019). Results are
+   cached per address in memory for `lookup.cache_s` and limited per IP (`limits.json lookup`) (ADR 0005).
 6. **Club page.** `/c/<symbol>` reads `clubSize` and `ClubJoined` logs from the pass contract and the token's holder count
    from GeckoTerminal with its update time (ADR 0015).
 
 ## Processes and storage
 
 - One image, two commands (ADR 0007). `pegang-agent` is the only writer of `pegang.db`. `pegang-api` opens it read-only and
-  writes only its own `api.db` (archive cache) and `sessions.db` (inbox sessions, ADR 0012). Each SQLite file has one writer.
+  writes only `sessions.db` (inbox sessions, ADR 0012). Each SQLite file has one writer.
 - Both containers are `read_only`, have CPU and memory limits, publish no port and keep data on one host bind
   (`deploy/compose.yaml`). Public traffic reaches the server through Cloudflare and the project's own traefik router.
 - The image is built from `git archive HEAD`, so untracked files never reach it. `deploy/deploy.sh --rollback` runs the

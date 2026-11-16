@@ -1,5 +1,6 @@
 // Wallet reads for PRD 4.4.5: one aggregate3 batch set at the head block (balanceOf + multiplier fields per token) and
-// archive balances at block_i - 1, cached forever (a past balance never changes).
+// archive balances at block_i - 1, held for a short time in process memory only (balance-cache.ts, ADR 0019).
+import type { BalanceCache } from "./balance-cache.js";
 import type { Db } from "./db.js";
 import { changesFor, tokenState } from "./db.js";
 import { decodeAggregate3, encodeAggregate3 } from "./multicall.js";
@@ -8,16 +9,6 @@ import { priceView } from "./prices.js";
 import { HistoryUnavailableError, type QueuedReaders } from "./queue.js";
 import { ethCall, headBlock, type Rpc } from "./rpc.js";
 import type { EngineConfig, Hex } from "./types.js";
-
-export const POSITION_SCHEMA = `
-CREATE TABLE IF NOT EXISTS balance_archive (
-  wallet TEXT NOT NULL,
-  address TEXT NOT NULL,
-  block TEXT NOT NULL,
-  raw TEXT NOT NULL,
-  PRIMARY KEY (wallet, address, block)
-);
-`;
 
 const pad = (a: Hex) => a.toLowerCase().slice(2).padStart(64, "0");
 const word = (r: { success: boolean; returnData: Hex } | undefined): bigint | null =>
@@ -56,17 +47,14 @@ export async function readWalletStates(rpc: Rpc, cfg: EngineConfig, wallet: Hex,
   return out;
 }
 
-/** balanceOf(wallet) at `block`, from the cache or the archive host (then cached). */
-export async function archivedBalance(db: Db, rpc: Rpc, cfg: EngineConfig, wallet: Hex, token: Hex, block: bigint): Promise<bigint> {
-  const key = [wallet.toLowerCase(), token.toLowerCase(), block.toString()];
-  const hit = db.prepare("SELECT raw FROM balance_archive WHERE wallet = ? AND address = ? AND block = ?").get(...key) as
-    | { raw: string }
-    | undefined;
-  if (hit) return BigInt(hit.raw);
+/** balanceOf(wallet) at `block`, from the in-memory cache or the archive host (then cached in memory). */
+export async function archivedBalance(cache: BalanceCache, rpc: Rpc, cfg: EngineConfig, wallet: Hex, token: Hex, block: bigint): Promise<bigint> {
+  const hit = cache.get(wallet, token, block);
+  if (hit !== undefined) return hit;
   const out = await ethCall(rpc, token, `${cfg.balanceOfSelector}${pad(wallet)}` as Hex, block);
   if (out === null) throw new HistoryUnavailableError(`balanceOf ${token} at ${block}: no answer`);
   const raw = BigInt(out.slice(0, 66));
-  db.prepare("INSERT OR IGNORE INTO balance_archive VALUES (?, ?, ?, ?)").run(...key, raw.toString());
+  cache.set(wallet, token, block, raw);
   return raw;
 }
 
@@ -81,7 +69,7 @@ export interface WalletPosition {
 /**
  * Position of `wallet` at the head block over every token with a stored history. Tokens with a zero balance are left
  * out (dividends are shown for tokens held now). An unavailable archive read marks that token, it does not fail all.
- * `cache` holds balance_archive; in production it is the API's own database, so the engine database stays single-writer.
+ * `cache` holds archive balances in memory for a short time; the engine database is only read.
  */
 export async function walletPosition(
   db: Db,
@@ -90,7 +78,7 @@ export async function walletPosition(
   wallet: Hex,
   tokens: Hex[],
   nowS: number,
-  cache: Db = db,
+  cache: BalanceCache,
 ): Promise<WalletPosition> {
   const head = await headBlock(readers.head);
   const live = tokens.filter((t) => tokenState(db, t) !== null);

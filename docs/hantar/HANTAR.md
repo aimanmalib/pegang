@@ -41,7 +41,7 @@ Paste a wallet. Pegang shows what your tokenized stock tokens represent right no
 ## About the project
 <!-- description start -->
 ## Inspiration
-Most stock token projects help people buy. Thousands of wallets on Base already hold NVDAc, AAPLc, TSLAc and the rest, and nobody tells them what changes. When a company pays a dividend the token does not send cash. Its multiplier goes up, so each token stands for a little more of a share. No message reaches the wallet.
+Most stock token projects help people buy. Wallets on Base already hold NVDAc, AAPLc, TSLAc and the rest, and nobody tells them what changes. When a company pays a dividend the token does not send cash. Its multiplier goes up, so each token stands for a little more of a share. No message reaches the wallet.
 
 ## What it does
 Paste a wallet and Pegang shows every tokenized stock token it holds, in tokens and in share-equivalent units, with the multiplier history and the pool price next to the reference price. Every number opens a source note: the block, the contract or the feed it came from. The agent checks every token on a fixed cycle and writes a notice when a multiplier update is scheduled, applied or withdrawn, when a new token appears, or when a token's paused features change. A weekly report sums up each weekend. Other agents can read the same data through a JSON API and a `skill.md` file. The app is in English and Bahasa Melayu.

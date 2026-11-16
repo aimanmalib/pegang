@@ -1,9 +1,10 @@
-// walletPosition on a scripted chain: one aggregate3 set at head, archive balance at block_i - 1 read once then cached,
+// walletPosition on a scripted chain: one aggregate3 set at head, archive balance at block_i - 1 read once then held in memory,
 // zero balances left out, and an unavailable archive host marks the token instead of failing the lookup.
 import { decodeFunctionData, encodeFunctionResult, multicall3Abi, type Hex } from "viem";
 import { describe, expect, it } from "vitest";
 import { insertChanges, openDb, saveBootstrap, upsertTokens } from "../../src/engine/db.js";
 import { loadEngineSettings } from "../../src/engine/index.js";
+import { memoryBalanceCache } from "../../src/engine/balance-cache.js";
 import { walletPosition } from "../../src/engine/position-store.js";
 import { queuedReaders } from "../../src/engine/queue.js";
 import type { Rpc } from "../../src/engine/rpc.js";
@@ -54,6 +55,7 @@ function db() {
 }
 
 const limits = { concurrency: 4, retries: 1, backoff_base_ms: 0, backoff_max_ms: 0 };
+const memCache = (nowMs: () => number = Date.now) => memoryBalanceCache({ archive_cache_s: 60, archive_cache_entries: 100 }, nowMs);
 const noSleep = async () => {};
 
 describe("walletPosition", () => {
@@ -61,28 +63,33 @@ describe("walletPosition", () => {
     const d = db();
     const c = chain({ [A.toLowerCase() as Hex]: 3n * 10n ** 8n });
     const readers = queuedReaders(c.rpc, [], limits, noSleep);
-    const p = await walletPosition(d, readers, cfg, WALLET, [A, B], 0);
+    const cache = memCache();
+    const p = await walletPosition(d, readers, cfg, WALLET, [A, B], 0, cache);
     expect(p.block).toBe(HEAD.toString());
     expect(p.tokens.map((t) => t.token)).toEqual([A]);
     expect(p.tokens[0]).toMatchObject({ units: "3.03000000", dividendUnits: "0.03000000", eventsHeld: 1, valueUsd: 600 });
     expect(p.noteKey).toBe("position.notCounted");
-    await walletPosition(d, readers, cfg, WALLET, [A, B], 0);
+    await walletPosition(d, readers, cfg, WALLET, [A, B], 0, cache);
     expect(c.archiveReads()).toBe(1);
   });
 
-  it("writes archive balances to the separate cache database, never to the engine database", async () => {
+  it("writes no row about the looked-up wallet to any database, and forgets it after archive_cache_s", async () => {
     const engine = db();
-    const cache = openDb(":memory:");
+    const before = engine.serialize();
+    let now = 0;
+    const cache = memCache(() => now);
     const c = chain({ [A.toLowerCase() as Hex]: 3n * 10n ** 8n });
     await walletPosition(engine, queuedReaders(c.rpc, [], limits, noSleep), cfg, WALLET, [A], 0, cache);
-    const count = (x: typeof engine) => (x.prepare("SELECT COUNT(*) AS n FROM balance_archive").get() as { n: number }).n;
-    expect(count(engine)).toBe(0);
-    expect(count(cache)).toBe(1);
+    expect(engine.serialize().equals(before)).toBe(true);
+    expect(engine.serialize().includes(Buffer.from(WALLET.slice(2)))).toBe(false);
+    expect(cache.size()).toBe(1);
+    now = 60_000;
+    expect(cache.size()).toBe(0);
   });
 
   it("marks history unavailable when the archive host fails", async () => {
     const c = chain({ [A.toLowerCase() as Hex]: 10n ** 8n }, true);
-    const p = await walletPosition(db(), queuedReaders(c.rpc, [], limits, noSleep), cfg, WALLET, [A], 0);
+    const p = await walletPosition(db(), queuedReaders(c.rpc, [], limits, noSleep), cfg, WALLET, [A], 0, memCache());
     expect(p.tokens[0]).toMatchObject({ historyUnavailable: true, dividendUnits: null, units: "1.01000000" });
   });
 });

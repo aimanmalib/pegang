@@ -19,7 +19,7 @@ PRD 4.4.4 to 4.4.6 fix the formulas, the price sources and the limits. Several d
    (publicnode HTTP 403, mainnet.base.org HTTP 429); per house rule D11 the recorder stopped using them. Pool
    addresses listed by the GeckoTerminal public pools API are public holders and serve the same check.
 4. **Dividends for tokens held now.** A position lists tokens with a non-zero balance at the head block; archive reads
-   at `block_i - 1` are made only for those tokens and cached forever (`balance_archive`). Past holdings of tokens
+   at `block_i - 1` are made only for those tokens and cached (in memory only since ADR 0019). Past holdings of tokens
    sold to zero are out of scope for the position view.
 5. **One unavailable archive read does not fail the lookup.** The token is returned with `dividendUnits: null` and
    `historyUnavailable: true`; the UI shows `position.historyUnavailable`.

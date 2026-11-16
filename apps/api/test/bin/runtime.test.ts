@@ -1,11 +1,12 @@
-// Production wiring helpers: JSON log lines carry nested big integers as text, the API's own database holds only the
-// archive cache, and the engine database is opened read-only (writes fail) once the agent has created it.
-import { mkdtempSync, rmSync } from "node:fs";
+// Production wiring helpers: JSON log lines carry nested big integers as text, the former on-disk archive cache is
+// removed at start, and the engine database is opened read-only (writes fail) once the agent has created it.
+import Database from "better-sqlite3";
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "../../src/engine/db.js";
-import { log, openApiDb, openEngineReadOnly } from "../../src/bin/runtime.js";
+import { log, removeLegacyApiDb, openEngineReadOnly } from "../../src/bin/runtime.js";
 
 const dirs: string[] = [];
 const tempDir = () => {
@@ -41,10 +42,17 @@ describe("runtime helpers", () => {
     await expect(openEngineReadOnly(join(tempDir(), "missing.db"), 0)).rejects.toThrow();
   });
 
-  it("keeps the archive cache in the API database only", () => {
-    const db = openApiDb(join(tempDir(), "api.db"));
-    const names = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name);
-    expect(names).toEqual(["balance_archive"]);
+  it("removes the former on-disk archive cache and its WAL files, and leaves other files alone", () => {
+    const dir = tempDir();
+    const path = join(dir, "api.db");
+    const db = new Database(path);
+    db.pragma("journal_mode = WAL");
+    db.exec("CREATE TABLE balance_archive (wallet TEXT); INSERT INTO balance_archive VALUES ('0xcc')");
+    writeFileSync(join(dir, "sessions.db"), "x");
     db.close();
+    expect(removeLegacyApiDb(path).length).toBeGreaterThan(0);
+    expect(readdirSync(dir).filter((f) => f.startsWith("api.db"))).toEqual([]);
+    expect(existsSync(join(dir, "sessions.db"))).toBe(true);
+    expect(removeLegacyApiDb(path)).toEqual([]);
   });
 });

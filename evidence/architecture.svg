@@ -64,8 +64,8 @@
     <text x="546" y="388" font-weight="bold">pegang.db</text>
     <text x="546" y="410" fill="#564e41">engine data, notices</text>
     <rect x="800" y="360" width="230" height="64" rx="6" fill="#f6f1e6" stroke="#8f8062"/>
-    <text x="816" y="388" font-weight="bold">api.db, sessions.db</text>
-    <text x="816" y="410" fill="#564e41">archive cache, sessions</text>
+    <text x="816" y="388" font-weight="bold">sessions.db</text>
+    <text x="816" y="410" fill="#564e41">inbox sessions</text>
 
     <rect x="530" y="456" width="500" height="240" rx="6" fill="#e2eadf" stroke="#1f5a40" stroke-width="2"/>
     <text x="546" y="486" font-size="19" font-weight="bold" fill="#163f2d">pegang-api (Fastify)</text>

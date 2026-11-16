@@ -13,7 +13,7 @@ has no public address.
   `apps/api/dist/bin/api.js` (Fastify server). TypeScript is compiled with `tsc -p apps/api/tsconfig.build.json`; no
   bundler, no TypeScript at run time.
 - The API opens `pegang.db` with `readonly: true` (writes throw) and waits up to `limits.json web.engine_wait_s` for the
-  agent to create it. Archive balances for wallet lookups go to the API's own `api.db` (`walletPosition(..., cache)`), so
+  agent to create it. Archive balances for wallet lookups stay in API memory only (ADR 0019), so
   each SQLite file has exactly one writer.
 - `deploy/deploy.sh` builds from `git archive HEAD` with the host image builder, runs both containers, checks
   `/api/health` inside the container with `docker exec`, holds the previous image for `--rollback`, and installs the
@@ -25,4 +25,4 @@ has no public address.
 
 ## Consequences
 - Turning on the public route later is one value in `hos.env` and a redeploy; no code change.
-- Undo: `deploy/deploy.sh --rollback` runs the held previous image; deleting `~/.local/share/pegang/api.db` only drops a cache.
+- Undo: `deploy/deploy.sh --rollback` runs the held previous image. The API deletes the former `api.db` cache at start (ADR 0019).
