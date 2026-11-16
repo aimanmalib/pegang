@@ -23,6 +23,12 @@ export function percentile(values, p) {
   return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)];
 }
 
+/** Where the lookups went, as written in MEASURED: an https origin is the public site behind Cloudflare, anything else the container. */
+export function describeBase(url) {
+  const u = new URL(url);
+  return u.protocol === 'https:' ? `public site ${u.origin} (through Cloudflare, from the host)` : 'pegang-api container on the host network (no CDN, no public route)';
+}
+
 /** Recipients ordered by the number of distinct tokens they received, most first; ties keep first-seen order. */
 export function rankRecipients(logs) {
   const seen = new Map();
@@ -102,7 +108,7 @@ async function main() {
   const out = {
     measuredAt: new Date().toISOString(),
     script: 'scripts/measure/wallet-lookup.mjs',
-    base: 'pegang-api container on the host network (no CDN, no public route)',
+    base: describeBase(base),
     headBlock: head.toString(),
     sampleSource,
     tokensRead: tokens.length,

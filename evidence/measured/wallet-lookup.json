@@ -1,70 +1,203 @@
 {
- "measuredAt": "2026-11-15T21:42:21.603Z",
+ "measuredAt": "2026-11-16T14:33:24.149Z",
  "script": "scripts/measure/wallet-lookup.mjs",
- "base": "pegang-api container on the host network (no CDN, no public route)",
- "headBlock": "57942815",
- "sampleSource": "recorded holders in evidence/fixtures/positions.json",
+ "base": "public site https://pegang.sasateguh.com (through Cloudflare, from the host)",
+ "headBlock": "58245271",
+ "sampleSource": "recipients of Transfer logs over the last 3000 blocks, most distinct tokens first",
  "tokensRead": 72,
  "target": {
   "metric": "p95 cold /api/w, wallets holding >= 3 tokens",
   "maxMs": 4000
  },
  "all": {
-  "n": 6,
-  "p50": 944,
-  "p95": 1121,
-  "max": 1121
+  "n": 25,
+  "p50": 1701,
+  "p95": 2801,
+  "max": 2937
  },
  "threePlus": {
-  "n": 0,
-  "p50": null,
-  "p95": null,
-  "max": null
+  "n": 18,
+  "p50": 1947,
+  "p95": 2937,
+  "max": 2937
  },
  "failed": 0,
- "note": "Wallets holding 3 or more tokens are found through a recent Transfer log query. When this run was made every public host in config/mainnet.json refused that query (HTTP 403 or 429), so the sample is the recorded holders and the 3-token figure is still open.",
+ "note": null,
  "runs": [
   {
-   "wallet": "0x8e74…4f70",
+   "wallet": "0x278d\u2026f8d2",
    "status": 200,
-   "ms": 1121,
-   "tokens": 1,
-   "block": "57942738"
+   "ms": 2689,
+   "tokens": 30,
+   "block": "58245652"
   },
   {
-   "wallet": "0x6066…d33b",
+   "wallet": "0x650b\u20267b70",
    "status": 200,
-   "ms": 991,
-   "tokens": 1,
-   "block": "57942754"
+   "ms": 2201,
+   "tokens": 21,
+   "block": "58245676"
   },
   {
-   "wallet": "0x3969…a9c6",
+   "wallet": "0xe49d\u2026cde4",
    "status": 200,
-   "ms": 823,
-   "tokens": 1,
-   "block": "57942770"
+   "ms": 1383,
+   "tokens": 19,
+   "block": "58245698"
   },
   {
-   "wallet": "0x9048…e938",
+   "wallet": "0x51c7\u20262a7f",
    "status": 200,
-   "ms": 725,
-   "tokens": 1,
-   "block": "57942785"
+   "ms": 2042,
+   "tokens": 24,
+   "block": "58245716"
   },
   {
-   "wallet": "0xe531…e7df",
+   "wallet": "0x5632\u2026937b",
    "status": 200,
-   "ms": 944,
-   "tokens": 1,
-   "block": "57942799"
+   "ms": 915,
+   "tokens": 0,
+   "block": "58245737"
   },
   {
-   "wallet": "0xa571…d72d",
+   "wallet": "0x4985\u20262b2b",
    "status": 200,
-   "ms": 1032,
+   "ms": 2755,
+   "tokens": 68,
+   "block": "58245753"
+  },
+  {
+   "wallet": "0x29be\u20269a7b",
+   "status": 200,
+   "ms": 2323,
+   "tokens": 23,
+   "block": "58245777"
+  },
+  {
+   "wallet": "0xa3e8\u202667d3",
+   "status": 200,
+   "ms": 1001,
+   "tokens": 0,
+   "block": "58245800"
+  },
+  {
+   "wallet": "0xb88b\u20263654",
+   "status": 200,
+   "ms": 873,
+   "tokens": 0,
+   "block": "58245816"
+  },
+  {
+   "wallet": "0x8f10\u2026f996",
+   "status": 200,
+   "ms": 2937,
+   "tokens": 68,
+   "block": "58245831"
+  },
+  {
+   "wallet": "0xf535\u202675be",
+   "status": 200,
+   "ms": 2005,
+   "tokens": 19,
+   "block": "58245856"
+  },
+  {
+   "wallet": "0x939e\u2026de15",
+   "status": 200,
+   "ms": 2801,
+   "tokens": 53,
+   "block": "58245876"
+  },
+  {
+   "wallet": "0xb3b8\u20266e1a",
+   "status": 200,
+   "ms": 1947,
+   "tokens": 21,
+   "block": "58245902"
+  },
+  {
+   "wallet": "0x3080\u2026c2e4",
+   "status": 200,
+   "ms": 1109,
    "tokens": 1,
-   "block": "57942815"
+   "block": "58245922"
+  },
+  {
+   "wallet": "0x0fef\u2026ee98",
+   "status": 200,
+   "ms": 1539,
+   "tokens": 0,
+   "block": "58245938"
+  },
+  {
+   "wallet": "0x4446\u2026a5ef",
+   "status": 200,
+   "ms": 1701,
+   "tokens": 10,
+   "block": "58245958"
+  },
+  {
+   "wallet": "0x53f0\u20260c8c",
+   "status": 200,
+   "ms": 1756,
+   "tokens": 8,
+   "block": "58245978"
+  },
+  {
+   "wallet": "0x5478\u20267657",
+   "status": 200,
+   "ms": 1698,
+   "tokens": 8,
+   "block": "58245997"
+  },
+  {
+   "wallet": "0x8d01\u20263f8f",
+   "status": 200,
+   "ms": 1506,
+   "tokens": 6,
+   "block": "58246016"
+  },
+  {
+   "wallet": "0x1035\u202621a8",
+   "status": 200,
+   "ms": 2610,
+   "tokens": 54,
+   "block": "58246035"
+  },
+  {
+   "wallet": "0x899c\u2026687e",
+   "status": 200,
+   "ms": 869,
+   "tokens": 0,
+   "block": "58246059"
+  },
+  {
+   "wallet": "0x6935\u2026a427",
+   "status": 200,
+   "ms": 1908,
+   "tokens": 12,
+   "block": "58246074"
+  },
+  {
+   "wallet": "0x2f4b\u202666bd",
+   "status": 200,
+   "ms": 812,
+   "tokens": 0,
+   "block": "58246095"
+  },
+  {
+   "wallet": "0x7bae\u202612e2",
+   "status": 200,
+   "ms": 1104,
+   "tokens": 4,
+   "block": "58246110"
+  },
+  {
+   "wallet": "0x44bf\u202683f9",
+   "status": 200,
+   "ms": 1105,
+   "tokens": 10,
+   "block": "58246126"
   }
  ]
 }

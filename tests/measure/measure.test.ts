@@ -1,7 +1,7 @@
 // Pure parts of scripts/measure: percentile, sample ranking from Transfer logs, and the MEASURED.md section (frozen input).
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ES module script without types
-import { percentile, rankRecipients } from "../../scripts/measure/wallet-lookup.mjs";
+import { describeBase, percentile, rankRecipients } from "../../scripts/measure/wallet-lookup.mjs";
 // @ts-expect-error plain ES module script without types
 import { walletSection } from "../../scripts/measure/render.mjs";
 
@@ -12,6 +12,11 @@ const W2 = "0x" + "b".repeat(40);
 const ZERO = "0x" + "0".repeat(40);
 
 describe("measure helpers", () => {
+  it("names the public site for an https base and the container otherwise", () => {
+    expect(describeBase("https://example.org/")).toBe("public site https://example.org (through Cloudflare, from the host)");
+    expect(describeBase("http://172.18.0.9:8080")).toContain("container on the host network");
+  });
+
   it("nearest-rank percentile", () => {
     const v = Array.from({ length: 20 }, (_, i) => i + 1);
     expect(percentile(v, 95)).toBe(19);
