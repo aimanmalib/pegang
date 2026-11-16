@@ -2,7 +2,7 @@
 deploy when PEGANG_BASE_URL is set (for example the pegang-api container address on the host network).
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc, /c/NVDAc,
-/tokens, /feed, /n/1, /stats, /about, /docs, /inbox. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
+/weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /inbox. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
 below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too. Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
@@ -19,8 +19,8 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
-PAGES = [("home", "/"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("inbox", "/inbox")]
-SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs"}
+PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("inbox", "/inbox")]
+SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "weekly"}
 
 CONTRAST_JS = """
 () => {
@@ -64,11 +64,14 @@ def free_port() -> int:
 
 
 def live_pages(p, base: str) -> list[tuple[str, str]]:
-    """On a deploy, /n/<id> uses the newest real notice; with no notices yet that page is skipped (its 404 is correct)."""
+    """On a deploy, /n/<id> uses the newest real notice; with no notices yet that page is skipped (its 404 is correct).
+    /weekly/<date> uses the newest real report, or the /weekly list before the first report."""
     req = p.request.new_context()
     notices = req.get(f"{base}/api/notices").json()
+    weekly = req.get(f"{base}/api/weekly").json()
     req.dispose()
-    return [(k, f"/n/{notices[0]['id']}" if k == "notice" else p) for k, p in PAGES if k != "notice" or notices]
+    live = {"notice": f"/n/{notices[0]['id']}" if notices else None, "weekly": f"/weekly/{weekly[0]['date']}" if weekly else "/weekly"}
+    return [(k, live.get(k, path)) for k, path in PAGES if live.get(k, path)]
 
 
 def main(out: Path) -> int:

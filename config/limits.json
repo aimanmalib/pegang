@@ -185,5 +185,14 @@
     },
     "ms_markers": ["apa", "apakah", "pada", "yang", "dan", "dengan", "berapa", "bagaimana", "kenapa", "mengapa", "saya", "dompet", "ialah", "adakah", "dalam", "untuk", "itu", "ini", "bila", "maksud", "mana", "satu", "terbaik", "ke", "tak", "nak", "boleh", "kalau", "awak", "sekarang", "patut"],
     "answer_guard": ["\\byou (should|could|might want to|may want to|ought to) (buy|sell|hold|keep|accumulate|load up|add|invest|get out)\\b", "\\b(i|we) (would|'d|recommend|suggest|advise)\\b.{0,30}\\b(buy|buying|sell|selling|hold|holding|invest|investing)\\b", "\\b(buy|sell|accumulate|load up on)\\b.{0,15}\\b(now|today|more)\\b", "\\b(anda|awak|kamu) (patut|perlu|wajar|boleh) (beli|jual|pegang|simpan|tambah|labur)\\b", "\\b(beli|jual)\\b.{0,15}\\bsekarang\\b", "\\bsaya (cadangkan|syorkan|nasihatkan)\\b", "\\b(top|best) picks?\\b", "\\bconsider (adding|buying|selling|holding|accumulating)\\b", "\\b(i|we)('d| would) go with\\b", "\\bpilihan terbaik\\b", "\\belok (beli|tambah|jual|pegang|simpan)\\b"]
+  },
+  "weekly": {
+    "$comment": "Weekly report (PRD 4.6.4). Windows are hours from Monday 00:00 UTC: the weekend runs from Friday 21:00 UTC (US close in winter) to Monday 00:00 UTC. The agent checks every check_interval_s and builds the report once from run_hour_utc on Monday. A token counts only when its ticks leave no hole wider than coverage_max_gap_s.",
+    "weekend_from_h": -51,
+    "weekend_to_h": 0,
+    "run_hour_utc": 13,
+    "coverage_max_gap_s": 3600,
+    "check_interval_s": 600,
+    "list_limit": 12
   }
 }

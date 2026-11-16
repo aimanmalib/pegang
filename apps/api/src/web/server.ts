@@ -21,6 +21,7 @@ import { noticeText } from "./og-text.js";
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
+import { registerWeeklyRoutes, type WeeklyDeps } from "../weekly/routes.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -48,6 +49,8 @@ export interface WebDeps {
   v1?: Pick<V1Deps, "limits" | "openapi" | "skill"> | undefined;
   /** Club page data (src/club): GET /api/c/<symbol>. */
   club?: ClubDeps | undefined;
+  /** Weekly reports (src/weekly): /weekly/<date>.json, /api/weekly, /api/weekly/<date>. */
+  weekly?: WeeklyDeps | undefined;
   /** POST /v1/ask (src/ask): registered only while flags.ask is on and the gateway is configured; given the client IP resolver. */
   ask?: ((ip: AskRouteDeps["ip"]) => AskRouteDeps) | undefined;
 }
@@ -114,6 +117,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
 
   if (d.club) registerClubRoutes(app, d.club);
+  if (d.weekly) registerWeeklyRoutes(app, d.weekly);
   if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
 
   if (d.flags.inbox && d.inbox) {

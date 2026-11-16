@@ -10,6 +10,7 @@ import { About, Feed, NotFound, Stats, Tokens } from "./pages/Lists";
 import { Token } from "./pages/Token";
 import { Club } from "./pages/Club";
 import { Wallet } from "./pages/Wallet";
+import { WeeklyIndex, WeeklyReport } from "./pages/Weekly";
 import { usePath } from "./router";
 import { UiContext } from "./ui";
 
@@ -34,6 +35,10 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <Feed />, title: t.feed.title };
     case "n":
       return { page: <Notice key={a} id={a} />, title: fill(t.notices.pageTitle, { id: a }) };
+    case "weekly":
+      return a
+        ? { page: <WeeklyReport key={a} date={a} />, title: fill(t.weekly.pageTitle, { date: a }) }
+        : { page: <WeeklyIndex />, title: t.weekly.title };
     case "stats":
       return { page: <Stats />, title: t.stats.title };
     case "pass":

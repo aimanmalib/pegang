@@ -262,7 +262,8 @@
       "2": "multiplier update scheduled",
       "3": "multiplier changed",
       "4": "scheduled update withdrawn",
-      "5": "paused features changed"
+      "5": "paused features changed",
+      "6": "weekly report"
     },
     "title": "Notices",
     "pageTitle": "Notice {id}",
@@ -410,5 +411,36 @@
     "tax_legal": "Pegang does not answer tax or legal questions; a qualified adviser in your country can. I can explain how distributions are reflected through the multiplier.",
     "injection": "I only answer questions about tokenized stock facts and how Pegang works. Ask about a token, a wallet's units, a multiplier change or the Holder Pass.",
     "output": "I could not give a factual answer to that. Ask about a token, a wallet's share-equivalent units, a multiplier change or the Holder Pass."
+  },
+  "weekly": {
+    "title": "Weekly reports",
+    "pageTitle": "Weekly report {date}",
+    "lead": "Every Monday at 13:00 UTC Pegang sums up the weekend: the highest and lowest gap between pool price and reference price, pool liquidity, last week's multiplier changes and this week's scheduled updates. Facts from recorded data only.",
+    "empty": "No weekly report yet. The first one comes on the first Monday after Pegang has recorded prices for a full weekend.",
+    "notFound": "There is no report for this date.",
+    "weekend": "Weekend {from} to {to} UTC",
+    "gapsTitle": "Pool gap over the weekend",
+    "colToken": "Token",
+    "colMax": "Highest",
+    "colMin": "Lowest",
+    "colLiquidity": "Pool liquidity",
+    "colTicks": "Readings",
+    "gapAt": "at {time}",
+    "notCovered": "Not enough readings to cover the weekend: {symbols}",
+    "changesTitle": "Multiplier changes last week",
+    "noChanges": "No multiplier changes last week.",
+    "noticesTitle": "Notices last week",
+    "noNotices": "No notices last week.",
+    "scheduledTitle": "Scheduled updates this week",
+    "noScheduled": "No updates scheduled this week.",
+    "change": "{symbol}: {before} to {after}, block {block}",
+    "scheduledItem": "{symbol}: multiplier becomes {after} on {time}",
+    "postTitle": "Post draft",
+    "document": "Report document",
+    "archive": "Earlier reports",
+    "post": "Pegang weekend report {date}: {count} tokens covered. {widest} Facts from recorded data, not advice. {url}",
+    "postToken": "Pool gap for {symbol} ranged from {min} to {max} against the reference price.",
+    "postQuiet": "Pegang weekend report {date}: {count} tokens covered, pools stayed at the reference price. Facts from recorded data, not advice. {url}",
+    "link": "Weekly reports"
   }
 }

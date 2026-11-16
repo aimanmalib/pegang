@@ -76,6 +76,9 @@ export function Feed() {
     <>
       <h1>{t.feed.title}</h1>
       <p className="lead">{t.feed.lead}</p>
+      <p>
+        <Link to="/weekly">{t.weekly.link}</Link>
+      </p>
       <h2>{t.notices.title}</h2>
       <NoticeList />
       <h2>{t.feed.changes}</h2>

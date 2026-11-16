@@ -43,3 +43,8 @@ export function fromRaw(raw: string, decimals = 8): string {
 
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export const isWallet = (v: string) => /^0x[0-9a-fA-F]{40}$/.test(v.trim());
+
+/** Day, month and time in UTC without the year or zone (used where a heading already names UTC). */
+export function shortTime(lang: Lang, v: number): string {
+  return new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date(v * 1000));
+}

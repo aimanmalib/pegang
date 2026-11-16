@@ -72,7 +72,9 @@ export function Notice({ id }: { id: string }) {
   const d = n.doc ?? {};
   const rows: [string, ReactNode][] = [
     [t.notices.kindLabel, (t.notices.kinds as Record<string, string>)[String(n.kind)] ?? String(n.kind)],
-    [t.notices.token, <Link to={`/t/${encodeURIComponent(n.symbol)}`}>{n.symbol}</Link>],
+    n.kind === 6 && d.ref
+      ? [t.weekly.title, <Link to={`/weekly/${d.ref}`}>{d.ref}</Link>]
+      : [t.notices.token, <Link to={`/t/${encodeURIComponent(n.symbol)}`}>{n.symbol}</Link>],
     [t.notices.before, value(n.kind, d.before)],
     [t.notices.after, value(n.kind, d.after)],
     [t.notices.block, d.block ? <Ext href={ex.block(d.block)}>{d.block}</Ext> : "–"],

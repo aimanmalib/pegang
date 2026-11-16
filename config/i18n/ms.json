@@ -262,7 +262,8 @@
       "2": "kemas kini multiplier dijadualkan",
       "3": "multiplier berubah",
       "4": "kemas kini berjadual ditarik balik",
-      "5": "ciri dijeda berubah"
+      "5": "ciri dijeda berubah",
+      "6": "laporan mingguan"
     },
     "title": "Notis",
     "pageTitle": "Notis {id}",
@@ -410,5 +411,36 @@
     "tax_legal": "Pegang tidak menjawab soalan cukai atau undang-undang; penasihat bertauliah di negara anda boleh. Saya boleh terangkan cara agihan dicerminkan melalui multiplier.",
     "injection": "Saya hanya menjawab soalan tentang fakta saham bertoken dan cara Pegang berfungsi. Tanya tentang token, unit dompet, perubahan multiplier atau Holder Pass.",
     "output": "Saya tidak dapat memberi jawapan fakta untuk itu. Tanya tentang token, unit setara saham dompet, perubahan multiplier atau Holder Pass."
+  },
+  "weekly": {
+    "title": "Laporan mingguan",
+    "pageTitle": "Laporan mingguan {date}",
+    "lead": "Setiap Isnin jam 13:00 UTC Pegang merumuskan hujung minggu: jurang tertinggi dan terendah antara harga kolam dan harga rujukan, kecairan kolam, perubahan multiplier minggu lepas dan kemas kini berjadual minggu ini. Fakta dari data yang direkod sahaja.",
+    "empty": "Belum ada laporan mingguan. Laporan pertama keluar pada Isnin pertama selepas Pegang merekod harga sepanjang satu hujung minggu penuh.",
+    "notFound": "Tiada laporan untuk tarikh ini.",
+    "weekend": "Hujung minggu {from} hingga {to} UTC",
+    "gapsTitle": "Jurang kolam sepanjang hujung minggu",
+    "colToken": "Token",
+    "colMax": "Tertinggi",
+    "colMin": "Terendah",
+    "colLiquidity": "Kecairan kolam",
+    "colTicks": "Bacaan",
+    "gapAt": "pada {time}",
+    "notCovered": "Bacaan tidak cukup untuk meliputi hujung minggu: {symbols}",
+    "changesTitle": "Perubahan multiplier minggu lepas",
+    "noChanges": "Tiada perubahan multiplier minggu lepas.",
+    "noticesTitle": "Notis minggu lepas",
+    "noNotices": "Tiada notis minggu lepas.",
+    "scheduledTitle": "Kemas kini berjadual minggu ini",
+    "noScheduled": "Tiada kemas kini dijadualkan minggu ini.",
+    "change": "{symbol}: {before} kepada {after}, blok {block}",
+    "scheduledItem": "{symbol}: multiplier menjadi {after} pada {time}",
+    "postTitle": "Draf pos",
+    "document": "Dokumen laporan",
+    "archive": "Laporan terdahulu",
+    "post": "Laporan hujung minggu Pegang {date}: {count} token diliputi. {widest} Fakta dari data yang direkod, bukan nasihat. {url}",
+    "postToken": "Jurang kolam {symbol} antara {min} hingga {max} berbanding harga rujukan.",
+    "postQuiet": "Laporan hujung minggu Pegang {date}: {count} token diliputi, kolam kekal pada harga rujukan. Fakta dari data yang direkod, bukan nasihat. {url}",
+    "link": "Laporan mingguan"
   }
 }

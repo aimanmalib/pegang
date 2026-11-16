@@ -625,3 +625,11 @@ th[aria-sort="descending"] .sort::after {
 .subscribe > a {
   justify-content: center;
 }
+
+/* Long unbroken values (hashes, URLs in a post draft) wrap instead of widening the page at 320 px. */
+.break {
+  overflow-wrap: anywhere;
+}
+.nowrap {
+  white-space: nowrap;
+}

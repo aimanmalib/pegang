@@ -30,6 +30,13 @@ CREATE TABLE IF NOT EXISTS pool_ticks (
   volume_24h REAL,
   PRIMARY KEY (address, ts)
 );
+CREATE TABLE IF NOT EXISTS nav_ticks (
+  address TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  nav_price REAL NOT NULL,
+  nav_updated_at TEXT,
+  PRIMARY KEY (address, ts)
+);
 CREATE TABLE IF NOT EXISTS price_status (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   stale INTEGER NOT NULL,
@@ -104,6 +111,11 @@ export async function pollPrices(db: Db, get: HttpGet, api: string, tokens: Hex[
   for (let i = 0; i < tokens.length; i += per) batches.push(tokens.slice(i, i + per));
   const used = batches.slice(0, l.maxCalls);
   const insert = db.prepare("INSERT OR REPLACE INTO pool_ticks VALUES (?, ?, ?, ?, ?)");
+  // The reference price in effect at each pool tick, so the weekly report can compute past gaps (PRD 4.6.4).
+  const nav = db.prepare(
+    `INSERT OR REPLACE INTO nav_ticks SELECT lower(address), ?, nav_price, nav_price_updated_at FROM tokens
+     WHERE lower(address) = ? AND nav_price IS NOT NULL AND nav_price > 0`,
+  );
   let calls = 0;
   let ticks = 0;
   for (const batch of used) {
@@ -118,7 +130,12 @@ export async function pollPrices(db: Db, get: HttpGet, api: string, tokens: Hex[
       return { calls, ticks, stale: true, skipped: tokens.length };
     }
     const rows = parseMulti(res.body, now);
-    db.transaction(() => rows.forEach((t) => insert.run(t.token, t.ts, t.poolPrice, t.reserveUsd, t.volume24h)))();
+    db.transaction(() =>
+      rows.forEach((t) => {
+        insert.run(t.token, t.ts, t.poolPrice, t.reserveUsd, t.volume24h);
+        nav.run(t.ts, t.token);
+      }),
+    )();
     ticks += rows.length;
   }
   setStatus(db, { stale: 0, last_ok_at: now, paused_until: null });

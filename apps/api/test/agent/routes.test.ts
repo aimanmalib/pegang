@@ -49,7 +49,7 @@ describe("notice routes", () => {
     expect((await a.inject("/n/1.json")).statusCode).toBe(404);
   });
 
-  it("shipped text has a label for every detector kind", () => {
-    expect(Object.keys(noticeText().kinds).sort()).toEqual(["1", "2", "3", "4", "5"]);
+  it("shipped text has a label for every notice kind (1-5 detector, 6 weekly report)", () => {
+    expect(Object.keys(noticeText().kinds).sort()).toEqual(["1", "2", "3", "4", "5", "6"]);
   });
 });

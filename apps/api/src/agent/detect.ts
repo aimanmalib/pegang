@@ -6,7 +6,7 @@
 // change yet is not withdrawn: the snapshot keeps it until the multiplier change (kind 3) arrives.
 import type { Hex, MultiplierChange } from "../engine/types.js";
 
-export type NoticeKind = 1 | 2 | 3 | 4 | 5;
+export type NoticeKind = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Pending {
   newMultiplier: string;
@@ -57,7 +57,7 @@ export interface NoticeEvent {
   /** Unix seconds of `block` when known, else of the observation. */
   timestamp: number;
   effectiveAt?: string;
-  source: "chain" | "coinbase_api";
+  source: "chain" | "coinbase_api" | "weekly_report";
 }
 
 function maxChangeBlock(t: TokenNow, floor: string): string {

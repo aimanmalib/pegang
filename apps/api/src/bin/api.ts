@@ -13,6 +13,7 @@ import { buildServer } from "../web/server.js";
 import { v1Deps } from "../v1/setup.js";
 import { passDeps } from "../pass/setup.js";
 import { clubDeps } from "../club/setup.js";
+import { weeklyDeps } from "../weekly/setup.js";
 import { ogText } from "../web/og-text.js";
 import { cspHeader, type CspDirectives } from "../web/csp.js";
 import { headBlock } from "../engine/rpc.js";
@@ -80,6 +81,7 @@ const app = await buildServer({
   receipt,
   v1: v1Deps(),
   club: clubDeps(db, passFor, httpGet),
+  weekly: weeklyDeps(db),
   ask: chat
     ? (ip) => ({
         answer: answerDeps(ask, chat, {

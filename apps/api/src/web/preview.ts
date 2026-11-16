@@ -28,6 +28,8 @@ import { localInbox } from "../inbox/local.js";
 import { passClubs } from "../inbox/setup.js";
 import { passReader } from "../pass/chain.js";
 import { localReceipts } from "../receipt/setup.js";
+import { seedWeekly } from "../weekly/seed.js";
+import { weeklyDeps } from "../weekly/setup.js";
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixture = <T>(name: string) => JSON.parse(readFileSync(resolve(repo, "evidence/fixtures", name), "utf8")) as T;
@@ -76,6 +78,8 @@ export async function previewServer(webDist: string | null, origin = "http://127
   }
   await pollPrices(db, async () => ({ status: 200, body: positions.geckoTerminalMulti.body }), "fixture", [...recorded] as Hex[], priceLimits(limits.engine), measured);
 
+  // Preview only: one weekly report from the recorded pool ticks of the agent's first night (evidence/fixtures).
+  seedWeekly(db, fixture("pool-ticks-2026-11-15.json"));
   const compute = async (wallet: Hex): Promise<WalletPosition> => {
     const held = positions.holders.filter((h) => h.holder.toLowerCase() === wallet);
     const out = held.map((h) =>
@@ -111,6 +115,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     inbox: local ? await localInbox(db, local, origin) : undefined,
     receipt: local ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
     v1: v1Deps(local?.contracts),
+    weekly: weeklyDeps(db),
     club: clubDeps(db, passDeps(db, () => false, local), async () => ({ status: 503, body: null }), {
       local: Boolean(local),
       holders: async (t) => {

@@ -9,15 +9,19 @@ import { loadConfig } from "../config.js";
 import { httpFetchJson } from "../engine/coinbase.js";
 import { openDb } from "../engine/db.js";
 import { loadEngineSettings, startEngine } from "../engine/index.js";
+import { openWeeklyTable } from "../weekly/store.js";
+import { weeklyCycle } from "../weekly/schedule.js";
+import type { WeeklyLimits } from "../weekly/report.js";
 import { dataDir, engineDbPath, errorText, httpGet, log, productionReaders } from "./runtime.js";
 
 mkdirSync(dataDir(), { recursive: true });
 const db = openDb(engineDbPath());
 openNoticeTables(db);
+openWeeklyTable(db);
 const { mainnet, limits } = loadEngineSettings();
 const { chain } = productionReaders(mainnet);
 const flags = loadConfig<{ notices_onchain: boolean }>("flags");
-const lim = loadConfig<{ agent: { notices_per_day: number; attester_min_notices: number }; web: { public_url: string } }>("limits");
+const lim = loadConfig<{ agent: { notices_per_day: number; attester_min_notices: number }; web: { public_url: string }; weekly: WeeklyLimits }>("limits");
 const notices: NoticeSettings = {
   // No poster exists before the mainnet deploy (P2d), so the switch cannot post yet; it only marks notices queued.
   onchain: false,
@@ -42,6 +46,18 @@ const runNotices = async () => {
   }
 };
 
+// Weekly report (PRD 4.6.4): checked on an interval inside this container; it builds once per Monday.
+const runWeekly = () => {
+  try {
+    const r = weeklyCycle(db, lim.weekly, new Date(), notices.onchain);
+    if (r.outcome !== "wait" && r.outcome !== "exists") log("weekly", { ...r });
+  } catch (e) {
+    log("error", { task: "weekly", message: errorText(e) });
+  }
+};
+const weeklyTimer = setInterval(runWeekly, lim.weekly.check_interval_s * 1000);
+runWeekly();
+
 const stop = startEngine({
   db,
   readers: chain,
@@ -59,6 +75,7 @@ const stop = startEngine({
 log("agent_started", { db: engineDbPath() });
 
 const shutdown = () => {
+  clearInterval(weeklyTimer);
   stop();
   db.close();
   log("agent_stopped");
