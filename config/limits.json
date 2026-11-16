@@ -89,12 +89,25 @@
     ]
   },
   "web": {
-    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database.",
+    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database. csp: Content-Security-Policy directives for HTML pages; the pass RPC origin is added to connect-src at start.",
     "feed_limit": 50,
     "source_explorer": "https://basescan.org",
     "engine_wait_s": 120,
     "public_url": "https://pegang.sasateguh.com",
-    "share_intent": "https://x.com/intent/post"
+    "share_intent": "https://x.com/intent/post",
+    "csp": {
+      "default-src": ["'self'"],
+      "script-src": ["'self'"],
+      "style-src": ["'self'", "'unsafe-inline'"],
+      "img-src": ["'self'", "data:"],
+      "font-src": ["'self'"],
+      "connect-src": ["'self'", "https://rpc.wallet.coinbase.com"],
+      "frame-src": ["'none'"],
+      "object-src": ["'none'"],
+      "base-uri": ["'self'"],
+      "form-action": ["'self'"],
+      "frame-ancestors": ["'none'"]
+    }
   },
   "pass": {
     "cache_s": 60,

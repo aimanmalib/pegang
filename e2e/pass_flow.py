@@ -129,12 +129,13 @@ def main(out: Path) -> int:
                 page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
                 page.on("pageerror", lambda x, e=errors: e.append(str(x)))
 
-                page.goto(f"{base}/pass?lang=en", wait_until="networkidle")
+                resp = page.goto(f"{base}/pass?lang=en", wait_until="networkidle")
+                check(bool(resp and "script-src 'self'" in (resp.headers.get("content-security-policy") or "")), f"{name}: page sent with the CSP")
                 page.get_by_role("button", name="Test Wallet").click()
                 wait(page.get_by_role("heading", name="Tokens you hold"), 20000)
                 boxes = page.locator(".token-pick input[type=checkbox]")
                 check(boxes.count() == 3, f"{name}: three held tokens offered")
-                page.wait_for_function("document.querySelector('[data-testid=fee]')?.textContent.includes('ETH')", timeout=20000)
+                page.wait_for_function("() => document.querySelector('[data-testid=fee]')?.textContent.includes('ETH')", timeout=20000)
                 check(True, f"{name}: fee estimate shown")
                 page_checks(page, f"{name}/pass-choose", phone, failures)
                 page.screenshot(path=str(out / f"pegang-pass-choose-en-{name}.png"), full_page=True)
@@ -145,7 +146,7 @@ def main(out: Path) -> int:
                 pass_no = done.inner_text().split("#")[1].split(" ")[0]
                 tx = rpc("eth_getBlockByNumber", ["latest", True])["result"]["transactions"][-1]
                 check(tx["to"].lower() == LOCAL["pass"].lower() and tx["input"].endswith(suffix[2:]), f"{name}: mint tx carries the builder-code suffix")
-                page.wait_for_function("(() => { const i = document.querySelector('.share-card img'); return i && i.complete && i.naturalWidth === 1200; })()", timeout=30000)
+                page.wait_for_function("() => { const i = document.querySelector('.share-card img'); return i && i.complete && i.naturalWidth === 1200; }", timeout=30000)
                 check(True, f"{name}: card PNG 1200 wide shown")
                 share = page.get_by_role("link", name="Share on X").get_attribute("href") or ""
                 check(share.startswith("https://x.com/intent/post?") and f"Holder+Pass+%23{pass_no}" in share and "%24NVDAc" in share, f"{name}: share link text")

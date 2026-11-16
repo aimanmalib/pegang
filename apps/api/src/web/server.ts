@@ -29,6 +29,8 @@ export interface WebDeps {
   og?: { publicUrl: string; text: OgText };
   /** X post intent URL (limits.json web.share_intent). */
   shareIntent?: string;
+  /** Content-Security-Policy header value for HTML pages (web/csp.ts). */
+  csp?: string;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -97,13 +99,17 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
       cacheControl: false,
       setHeaders: (res, path) => {
         if (path.includes("/assets/")) res.setHeader("cache-control", "public, max-age=31536000, immutable");
-        else res.setHeader("cache-control", HTML_HEADERS["cache-control"]);
+        else {
+          res.setHeader("cache-control", HTML_HEADERS["cache-control"]);
+          if (d.csp && path.endsWith(".html")) res.setHeader("content-security-policy", d.csp);
+        }
       },
     });
     const dist = d.webDist;
     let index: string | null = null;
     const page = (url: string, reply: FastifyReply) => {
       if (url.startsWith("/w/")) reply.header("x-robots-tag", "noindex");
+      if (d.csp) reply.header("content-security-policy", d.csp);
       const tags = d.og ? ogTags(url, d.og.publicUrl, d.og.text) : null;
       if (!tags) return reply.headers(HTML_HEADERS).sendFile("index.html");
       index ??= readFileSync(join(dist, "index.html"), "utf8");

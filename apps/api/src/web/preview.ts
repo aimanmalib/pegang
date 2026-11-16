@@ -18,6 +18,7 @@ import type { TrustConfig } from "./client.js";
 import { buildServer } from "./server.js";
 import { passDeps } from "../pass/setup.js";
 import { ogText } from "./og-text.js";
+import { cspHeader, type CspDirectives } from "./csp.js";
 import { localChain } from "../pass/local.js";
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -33,7 +34,7 @@ interface Holder {
 }
 const positions = fixture<{ measuredAt: string; holders: Holder[]; geckoTerminalMulti: { body: unknown } }>("positions.json");
 const tokens = fixture<{ tokens: ApiToken[] }>("coinbase-tokens.json");
-const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; source_explorer: string; share_intent: string; public_url: string } }>("limits");
+const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; source_explorer: string; share_intent: string; public_url: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
 
 /** Base produces one block every 2 s from genesis; used only to date recorded fixture blocks. */
@@ -90,6 +91,7 @@ export async function previewServer(webDist: string | null) {
     pass: (mintAllowed) => passDeps(db, mintAllowed, local),
     shareIntent: limits.web.share_intent,
     og: { publicUrl: limits.web.public_url, text: ogText() },
+    csp: cspHeader(limits.web.csp, [loadConfig<{ rpc: { primary: string } }>("mainnet").rpc.primary, process.env.PEGANG_ANVIL_RPC]),
   });
 }
 

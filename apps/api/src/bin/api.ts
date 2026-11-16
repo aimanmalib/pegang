@@ -12,9 +12,10 @@ import type { TrustConfig } from "../web/client.js";
 import { buildServer } from "../web/server.js";
 import { passDeps } from "../pass/setup.js";
 import { ogText } from "../web/og-text.js";
+import { cspHeader, type CspDirectives } from "../web/csp.js";
 import { apiDbPath, dataDir, engineDbPath, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
@@ -36,6 +37,7 @@ const app = await buildServer({
   pass: (mintAllowed) => passDeps(db, mintAllowed),
   shareIntent: limits.web.share_intent,
   og: { publicUrl: limits.web.public_url, text: ogText() },
+  csp: cspHeader(limits.web.csp, [mainnet.rpc.primary]),
 });
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });

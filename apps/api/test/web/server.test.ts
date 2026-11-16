@@ -149,6 +149,13 @@ describe("web server", () => {
     expect((await app.inject("/assets/missing.js")).statusCode).toBe(404);
   });
 
+  it("sends the Content-Security-Policy on every HTML page and not on JSON", async () => {
+    const csp = "default-src 'self'; script-src 'self'";
+    const app = await server({ csp });
+    for (const url of ["/", `/w/${WALLET}`, "/t/NVDAc", "/pass"]) expect((await app.inject(url)).headers["content-security-policy"]).toBe(csp);
+    expect((await app.inject("/api/stats")).headers["content-security-policy"]).toBeUndefined();
+  });
+
   it("answers HEAD on page routes (wallet SDKs check the page headers)", async () => {
     const app = await server();
     expect((await app.inject({ method: "HEAD", url: "/pass" })).statusCode).toBe(200);
