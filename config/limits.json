@@ -131,6 +131,15 @@
       "rule": "#cdbfa3"
     }
   },
+  "club": {
+    "$comment": "Club page /c/<symbol> (PRD 4.8). Holder count from GeckoTerminal token info, at most one request per token per holders_cache_s; 403/429 pauses that host. Latest members from ClubJoined logs over members_lookback_blocks (about 24 h of Base blocks) in log queries of logs_chunk_blocks.",
+    "holders_cache_s": 3600,
+    "holders_stop_after_refusal_s": 3600,
+    "members_max": 8,
+    "members_lookback_blocks": 43200,
+    "logs_chunk_blocks": 10000,
+    "notices_max": 10
+  },
   "inbox": {
     "$comment": "Wallet sessions and personal briefings (PRD 4.6.3, 4.14). Sessions live in sessions.db, apart from the engine data.",
     "nonce_ttl_s": 600,

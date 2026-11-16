@@ -156,6 +156,11 @@ export function noticesSince(db: Db, since: number, limit: number): NoticeRow[] 
   return (db.prepare("SELECT * FROM notices WHERE id > ? ORDER BY id LIMIT ?").all(since, limit) as RawRow[]).map(toRow);
 }
 
+/** The latest notices for one token, newest first (club page /c/<symbol>). */
+export function noticesForToken(db: Db, token: Hex, limit: number): NoticeRow[] {
+  return (db.prepare("SELECT * FROM notices WHERE token = ? ORDER BY id DESC LIMIT ?").all(token.toLowerCase(), limit) as RawRow[]).map(toRow);
+}
+
 export function queuedNotices(db: Db): NoticeRow[] {
   return (db.prepare("SELECT * FROM notices WHERE status = 'queued' ORDER BY id").all() as RawRow[]).map(toRow);
 }

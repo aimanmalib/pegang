@@ -19,6 +19,8 @@ import type { TrustConfig } from "./client.js";
 import { v1Deps } from "../v1/setup.js";
 import { buildServer } from "./server.js";
 import { passDeps } from "../pass/setup.js";
+import { clubDeps } from "../club/setup.js";
+import { parseHolders } from "../club/holders.js";
 import { ogText } from "./og-text.js";
 import { cspHeader, type CspDirectives } from "./csp.js";
 import { localChain } from "../pass/local.js";
@@ -40,6 +42,7 @@ interface Holder {
 }
 const positions = fixture<{ measuredAt: string; holders: Holder[]; geckoTerminalMulti: { body: unknown } }>("positions.json");
 const tokens = fixture<{ tokens: ApiToken[] }>("coinbase-tokens.json");
+const tokenInfo = fixture<{ measuredAt: string; tokens: Record<string, { body: unknown }> }>("token-info.json");
 const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; source_explorer: string; share_intent: string; public_url: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
 
@@ -108,6 +111,13 @@ export async function previewServer(webDist: string | null, origin = "http://127
     inbox: local ? await localInbox(db, local, origin) : undefined,
     receipt: local ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
     v1: v1Deps(local?.contracts),
+    club: clubDeps(db, passDeps(db, () => false, local), async () => ({ status: 503, body: null }), {
+      local: Boolean(local),
+      holders: async (t) => {
+        const hit = tokenInfo.tokens[t.toLowerCase()];
+        return hit ? parseHolders(hit.body, Math.floor(Date.parse(tokenInfo.measuredAt) / 1000)) : null;
+      },
+    }),
   });
 }
 

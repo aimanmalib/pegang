@@ -12,6 +12,7 @@ import type { TrustConfig } from "../web/client.js";
 import { buildServer } from "../web/server.js";
 import { v1Deps } from "../v1/setup.js";
 import { passDeps } from "../pass/setup.js";
+import { clubDeps } from "../club/setup.js";
 import { ogText } from "../web/og-text.js";
 import { cspHeader, type CspDirectives } from "../web/csp.js";
 import { headBlock } from "../engine/rpc.js";
@@ -19,7 +20,7 @@ import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.j
 import { openSessionDb } from "../inbox/session.js";
 import { attesterSigner } from "../receipt/attester.js";
 import { receiptDeps } from "../receipt/setup.js";
-import { apiDbPath, sessionDbPath, dataDir, engineDbPath, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { apiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean }>("flags");
@@ -70,6 +71,7 @@ const app = await buildServer({
     }),
   receipt,
   v1: v1Deps(),
+  club: clubDeps(db, passFor, httpGet),
 });
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });

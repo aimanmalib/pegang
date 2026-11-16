@@ -1,0 +1,66 @@
+{
+  "measuredAt": "2026-11-16T11:04:03.269Z",
+  "source": "https://api.geckoterminal.com/api/v2/networks/base/tokens/<address>/info",
+  "tokens": {
+    "0xb20000000000000000000078ee7ce2fe4908108c": {
+      "body": {
+        "data": {
+          "attributes": {
+            "address": "0xb20000000000000000000078ee7ce2fe4908108c",
+            "symbol": "NVDAc",
+            "holders": {
+              "count": 17176,
+              "distribution_percentage": {
+                "top_10": "78.2511",
+                "11_30": "9.1408",
+                "31_50": "4.1086",
+                "rest": "8.4995"
+              },
+              "last_updated": "2026-11-16T11:02:07Z"
+            }
+          }
+        }
+      }
+    },
+    "0xb2000000000000000000008fc2a8c23cf5937b66": {
+      "body": {
+        "data": {
+          "attributes": {
+            "address": "0xb2000000000000000000008fc2a8c23cf5937b66",
+            "symbol": "PMc",
+            "holders": {
+              "count": 67,
+              "distribution_percentage": {
+                "top_10": "97.3056",
+                "11_30": "2.5628",
+                "31_50": "0.1305",
+                "rest": "0.0011"
+              },
+              "last_updated": "2026-11-16T10:53:14Z"
+            }
+          }
+        }
+      }
+    },
+    "0xb20000000000000000000017bb66e9301e913a99": {
+      "body": {
+        "data": {
+          "attributes": {
+            "address": "0xb20000000000000000000017bb66e9301e913a99",
+            "symbol": "SANc",
+            "holders": {
+              "count": 146,
+              "distribution_percentage": {
+                "top_10": "99.8967",
+                "11_30": "0.0755",
+                "31_50": "0.0182",
+                "rest": "0.0096"
+              },
+              "last_updated": "2026-11-16T10:01:51Z"
+            }
+          }
+        }
+      }
+    }
+  }
+}

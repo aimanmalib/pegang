@@ -19,6 +19,7 @@ import { receiptLimits } from "../receipt/setup.js";
 import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
+import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -44,6 +45,8 @@ export interface WebDeps {
   receipt?: ReceiptDeps | undefined;
   /** Public read API (src/v1): limits and the two API documents; the client IP, clock and DB come from here. */
   v1?: Pick<V1Deps, "limits" | "openapi" | "skill"> | undefined;
+  /** Club page data (src/club): GET /api/c/<symbol>. */
+  club?: ClubDeps | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -107,6 +110,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
 
+  if (d.club) registerClubRoutes(app, d.club);
   if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
 
   if (d.flags.inbox && d.inbox) {
