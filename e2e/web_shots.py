@@ -2,8 +2,9 @@
 deploy when PEGANG_BASE_URL is set (for example the pegang-api container address on the host network).
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc, /c/NVDAc,
-/weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /inbox. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
-below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem. Screenshots go to the directory given as the first argument.
+/weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /inbox, /pass, /p/<recorded holder>. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
+below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem,
+a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px. Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
 """
@@ -19,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
-PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("inbox", "/inbox")]
+PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("inbox", "/inbox"), ("pass", "/pass"), ("passpage", f"/p/{WALLET}")]
 SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "weekly"}
 
 CONTRAST_JS = """
@@ -42,6 +43,7 @@ CONTRAST_JS = """
   return bad;
 }
 """
+NO_PASS = f"/api/p/{WALLET}"  # the recorded holder has no pass while the contract is not live
 TAP_MIN = 44
 TAP_JS = """
 (min) => [...document.querySelectorAll('a, button, summary, input')].filter((e) => {
@@ -54,6 +56,23 @@ FEED_MIN = 192  # 12rem: a feed text column narrower than this breaks items word
 FEED_JS = """
 (min) => [...document.querySelectorAll('main .feed .feed-text')].filter((e) => e.getBoundingClientRect().width < min)
   .map((e) => `${Math.round(e.getBoundingClientRect().width)}px "${e.textContent.trim().slice(0, 30)}"`)
+"""
+A11Y_JS = """
+() => {
+  const named = (e) => (e.getAttribute('aria-label') || '').trim() || (e.getAttribute('aria-labelledby') && document.getElementById(e.getAttribute('aria-labelledby'))?.textContent.trim())
+    || (e.id && document.querySelector(`label[for="${e.id}"]`)?.textContent.trim()) || e.closest('label')?.textContent.trim()
+    || e.getAttribute('title') || [...e.querySelectorAll('img[alt]')].map((i) => i.alt).join('').trim();
+  const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const bad = [];
+  for (const e of document.querySelectorAll('input:not([type=hidden]), select, textarea')) if (visible(e) && !named(e)) bad.push(`unlabelled ${e.tagName}#${e.id}`);
+  for (const e of document.querySelectorAll('a, button, summary')) if (visible(e) && !e.textContent.trim() && !named(e)) bad.push(`no name ${e.tagName}.${e.className}`);
+  for (const e of document.querySelectorAll('img')) if (!e.hasAttribute('alt')) bad.push(`img without alt ${e.src.slice(-30)}`);
+  return bad;
+}
+"""
+FOCUS_JS = """
+() => { const e = document.activeElement; if (!e || e === document.body) return null; const s = getComputedStyle(e);
+  return { tag: `${e.tagName}.${e.className}`, style: s.outlineStyle, width: parseFloat(s.outlineWidth) }; }
 """
 OVERFLOW_JS = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
 CULPRIT_JS = """
@@ -115,6 +134,8 @@ def main(out: Path) -> int:
                     errors: list[str] = []
                     page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
                     page.on("pageerror", lambda x, e=errors: e.append(str(x)))
+                    expected: list[str] = []
+                    page.on("response", lambda r, x=expected: x.append(r.url) if r.status == 404 and NO_PASS in r.url else None)
                     for key, path in pages:
                         page.goto(f"{base}{path}?lang={lang}", wait_until="networkidle")
                         page.wait_for_selector("main h1, main .status")
@@ -131,6 +152,16 @@ def main(out: Path) -> int:
                         narrow = page.evaluate(FEED_JS, FEED_MIN) if not phone else []
                         if narrow:
                             failures.append(f"{tag}: {len(narrow)} feed text columns under {FEED_MIN}px {narrow[:3]}")
+                        unnamed = page.evaluate(A11Y_JS)
+                        if unnamed:
+                            failures.append(f"{tag}: {len(unnamed)} accessibility gaps {unnamed[:4]}")
+                        if not phone:
+                            for _ in range(3):
+                                page.keyboard.press("Tab")
+                                ring = page.evaluate(FOCUS_JS)
+                                if ring and (ring["style"] != "solid" or ring["width"] < 2):
+                                    failures.append(f"{tag}: weak focus ring on {ring}")
+                                    break
                         bad = page.evaluate(CONTRAST_JS)
                         if bad:
                             failures.append(f"{tag}: contrast {bad[:3]}")
@@ -149,6 +180,12 @@ def main(out: Path) -> int:
                                 failures.append(f"{tag}: overflow {over}px with source notes open")
                             if name != "webkit-320":
                                 page.screenshot(path=str(out / f"pegang-wallet-sources-{lang}-{name}.png"), full_page=True)
+                    # A wallet without a pass gets a 404 from /api/p/<address> and the page shows "no pass"; the browser logs that
+                    # response as a console error. Drop one such line per expected response, nothing else.
+                    for _ in expected:
+                        hit = next((m for m in errors if "status of 404" in m), None)
+                        if hit:
+                            errors.remove(hit)
                     if errors:
                         failures.append(f"{name}/{lang}: console errors {errors[:3]}")
                     ctx.close()
