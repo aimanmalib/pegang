@@ -47,12 +47,15 @@ export default function Inbox() {
   const { t, meta } = useUi();
   const load = useApi<PassConfig | { live: false }>("/api/pass/config");
   const [address, setAddress] = useState<string | null | undefined>(undefined);
+  const on = meta?.inbox === true;
+  // The session route exists only when flags.inbox is on; never call it before /api/meta says so (no 404 in the console).
   const refresh = useCallback(() => {
+    if (!on) return;
     fetch("/api/session")
       .then((r) => (r.ok ? (r.json() as Promise<{ address: string | null }>) : { address: null }))
       .then((j) => setAddress(j.address))
       .catch(() => setAddress(null));
-  }, []);
+  }, [on]);
   useEffect(refresh, [refresh]);
 
   const head = (
