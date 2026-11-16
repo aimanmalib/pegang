@@ -63,12 +63,21 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+def live_pages(p, base: str) -> list[tuple[str, str]]:
+    """On a deploy, /n/<id> uses the newest real notice; with no notices yet that page is skipped (its 404 is correct)."""
+    req = p.request.new_context()
+    notices = req.get(f"{base}/api/notices").json()
+    req.dispose()
+    return [(k, f"/n/{notices[0]['id']}" if k == "notice" else p) for k, p in PAGES if k != "notice" or notices]
+
+
 def main(out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     live = os.environ.get("PEGANG_BASE_URL")
     server = None
     failures: list[str] = []
     try:
+        pages = PAGES
         if live:
             base = live.rstrip("/")
         else:
@@ -83,6 +92,8 @@ def main(out: Path) -> int:
                     time.sleep(0.5)
             base = f"http://127.0.0.1:{port}"
         with sync_playwright() as p:
+            if live:
+                pages = live_pages(p, base)
             runs = [
                 ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 1000}}),
                 ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
@@ -96,7 +107,7 @@ def main(out: Path) -> int:
                     errors: list[str] = []
                     page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
                     page.on("pageerror", lambda x, e=errors: e.append(str(x)))
-                    for key, path in PAGES:
+                    for key, path in pages:
                         page.goto(f"{base}{path}?lang={lang}", wait_until="networkidle")
                         page.wait_for_selector("main h1, main .status")
                         tag = f"{name}/{lang}{path}"
