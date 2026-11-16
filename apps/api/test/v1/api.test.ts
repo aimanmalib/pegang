@@ -32,7 +32,7 @@ function seeded() {
   saveReading(db, { token: TOKEN, block: 130n, multiplier: change.after, newUIMultiplier: 2n * WAD, effectiveAt: 5000n }, [], "2026-11-15T00:00:00Z");
   openNoticeTables(db);
   for (const ref of ["a", "b", "c"]) {
-    insertNotice(db, { kind: 2, token: TOKEN, symbol: "NVDAc", ref, before: "1", after: "2", block: "100", timestamp: 1000 }, "offchain", "2026-11-15T00:00:00Z");
+    insertNotice(db, { kind: 2, token: TOKEN, symbol: "NVDAc", ref, before: "1", after: "2", block: "100", timestamp: 1000, source: "chain" }, "offchain", "2026-11-15T00:00:00Z");
   }
   return db;
 }
