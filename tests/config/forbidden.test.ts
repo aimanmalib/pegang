@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findInEntries, readJson, scanForbidden, type LanguageRules } from "./lib.js";
+import { findInEntries, flatten, readJson, scanForbidden, type LanguageRules } from "./lib.js";
 
 const rules = readJson<{ language: LanguageRules }>("config/limits.json").language;
 
@@ -24,6 +24,12 @@ describe("forbidden phrases", () => {
   it("checker flags a phrase in a normal key and ignores exempt keys", () => {
     const hits = findInEntries("sample", { "home.title": "You Should look", "disclaimer.full": "no investment advice, you should not", "refusal.advice": "we recommend nothing" }, rules);
     expect(hits).toEqual([{ file: "sample", key: "home.title", phrase: "you should" }]);
+  });
+
+  it("flatten reaches strings inside arrays of objects, so narration lines are scanned", () => {
+    const entries = flatten({ baris: [{ sari: "Buy now.", baca: "fine" }], peta: { a: ["x", "y"] } });
+    expect(entries).toEqual({ "baris.0.sari": "Buy now.", "baris.0.baca": "fine", "peta.a": "x y" });
+    expect(findInEntries("skrip.json", entries, rules)).toEqual([{ file: "skrip.json", key: "baris.0.sari", phrase: "buy now" }]);
   });
 
   it("language files, templates and posts contain no forbidden phrase", () => {

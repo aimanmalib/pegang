@@ -8,17 +8,32 @@ export function readJson<T = unknown>(rel: string): T {
   return JSON.parse(readFileSync(join(ROOT, rel), "utf8")) as T;
 }
 
-/** Flatten nested objects into dotted keys: {a:{b:"x"}} -> {"a.b":"x"}. Keys starting with "$" are comments and skipped. */
+const isPrimitive = (v: unknown): boolean => v === null || typeof v !== "object";
+
+/**
+ * Flatten nested objects and arrays into dotted keys: {a:{b:"x"}} -> {"a.b":"x"};
+ * {a:[{b:"x"}]} -> {"a.0.b":"x"}. An array of primitives stays one key, joined by spaces.
+ * Keys starting with "$" are comments and skipped.
+ */
 export function flatten(obj: unknown, prefix = ""): Record<string, string> {
   const out: Record<string, string> = {};
-  if (obj !== null && typeof obj === "object" && !Array.isArray(obj)) {
+  const key = (k: string | number): string => (prefix ? `${prefix}.${k}` : String(k));
+  if (Array.isArray(obj)) {
+    if (obj.every(isPrimitive)) {
+      out[prefix] = obj.join(" ");
+      return out;
+    }
+    obj.forEach((v, i) => Object.assign(out, flatten(v, key(i))));
+    return out;
+  }
+  if (obj !== null && typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
       if (k.startsWith("$")) continue;
-      Object.assign(out, flatten(v, prefix ? `${prefix}.${k}` : k));
+      Object.assign(out, flatten(v, key(k)));
     }
     return out;
   }
-  out[prefix] = Array.isArray(obj) ? obj.join(" ") : String(obj);
+  out[prefix] = String(obj);
   return out;
 }
 

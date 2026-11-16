@@ -13,6 +13,11 @@ that are live. The host is shared and often loaded, which makes live screen reco
 - Landscape only. The short cut for progress posts is cut from the same master by `finish.sh`, not rendered separately.
 - Loudness is set after mixing by `finish.sh` (the kit mixes to -14 LUFS; the entry standard is -16 to -17).
 - Two mixes: with music (CC BY, credited) and without.
+- The end card carries a shortened disclaimer set in `scripts/video/work/stage.html` (AI voice label, independence line, and
+  "No swaps, no custody, no advice"), not the full `disclaimer.full` text from `config/i18n/en.json`: at 1920 px the full text is
+  about 70 words and cannot be read in the few seconds the card is held. The full text reaches viewers through the `skill.md` scene
+  and the submission description. This departs from PRD 4.1 (fixed disclaimer from the language file) for v1 only; the v2 render
+  reads `disclaimer.full` from the language file and holds it on a card long enough to read.
 - The MP4s live in the owner file drop, not in git; the repo keeps the source, and `evidence/video-v1.md` keeps sizes, hashes and
   measurements.
 
