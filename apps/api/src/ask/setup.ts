@@ -20,6 +20,7 @@ export interface AskConfig extends AskLimits {
   events_notices: number;
   guard: GuardPatterns;
   ms_markers: string[];
+  answer_guard: string[];
 }
 
 export const askConfig = () => loadConfig<{ ask: AskConfig }>("limits").ask;
@@ -40,7 +41,7 @@ export function envChat(cfg: AskConfig, env: NodeJS.ProcessEnv = process.env): C
 export function answerDeps(cfg: AskConfig, chat: Chat, tools: Omit<ToolDeps, "kb" | "kbTop" | "maxChars">): AnswerDeps {
   const forbidden = loadConfig<{ language: { forbiddenPhrases: string[] } }>("limits").language.forbiddenPhrases;
   return {
-    guard: makeGuard(cfg.guard, cfg.ms_markers, forbidden),
+    guard: makeGuard(cfg.guard, cfg.ms_markers, forbidden, cfg.answer_guard),
     chat,
     tools: { ...tools, kb: loadKb(join(contentDir(), "kb")), kbTop: cfg.kb_top, maxChars: cfg.tool_result_chars },
     texts: { en: askTexts("en"), ms: askTexts("ms") },
