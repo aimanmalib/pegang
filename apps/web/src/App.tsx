@@ -8,6 +8,7 @@ import { Notice } from "./pages/Notice";
 import { PassPublic } from "./pages/PassPublic";
 import { About, Feed, NotFound, Stats, Tokens } from "./pages/Lists";
 import { Token } from "./pages/Token";
+import { Club } from "./pages/Club";
 import { Wallet } from "./pages/Wallet";
 import { usePath } from "./router";
 import { UiContext } from "./ui";
@@ -25,6 +26,8 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <Wallet key={a} address={a} />, title: fill(t.wallet.title, { address: a.slice(0, 6) + "…" + a.slice(-4) }) };
     case "t":
       return { page: <Token key={a} symbol={a} />, title: fill(t.token.title, { symbol: a }) };
+    case "c":
+      return { page: <Club key={a} symbol={a} />, title: fill(t.club.title, { symbol: a }) };
     case "tokens":
       return { page: <Tokens />, title: t.tokens.title };
     case "feed":

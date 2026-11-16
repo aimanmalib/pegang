@@ -376,5 +376,25 @@
       "createReceipts": "Dividend receipt vouchers for a signed-in pass holder. Same site only; the wallet sends the transaction itself."
     },
     "notDeployed": "Not deployed yet. GET /v1/stats answers live: false until it is."
+  },
+  "club": {
+    "title": "{symbol} holder club",
+    "lead": "Wallets that hold {symbol} and joined this club with a free Holder Pass. Membership is recorded on the PegangPass contract; the pass checks the balance itself.",
+    "size": "Club members",
+    "holders": "Holders of {symbol}",
+    "share": "Share of holders in the club",
+    "sizeSource": "clubSize(token) on the PegangPass contract",
+    "holdersSource": "GeckoTerminal token info, holder count",
+    "holdersUpdated": "Count updated {time}",
+    "holdersNone": "No holder count right now",
+    "members": "Latest members",
+    "membersSource": "ClubJoined events on the PegangPass contract over about the last day, read at block {block}; wallets that left are not shown.",
+    "membersEmpty": "No one joined this club in that window.",
+    "membersUnavailable": "The member list could not be read from the chain just now.",
+    "joined": "joined at block {block}",
+    "notices": "Notices for {symbol}",
+    "noticesEmpty": "No notices for this token yet.",
+    "toToken": "Token page for {symbol}",
+    "link": "Holder club for {symbol}"
   }
 }

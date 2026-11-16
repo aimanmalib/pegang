@@ -618,6 +618,9 @@ th[aria-sort="descending"] .sort::after {
     grid-template-columns: 9rem minmax(0, 1fr) auto;
     align-items: baseline;
   }
+  .feed.members li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 .subscribe > a {
   justify-content: center;

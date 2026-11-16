@@ -114,3 +114,16 @@ export interface NoticeItem {
   onchainId: string | null;
   doc?: Record<string, string | null>;
 }
+
+/** Club page data (GET /api/c/<symbol>). */
+export interface ClubData {
+  symbol: string;
+  name: string;
+  address: string;
+  live: boolean;
+  size: { block: string; size: number; internalIn: number } | null;
+  members: { block: string; list: { address: string; block: string }[] } | null;
+  holders: { count: number; updatedAt: string | null; fetchedAt: number } | null;
+  share: number | null;
+  notices: NoticeItem[];
+}

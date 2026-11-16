@@ -3,6 +3,7 @@ import { Status } from "../components/Shell";
 import { Ext, Figure } from "../components/Source";
 import { fill } from "../i18n";
 import { date, dateTime, fromWad, pct, short, usd } from "../format";
+import { Link } from "../router";
 import { useExplorer, useUi } from "../ui";
 
 export function Token({ symbol }: { symbol: string }) {
@@ -93,6 +94,9 @@ function TokenBody({ d }: { d: TokenDetail }) {
           </table>
         </div>
       )}
+      <p>
+        <Link to={`/c/${encodeURIComponent(d.symbol)}`}>{fill(t.club.link, { symbol: d.symbol })}</Link>
+      </p>
       {d.createdBlock ? <p className="small muted">{fill(t.token.created, { block: d.createdBlock })} · {contract}</p> : null}
     </>
   );

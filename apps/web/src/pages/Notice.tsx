@@ -22,8 +22,7 @@ function useNoticeText() {
 }
 
 export function NoticeList() {
-  const { t, lang } = useUi();
-  const text = useNoticeText();
+  const { t } = useUi();
   const load = useApi<NoticeItem[]>("/api/notices");
   if (load.state !== "ok") return <Status text={load.state === "loading" ? t.meta.loading : t.meta.error} />;
   return (
@@ -31,24 +30,29 @@ export function NoticeList() {
       <p className="small subscribe">
         {t.notices.subscribe} <a href="/feed.xml">{t.notices.rss}</a> · <a href="/feed.json">{t.notices.jsonFeed}</a>
       </p>
-      {load.data.length ? (
-        <ol className="feed">
-          {load.data.map((n) => (
-            <li key={n.id}>
-              <span className="feed-date">{dateTime(lang, n.createdAt)}</span>
-              <span className="feed-text">
-                <Link to={`/n/${n.id}`}>{text.title(n)}</Link>
-              </span>
-              <span className="feed-meta">
-                {n.tx ? <Ext href={n.tx}>{text.status(n)}</Ext> : text.status(n)} · <a href={`/n/${n.id}.json`}>{t.notices.document}</a>
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p>{t.notices.empty}</p>
-      )}
+      {load.data.length ? <NoticeRows items={load.data} /> : <p>{t.notices.empty}</p>}
     </>
+  );
+}
+
+/** Notice rows with date, title, status and document link (/feed and /c/<symbol>). */
+export function NoticeRows({ items }: { items: NoticeItem[] }) {
+  const { t, lang } = useUi();
+  const text = useNoticeText();
+  return (
+    <ol className="feed">
+      {items.map((n) => (
+        <li key={n.id}>
+          <span className="feed-date">{dateTime(lang, n.createdAt)}</span>
+          <span className="feed-text">
+            <Link to={`/n/${n.id}`}>{text.title(n)}</Link>
+          </span>
+          <span className="feed-meta">
+            {n.tx ? <Ext href={n.tx}>{text.status(n)}</Ext> : text.status(n)} · <a href={`/n/${n.id}.json`}>{t.notices.document}</a>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -376,5 +376,25 @@
       "createReceipts": "Baucar resit dividen untuk pemegang pas yang telah log masuk. Laman yang sama sahaja; dompet menghantar transaksi sendiri."
     },
     "notDeployed": "Belum dipasang. GET /v1/stats menjawab live: false sehingga ia dipasang."
+  },
+  "club": {
+    "title": "Kelab pemegang {symbol}",
+    "lead": "Dompet yang memegang {symbol} dan menyertai kelab ini dengan Holder Pass percuma. Keahlian direkod pada kontrak PegangPass; pas itu menyemak baki sendiri.",
+    "size": "Ahli kelab",
+    "holders": "Pemegang {symbol}",
+    "share": "Bahagian pemegang dalam kelab",
+    "sizeSource": "clubSize(token) pada kontrak PegangPass",
+    "holdersSource": "Maklumat token GeckoTerminal, bilangan pemegang",
+    "holdersUpdated": "Kiraan dikemas kini {time}",
+    "holdersNone": "Tiada bilangan pemegang buat masa ini",
+    "members": "Ahli terbaharu",
+    "membersSource": "Peristiwa ClubJoined pada kontrak PegangPass bagi lebih kurang sehari lepas, dibaca pada blok {block}; dompet yang sudah keluar tidak dipaparkan.",
+    "membersEmpty": "Tiada sesiapa menyertai kelab ini dalam tempoh itu.",
+    "membersUnavailable": "Senarai ahli tidak dapat dibaca daripada rantaian sebentar tadi.",
+    "joined": "menyertai pada blok {block}",
+    "notices": "Notis untuk {symbol}",
+    "noticesEmpty": "Belum ada notis untuk token ini.",
+    "toToken": "Halaman token {symbol}",
+    "link": "Kelab pemegang {symbol}"
   }
 }
