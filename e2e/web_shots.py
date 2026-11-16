@@ -2,7 +2,7 @@
 deploy when PEGANG_BASE_URL is set (for example the pegang-api container address on the host network).
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc,
-/tokens, /feed, /n/1, /stats, /about, /inbox. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
+/tokens, /feed, /n/1, /stats, /about, /docs, /inbox. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
 below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too. Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
@@ -19,8 +19,8 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
-PAGES = [("home", "/"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("inbox", "/inbox")]
-SHOT = {"home", "wallet", "token", "feed", "notice"}
+PAGES = [("home", "/"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("inbox", "/inbox")]
+SHOT = {"home", "wallet", "token", "feed", "notice", "docs"}
 
 CONTRAST_JS = """
 () => {

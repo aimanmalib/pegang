@@ -1,0 +1,204 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pegang API",
+    "version": "1",
+    "description": "Read-only data on Coinbase tokenized stocks on Base: multipliers, wallet positions in share-equivalent units, agent notices and chain counts. Every figure carries the block or time it was read at. Information only. No rights in any company, no monetary value, not advice. GET routes are open to any origin and limited per client IP per minute (see x-rate-limit)."
+  },
+  "servers": [],
+  "paths": {
+    "/v1/tokens": {
+      "get": {
+        "operationId": "listTokens",
+        "summary": "Monitored tokens with the current multiplier, change counts and pool price",
+        "responses": {
+          "200": { "description": "Token list", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TokenSummary" } } } } },
+          "429": { "$ref": "#/components/responses/Limited" }
+        }
+      }
+    },
+    "/v1/token/{id}": {
+      "get": {
+        "operationId": "getToken",
+        "summary": "One token by symbol or contract address, with its multiplier history",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "description": "Symbol (for example NVDAc) or 0x address, case-insensitive", "schema": { "type": "string" }, "example": "NVDAc" }],
+        "responses": {
+          "200": { "description": "Token detail", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TokenDetail" } } } },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Limited" }
+        }
+      }
+    },
+    "/v1/multiplier/{symbol}": {
+      "get": {
+        "operationId": "getMultiplier",
+        "summary": "Current multiplier, a scheduled change if any, and every recorded change for one token",
+        "parameters": [{ "name": "symbol", "in": "path", "required": true, "description": "Symbol or 0x address, case-insensitive", "schema": { "type": "string" }, "example": "NVDAc" }],
+        "responses": {
+          "200": { "description": "Multiplier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Multiplier" } } } },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Limited" }
+        }
+      }
+    },
+    "/v1/wallet/{address}": {
+      "get": {
+        "operationId": "getWallet",
+        "summary": "Positions of one wallet: share-equivalent units, units added by distributions, pool price and value",
+        "parameters": [{ "name": "address", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }, "example": "0x8e740d5fa742b763cd82159894b9919ed57e4f70" }],
+        "responses": {
+          "200": { "description": "Wallet positions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Wallet" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Limited" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/notices": {
+      "get": {
+        "operationId": "listNotices",
+        "summary": "Agent notices with id greater than since, oldest first; poll with the returned next value",
+        "parameters": [{ "name": "since", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 }, "example": 0 }],
+        "responses": {
+          "200": { "description": "Notices", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NoticePage" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Limited" }
+        }
+      }
+    },
+    "/v1/stats": {
+      "get": {
+        "operationId": "getStats",
+        "summary": "Chain counts from the Pegang contracts (passes, clubs, notices); internal wallets excluded. live is false until the contracts are deployed",
+        "responses": {
+          "200": { "description": "Chain counts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChainStats" } } } },
+          "429": { "$ref": "#/components/responses/Limited" }
+        }
+      }
+    },
+    "/v1/receipt": {
+      "post": {
+        "operationId": "createReceipts",
+        "summary": "EIP-712 vouchers for distributions a signed-in pass holder held; the wallet sends collect() itself. Same origin only, wallet session cookie required",
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "token": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" } } } } } },
+        "responses": {
+          "200": { "description": "Vouchers", "content": { "application/json": { "schema": { "type": "object", "required": ["address", "domain", "receipts"], "properties": { "address": { "type": "string" }, "domain": { "type": "object" }, "receipts": { "type": "array", "items": { "type": "object" } } } } } } },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Limited" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Error": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Limited": { "description": "Too many requests from this IP; retry after the retry-after header (seconds)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" }, "retryAfterS": { "type": "integer" } } },
+      "Price": {
+        "type": "object",
+        "required": ["token", "nav", "pool", "gap"],
+        "description": "Pool price from GeckoTerminal with the time it was read (stale when the last cycle could not refresh it), the Coinbase reference price, and the gap pool / reference - 1",
+        "properties": { "token": { "type": "string" }, "nav": { "type": ["object", "null"] }, "pool": { "type": ["object", "null"] }, "gap": { "type": ["number", "null"] } }
+      },
+      "TokenSummary": {
+        "type": "object",
+        "required": ["address", "symbol", "name", "multiplier", "readBlock", "readAt", "distributions", "ratioChanges", "price"],
+        "properties": {
+          "address": { "type": "string" },
+          "symbol": { "type": "string" },
+          "name": { "type": "string" },
+          "multiplier": { "type": ["string", "null"], "description": "1e18 scale, decimal text" },
+          "readBlock": { "type": ["string", "null"] },
+          "readAt": { "type": ["string", "null"] },
+          "distributions": { "type": "integer" },
+          "ratioChanges": { "type": "integer" },
+          "price": { "$ref": "#/components/schemas/Price" }
+        }
+      },
+      "Change": {
+        "type": "object",
+        "required": ["block", "timestamp", "before", "after", "kind", "logVerified"],
+        "properties": {
+          "block": { "type": "string" },
+          "timestamp": { "type": "integer" },
+          "before": { "type": "string" },
+          "after": { "type": "string" },
+          "kind": { "type": "string", "enum": ["distribution", "ratio"] },
+          "logVerified": { "type": "boolean" }
+        }
+      },
+      "Pending": {
+        "type": ["object", "null"],
+        "required": ["newMultiplier", "effectiveAt"],
+        "properties": { "newMultiplier": { "type": "string" }, "effectiveAt": { "type": "integer" } }
+      },
+      "TokenDetail": {
+        "allOf": [{ "$ref": "#/components/schemas/TokenSummary" }],
+        "type": "object",
+        "required": ["createdBlock", "firstMintDate", "pausedFeatures", "pending", "changes"],
+        "properties": {
+          "createdBlock": { "type": ["string", "null"] },
+          "firstMintDate": { "type": ["string", "null"] },
+          "pausedFeatures": { "type": ["string", "null"] },
+          "pending": { "$ref": "#/components/schemas/Pending" },
+          "changes": { "type": "array", "items": { "$ref": "#/components/schemas/Change" } }
+        }
+      },
+      "Multiplier": {
+        "type": "object",
+        "required": ["address", "symbol", "multiplier", "readBlock", "readAt", "pending", "changes"],
+        "properties": {
+          "address": { "type": "string" },
+          "symbol": { "type": "string" },
+          "multiplier": { "type": ["string", "null"] },
+          "readBlock": { "type": ["string", "null"] },
+          "readAt": { "type": ["string", "null"] },
+          "pending": { "$ref": "#/components/schemas/Pending" },
+          "changes": { "type": "array", "items": { "$ref": "#/components/schemas/Change" } }
+        }
+      },
+      "Wallet": {
+        "type": "object",
+        "required": ["wallet", "block", "tokens", "symbols", "prices", "pendingTokens"],
+        "properties": {
+          "wallet": { "type": "string" },
+          "block": { "type": "string" },
+          "tokens": { "type": "array", "items": { "type": "object", "required": ["token", "raw", "units", "dividendUnits"], "properties": { "token": { "type": "string" }, "raw": { "type": "string" }, "units": { "type": "string" }, "dividendUnits": { "type": "string" } } } },
+          "symbols": { "type": "object" },
+          "prices": { "type": "object" },
+          "pendingTokens": { "type": "integer", "description": "Monitored tokens whose history is not read yet; they are not counted" }
+        }
+      },
+      "Notice": {
+        "type": "object",
+        "required": ["id", "kind", "token", "symbol", "dataHash", "createdAt", "status", "document", "tx", "onchainId"],
+        "properties": {
+          "id": { "type": "integer" },
+          "kind": { "type": "integer" },
+          "token": { "type": "string" },
+          "symbol": { "type": "string" },
+          "dataHash": { "type": "string", "description": "keccak256 of the document bytes" },
+          "createdAt": { "type": "string" },
+          "status": { "type": "string", "enum": ["offchain", "queued", "posted"] },
+          "document": { "type": "string" },
+          "tx": { "type": ["string", "null"] },
+          "onchainId": { "type": ["string", "null"] }
+        }
+      },
+      "NoticePage": {
+        "type": "object",
+        "required": ["since", "next", "notices"],
+        "properties": { "since": { "type": "integer" }, "next": { "type": "integer" }, "notices": { "type": "array", "items": { "$ref": "#/components/schemas/Notice" } } }
+      },
+      "ChainStats": {
+        "type": "object",
+        "required": ["live"],
+        "properties": { "live": { "type": "boolean" } }
+      }
+    }
+  },
+  "x-rate-limit": { "per_ip_per_minute": null }
+}

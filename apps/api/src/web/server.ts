@@ -18,6 +18,7 @@ import { registerReceiptRoutes } from "../receipt/routes.js";
 import { receiptLimits } from "../receipt/setup.js";
 import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
+import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -41,6 +42,8 @@ export interface WebDeps {
   inbox?: ((ip: InboxDeps["ip"]) => InboxDeps) | undefined;
   /** POST /v1/receipt (src/receipt): needs the inbox session; registered only while flags.receipts is on. */
   receipt?: ReceiptDeps | undefined;
+  /** Public read API (src/v1): limits and the two API documents; the client IP, clock and DB come from here. */
+  v1?: Pick<V1Deps, "limits" | "openapi" | "skill"> | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -52,6 +55,9 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   const nowS = d.nowS ?? (() => Math.floor(Date.now() / 1000));
   const who = (req: { socket: { remoteAddress?: string | undefined }; headers: Record<string, string | string[] | undefined> }) =>
     client(req.socket.remoteAddress ?? "", req.headers);
+
+  const publicUrl = d.og?.publicUrl ?? "";
+  if (d.v1) registerV1Routes(app, { ...d.v1, db: d.db, ip: (req) => who(req).ip, nowS, publicUrl, explorer: d.explorer });
 
   const receiptsOn = Boolean(d.flags.inbox && d.inbox && d.flags.receipts && d.receipt);
   app.get("/api/meta", async (req, reply) => {
@@ -76,7 +82,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return t;
   });
 
-  app.get<{ Params: { address: string } }>("/api/w/:address", async (req, reply) => {
+  const wallet = async (req: FastifyRequest<{ Params: { address: string } }>, reply: FastifyReply) => {
     reply.header("x-robots-tag", "noindex");
     noStore(reply);
     const address = req.params.address;
@@ -95,7 +101,9 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     const symbols = Object.fromEntries(held.filter((a) => all[a]).map((a) => [a, all[a]]));
     const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex)]));
     return { ...result.value, symbols, prices, pendingTokens: pendingHistory(d.db) };
-  });
+  };
+  app.get("/api/w/:address", wallet);
+  if (d.v1) app.get("/v1/wallet/:address", wallet);
 
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
 

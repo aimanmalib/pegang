@@ -81,9 +81,10 @@ export function tokenList(db: Db): TokenSummary[] {
   return rows.map((r) => summary(db, r, changes(db, r.address)));
 }
 
-/** Symbol lookup is case-insensitive; returns null for an unknown symbol. */
-export function tokenDetail(db: Db, symbol: string, nowS: number): TokenDetail | null {
-  const r = db.prepare(`${SELECT} AND lower(t.symbol) = lower(?)`).get(symbol) as Row | undefined;
+/** Lookup by symbol or 0x address, both case-insensitive; returns null for an unknown token. */
+export function tokenDetail(db: Db, symbolOrAddress: string, nowS: number): TokenDetail | null {
+  const column = /^0x[0-9a-fA-F]{40}$/.test(symbolOrAddress) ? "t.address" : "t.symbol";
+  const r = db.prepare(`${SELECT} AND lower(${column}) = lower(?)`).get(symbolOrAddress) as Row | undefined;
   if (!r) return null;
   const list = changes(db, r.address);
   const effectiveAt = r.effective_at === null ? null : Number(r.effective_at);

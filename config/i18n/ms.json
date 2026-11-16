@@ -177,7 +177,8 @@
     "aiTitle": "Cara ia dibina",
     "ai": "Pegang dibina dengan bantuan pengekodan AI di bawah pelan bertulis. Setiap angka rantaian dibaca dari Base, bukan dijana.",
     "apiTitle": "API",
-    "api": "Data baca-sahaja yang sama tersedia sebagai JSON di bawah /api."
+    "api": "Data baca-sahaja yang sama tersedia sebagai JSON di bawah /v1, terbuka kepada mana-mana origin. Lihat halaman API untuk setiap laluan, fail OpenAPI dan skill ejen.",
+    "apiLink": "Baca halaman API"
   },
   "alerts": {
     "unhealthy": "Pegang tidak sihat: dua semakan berturut gagal. Semak kontena dengan deploy/deploy.sh --status; undur deploy terakhir dengan deploy/deploy.sh --rollback.",
@@ -327,21 +328,53 @@
     "limited": "Terlalu banyak cubaan. Cuba lagi dalam seminit.",
     "unavailable": "Taklimat tidak tersedia sekarang. Cuba lagi sebentar lagi."
   },
-    "receipts": {
-      "title": "Resit dividen",
-      "lead": "Resit merekodkan di Base bahawa dompet ini memegang token itu ketika satu agihan dicerminkan melalui pengganda. Ia tidak memindahkan token atau nilai; dompet hanya membayar yuran rangkaian.",
-      "collect": "Kutip resit",
-      "loading": "Menyediakan resit anda",
-      "none": "Belum ada agihan yang dipegang bagi token dalam pas anda.",
-      "line": "{symbol}, blok {block}: {tokens} token dipegang, {units} unit setara saham ditambah oleh agihan itu.",
-      "record": "Rekod resit {symbol}",
-      "sending": "Menunggu dompet",
-      "confirming": "Mengesahkan di Base",
-      "done": "Direkod dalam transaksi {hash}.",
-      "collected": "Sudah direkod di Base.",
-      "otherWallet": "Sambungkan dompet yang telah log masuk {address} untuk merekod resit.",
-      "failed": "Resit tidak tersedia sekarang. Cuba lagi sebentar lagi.",
-      "receiptRejected": "Transaksi ditolak dalam dompet.",
-      "receiptFailed": "Resit tidak direkod. Cuba lagi."
-    }
+  "receipts": {
+    "title": "Resit dividen",
+    "lead": "Resit merekodkan di Base bahawa dompet ini memegang token itu ketika satu agihan dicerminkan melalui pengganda. Ia tidak memindahkan token atau nilai; dompet hanya membayar yuran rangkaian.",
+    "collect": "Kutip resit",
+    "loading": "Menyediakan resit anda",
+    "none": "Belum ada agihan yang dipegang bagi token dalam pas anda.",
+    "line": "{symbol}, blok {block}: {tokens} token dipegang, {units} unit setara saham ditambah oleh agihan itu.",
+    "record": "Rekod resit {symbol}",
+    "sending": "Menunggu dompet",
+    "confirming": "Mengesahkan di Base",
+    "done": "Direkod dalam transaksi {hash}.",
+    "collected": "Sudah direkod di Base.",
+    "otherWallet": "Sambungkan dompet yang telah log masuk {address} untuk merekod resit.",
+    "failed": "Resit tidak tersedia sekarang. Cuba lagi sebentar lagi.",
+    "receiptRejected": "Transaksi ditolak dalam dompet.",
+    "receiptFailed": "Resit tidak direkod. Cuba lagi."
+  },
+  "apiDocs": {
+    "title": "API",
+    "lead": "Pegang menerbitkan data baca-sahaja yang sama seperti di halaman sebagai JSON. Mana-mana laman atau ejen boleh membacanya; tiada kunci atau dompet diperlukan. Setiap angka membawa blok atau masa ia dibaca.",
+    "routesTitle": "Laluan",
+    "limit": "Laluan GET terbuka kepada mana-mana origin dan dihadkan kepada {n} permintaan seminit bagi setiap IP. Jawapan 429 menyatakan bila boleh cuba semula.",
+    "agentTitle": "Untuk ejen",
+    "agent": "skill.md menerangkan cara ejen membaca kedudukan, mengikuti notis, dan mengambil Holder Pass dari dompetnya sendiri, dengan alamat kontrak, ABI ringkas dan akhiran kod pembina.",
+    "files": {
+      "openapi": {
+        "href": "/openapi.json",
+        "text": "Huraian OpenAPI 3.1 bagi setiap laluan"
+      },
+      "skill": {
+        "href": "/skill.md",
+        "text": "Arahan untuk ejen AI, dalam bahasa Inggeris"
+      },
+      "feed": {
+        "href": "/feed.json",
+        "text": "Notis ejen sebagai JSON Feed"
+      }
+    },
+    "ops": {
+      "listTokens": "Token yang dipantau dengan multiplier semasa, bilangan perubahan dan harga kolam.",
+      "getToken": "Satu token mengikut simbol atau alamat kontrak, dengan sejarah multipliernya.",
+      "getMultiplier": "Multiplier semasa, perubahan yang dijadualkan jika ada, dan setiap perubahan yang direkod.",
+      "getWallet": "Kedudukan satu dompet: unit setara saham, unit yang ditambah oleh agihan, harga kolam dan nilai.",
+      "listNotices": "Notis ejen selepas id tertentu, yang terlama dahulu. Hantar nilai next yang dipulangkan sebagai since pada panggilan berikutnya.",
+      "getStats": "Kiraan dari kontrak Pegang: pas, kelab, notis. Dompet dalaman dikecualikan.",
+      "createReceipts": "Baucar resit dividen untuk pemegang pas yang telah log masuk. Laman yang sama sahaja; dompet menghantar transaksi sendiri."
+    },
+    "notDeployed": "Belum dipasang. GET /v1/stats menjawab live: false sehingga ia dipasang."
+  }
 }

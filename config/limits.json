@@ -40,6 +40,7 @@
       "config/i18n/en.json",
       "config/i18n/ms.json",
       "content/templates",
+      "content/api",
       "docs/bip"
     ]
   },
@@ -147,5 +148,10 @@
     "deadline_s": 86400,
     "per_ip_per_minute": 10,
     "max_receipts": 50
+  },
+  "api": {
+    "$comment": "Public read API (PRD 4.7): GET /v1/* is open to any origin and limited per client IP per minute. notices_max caps one GET /v1/notices page.",
+    "per_ip_per_minute": 60,
+    "notices_max": 100
   }
 }

@@ -151,6 +151,11 @@ export function latestNotices(db: Db, limit: number): NoticeRow[] {
   return (db.prepare("SELECT * FROM notices ORDER BY id DESC LIMIT ?").all(limit) as RawRow[]).map(toRow);
 }
 
+/** Notices with id greater than `since`, oldest first, at most `limit` (GET /v1/notices?since=<id>). */
+export function noticesSince(db: Db, since: number, limit: number): NoticeRow[] {
+  return (db.prepare("SELECT * FROM notices WHERE id > ? ORDER BY id LIMIT ?").all(since, limit) as RawRow[]).map(toRow);
+}
+
 export function queuedNotices(db: Db): NoticeRow[] {
   return (db.prepare("SELECT * FROM notices WHERE status = 'queued' ORDER BY id").all() as RawRow[]).map(toRow);
 }

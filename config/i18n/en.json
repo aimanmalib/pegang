@@ -177,7 +177,8 @@
     "aiTitle": "How it was built",
     "ai": "Pegang was built with AI coding assistance under a written plan. Every chain figure is read from Base, not generated.",
     "apiTitle": "API",
-    "api": "The same read-only data is available as JSON under /api."
+    "api": "The same read-only data is available as JSON under /v1, open to any origin. See the API page for every route, the OpenAPI file and the agent skill.",
+    "apiLink": "Read the API page"
   },
   "alerts": {
     "unhealthy": "Pegang is not healthy: two checks in a row failed. Check the containers with deploy/deploy.sh --status; undo the last deploy with deploy/deploy.sh --rollback.",
@@ -327,21 +328,53 @@
     "limited": "Too many attempts. Try again in a minute.",
     "unavailable": "Briefings are not available right now. Try again shortly."
   },
-    "receipts": {
-      "title": "Dividend receipts",
-      "lead": "A receipt records on Base that this wallet held the token when a distribution was reflected through the multiplier. It moves no tokens and no value; the wallet pays only the network fee.",
-      "collect": "Collect receipts",
-      "loading": "Preparing your receipts",
-      "none": "No distributions held for the tokens in your pass yet.",
-      "line": "{symbol}, block {block}: {tokens} tokens held, {units} share-equivalent units added by the distribution.",
-      "record": "Record the {symbol} receipt",
-      "sending": "Waiting for the wallet",
-      "confirming": "Confirming on Base",
-      "done": "Recorded in transaction {hash}.",
-      "collected": "Already recorded on Base.",
-      "otherWallet": "Connect the signed-in wallet {address} to record receipts.",
-      "failed": "Receipts are not available right now. Try again shortly.",
-      "receiptRejected": "The transaction was declined in the wallet.",
-      "receiptFailed": "The receipt was not recorded. Try again."
-    }
+  "receipts": {
+    "title": "Dividend receipts",
+    "lead": "A receipt records on Base that this wallet held the token when a distribution was reflected through the multiplier. It moves no tokens and no value; the wallet pays only the network fee.",
+    "collect": "Collect receipts",
+    "loading": "Preparing your receipts",
+    "none": "No distributions held for the tokens in your pass yet.",
+    "line": "{symbol}, block {block}: {tokens} tokens held, {units} share-equivalent units added by the distribution.",
+    "record": "Record the {symbol} receipt",
+    "sending": "Waiting for the wallet",
+    "confirming": "Confirming on Base",
+    "done": "Recorded in transaction {hash}.",
+    "collected": "Already recorded on Base.",
+    "otherWallet": "Connect the signed-in wallet {address} to record receipts.",
+    "failed": "Receipts are not available right now. Try again shortly.",
+    "receiptRejected": "The transaction was declined in the wallet.",
+    "receiptFailed": "The receipt was not recorded. Try again."
+  },
+  "apiDocs": {
+    "title": "API",
+    "lead": "Pegang publishes the same read-only data the pages show as JSON. Any site or agent can read it; nothing needs a key or a wallet. Every figure carries the block or time it was read at.",
+    "routesTitle": "Routes",
+    "limit": "GET routes are open to any origin and limited to {n} requests per minute per IP. A 429 answer says when to retry.",
+    "agentTitle": "For agents",
+    "agent": "skill.md explains how an agent reads a position, follows notices, and takes a Holder Pass from its own wallet, with the contract addresses, a short ABI and the builder code suffix.",
+    "files": {
+      "openapi": {
+        "href": "/openapi.json",
+        "text": "OpenAPI 3.1 description of every route"
+      },
+      "skill": {
+        "href": "/skill.md",
+        "text": "Instructions for AI agents, in English"
+      },
+      "feed": {
+        "href": "/feed.json",
+        "text": "Agent notices as a JSON Feed"
+      }
+    },
+    "ops": {
+      "listTokens": "Monitored tokens with the current multiplier, change counts and pool price.",
+      "getToken": "One token by symbol or contract address, with its multiplier history.",
+      "getMultiplier": "Current multiplier, a scheduled change if any, and every recorded change.",
+      "getWallet": "Positions of one wallet: share-equivalent units, units added by distributions, pool price and value.",
+      "listNotices": "Agent notices after a given id, oldest first. Pass the returned next as since on the next call.",
+      "getStats": "Counts from the Pegang contracts: passes, clubs, notices. Internal wallets are excluded.",
+      "createReceipts": "Dividend receipt vouchers for a signed-in pass holder. Same site only; the wallet sends the transaction itself."
+    },
+    "notDeployed": "Not deployed yet. GET /v1/stats answers live: false until it is."
+  }
 }

@@ -16,6 +16,7 @@ import { pollPrices, priceView } from "../engine/prices.js";
 import type { Hex } from "../engine/types.js";
 import { walletLookup } from "../wallet/lookup.js";
 import type { TrustConfig } from "./client.js";
+import { v1Deps } from "../v1/setup.js";
 import { buildServer } from "./server.js";
 import { passDeps } from "../pass/setup.js";
 import { ogText } from "./og-text.js";
@@ -106,6 +107,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     csp: cspHeader(limits.web.csp, [loadConfig<{ rpc: { primary: string } }>("mainnet").rpc.primary, process.env.PEGANG_ANVIL_RPC]),
     inbox: local ? await localInbox(db, local, origin) : undefined,
     receipt: local ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
+    v1: v1Deps(local?.contracts),
   });
 }
 

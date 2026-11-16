@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Meta } from "./api";
 import { Shell, Status } from "./components/Shell";
 import { fill, initialLang, messages, saveLang, type Lang } from "./i18n";
+import { Docs } from "./pages/Docs";
 import { Home } from "./pages/Home";
 import { Notice } from "./pages/Notice";
 import { PassPublic } from "./pages/PassPublic";
@@ -40,6 +41,8 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <PassPublic key={a} address={a} />, title: fill(t.passPage.title, { n: "" }).trim() };
     case "about":
       return { page: <About />, title: t.about.title };
+    case "docs":
+      return { page: <Docs />, title: t.apiDocs.title };
     default:
       return { page: <NotFound />, title: t.app.name };
   }

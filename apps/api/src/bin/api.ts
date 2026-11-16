@@ -10,6 +10,7 @@ import type { Hex } from "../engine/types.js";
 import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
 import type { TrustConfig } from "../web/client.js";
 import { buildServer } from "../web/server.js";
+import { v1Deps } from "../v1/setup.js";
 import { passDeps } from "../pass/setup.js";
 import { ogText } from "../web/og-text.js";
 import { cspHeader, type CspDirectives } from "../web/csp.js";
@@ -68,6 +69,7 @@ const app = await buildServer({
       ip,
     }),
   receipt,
+  v1: v1Deps(),
 });
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });

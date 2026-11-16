@@ -1,0 +1,36 @@
+/* /docs: route list and document links. Colours and spacing from tokens.css. */
+.docs-files,
+.docs-routes {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0;
+  border-top: 1px solid var(--rule);
+}
+.docs-files li,
+.docs-routes li {
+  min-width: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.docs-files a {
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.docs-routes code {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.docs-routes p,
+.docs-files span {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.docs-method {
+  font-weight: 600;
+  margin-right: var(--space-1);
+}

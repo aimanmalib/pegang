@@ -155,6 +155,9 @@ export function About() {
       <p>{t.about.ai}</p>
       <h2>{t.about.apiTitle}</h2>
       <p>{t.about.api}</p>
+      <p>
+        <Link to="/docs">{t.about.apiLink}</Link>
+      </p>
     </article>
   );
 }
