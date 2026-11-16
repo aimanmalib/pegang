@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1d1a15"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f5a40"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#f6f1e6"/>
+  <text x="40" y="56" font-family="DejaVu Serif, serif" font-size="34" font-weight="bold" fill="#1d1a15">Pegang architecture</text>
+  <text x="40" y="86" font-size="17" fill="#564e41">Solid arrows: reads over HTTPS. Dashed green: transactions on Base (contracts deploy after funding).</text>
+
+  <!-- Column 1: public sources -->
+  <text x="40" y="128" font-size="15" font-weight="bold" fill="#564e41" letter-spacing="1">PUBLIC DATA SOURCES</text>
+  <g font-size="15" fill="#1d1a15">
+    <rect x="40" y="140" width="360" height="80" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="56" y="172" font-weight="bold">Coinbase tokenized-stocks API</text>
+    <text x="56" y="198" fill="#564e41">token list and first mint dates</text>
+    <rect x="40" y="236" width="360" height="80" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="56" y="268" font-weight="bold">Base RPC, public endpoints</text>
+    <text x="56" y="294" fill="#564e41">multipliers, balances, aggregate3</text>
+    <rect x="40" y="332" width="360" height="80" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="56" y="364" font-weight="bold">Logs RPC (eth_getLogs)</text>
+    <text x="56" y="390" fill="#564e41">multiplier changes, club joins</text>
+    <rect x="40" y="428" width="360" height="80" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="56" y="460" font-weight="bold">GeckoTerminal API</text>
+    <text x="56" y="486" fill="#564e41">pool prices, holder counts</text>
+    <rect x="40" y="524" width="360" height="80" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="56" y="556" font-weight="bold">Base builder codes API</text>
+    <text x="56" y="582" fill="#564e41">builder code, registered once</text>
+    <rect x="40" y="640" width="360" height="110" rx="6" fill="#f6f1e6" stroke="#1f5a40" stroke-width="2"/>
+    <text x="56" y="672" font-weight="bold" fill="#163f2d">config/ and content/</text>
+    <text x="56" y="698" fill="#564e41">addresses, limits, switches,</text>
+    <text x="56" y="720" fill="#564e41">EN and BM text, API files.</text>
+    <text x="56" y="742" fill="#564e41">Code reads them; it stores none.</text>
+  </g>
+  <g stroke="#1d1a15" stroke-width="2" marker-end="url(#a)">
+    <line x1="400" y1="180" x2="528" y2="180"/>
+    <line x1="400" y1="276" x2="528" y2="276"/>
+    <line x1="400" y1="372" x2="470" y2="372"/>
+    <line x1="400" y1="468" x2="470" y2="468"/>
+    <line x1="400" y1="564" x2="528" y2="564"/>
+    <line x1="400" y1="695" x2="490" y2="695"/>
+  </g>
+  <g stroke="#1d1a15" stroke-width="2" fill="none">
+    <path d="M470 372 V300 H528" marker-end="url(#a)"/>
+    <path d="M470 468 V230 H528" marker-end="url(#a)"/>
+  </g>
+
+  <!-- Column 2: host -->
+  <rect x="490" y="110" width="580" height="610" rx="10" fill="none" stroke="#1d1a15" stroke-width="2"/>
+  <text x="510" y="134" font-size="15" font-weight="bold" fill="#564e41" letter-spacing="1">HOST: ONE IMAGE, TWO CONTAINERS</text>
+  <g font-size="15" fill="#1d1a15">
+    <rect x="530" y="150" width="500" height="180" rx="6" fill="#e2eadf" stroke="#1f5a40" stroke-width="2"/>
+    <text x="546" y="180" font-size="19" font-weight="bold" fill="#163f2d">pegang-agent</text>
+    <text x="546" y="208">token sync every 10 min</text>
+    <text x="546" y="232">multiplier poll every 5 min, history by bisection</text>
+    <text x="546" y="256">pool prices every 5 min, stale on refusal</text>
+    <text x="546" y="280">notice detector after each poll (types 1 to 5)</text>
+    <text x="546" y="310" fill="#564e41">only writer of pegang.db</text>
+
+    <rect x="530" y="360" width="230" height="64" rx="6" fill="#f6f1e6" stroke="#8f8062"/>
+    <text x="546" y="388" font-weight="bold">pegang.db</text>
+    <text x="546" y="410" fill="#564e41">engine data, notices</text>
+    <rect x="800" y="360" width="230" height="64" rx="6" fill="#f6f1e6" stroke="#8f8062"/>
+    <text x="816" y="388" font-weight="bold">api.db, sessions.db</text>
+    <text x="816" y="410" fill="#564e41">archive cache, sessions</text>
+
+    <rect x="530" y="456" width="500" height="240" rx="6" fill="#e2eadf" stroke="#1f5a40" stroke-width="2"/>
+    <text x="546" y="486" font-size="19" font-weight="bold" fill="#163f2d">pegang-api (Fastify)</text>
+    <text x="546" y="514">web app (Vite + React), EN and BM</text>
+    <text x="546" y="538">wallet lookups at archive blocks</text>
+    <text x="546" y="562">/v1 read API, /openapi.json, /skill.md</text>
+    <text x="546" y="586">share cards (satori + resvg), feeds</text>
+    <text x="546" y="610">inbox sessions (EIP-4361)</text>
+    <text x="546" y="634">receipt vouchers (EIP-712, attester key)</text>
+    <text x="546" y="674" fill="#564e41">reads pegang.db read-only</text>
+  </g>
+  <g stroke="#1d1a15" stroke-width="2" marker-end="url(#a)">
+    <line x1="645" y1="330" x2="645" y2="358"/>
+    <line x1="645" y1="454" x2="645" y2="426"/>
+    <line x1="915" y1="454" x2="915" y2="426"/>
+  </g>
+
+  <!-- Column 3: people and agents -->
+  <text x="1160" y="128" font-size="15" font-weight="bold" fill="#564e41" letter-spacing="1">WHO USES IT</text>
+  <g font-size="15" fill="#1d1a15">
+    <rect x="1160" y="150" width="400" height="104" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="1176" y="182" font-weight="bold">Holders, in a browser or phone</text>
+    <text x="1176" y="208" fill="#564e41">wallet view, pass, inbox, receipts;</text>
+    <text x="1176" y="232" fill="#564e41">wallet through EIP-6963 or Coinbase SDK</text>
+    <rect x="1160" y="276" width="400" height="80" rx="6" fill="#ece4d2" stroke="#8f8062"/>
+    <text x="1176" y="308" font-weight="bold">Other agents and scripts</text>
+    <text x="1176" y="334" fill="#564e41">/v1 and skill.md, read only</text>
+    <rect x="1160" y="456" width="400" height="104" rx="6" fill="#f6f1e6" stroke="#1d1a15" stroke-width="2"/>
+    <text x="1176" y="488" font-weight="bold">Cloudflare, then traefik</text>
+    <text x="1176" y="514" fill="#564e41">TLS, compression, own router;</text>
+    <text x="1176" y="538" fill="#564e41">no port published by the containers</text>
+  </g>
+  <g stroke="#1d1a15" stroke-width="2" marker-end="url(#a)">
+        <line x1="1360" y1="356" x2="1360" y2="454"/>
+    <line x1="1160" y1="540" x2="1032" y2="540"/>
+  </g>
+
+  <!-- Bottom: contracts -->
+  <rect x="490" y="780" width="1070" height="190" rx="10" fill="none" stroke="#1f5a40" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="510" y="806" font-size="15" font-weight="bold" fill="#163f2d" letter-spacing="1">BASE MAINNET (AFTER FUNDING)</text>
+  <g font-size="15" fill="#1d1a15">
+    <rect x="530" y="822" width="440" height="128" rx="6" fill="#f6f1e6" stroke="#1f5a40" stroke-width="2"/>
+    <text x="546" y="852" font-size="19" font-weight="bold" fill="#163f2d">PegangAgent</text>
+    <text x="546" y="880">listed tokens; notices as hash + URL</text>
+    <text x="546" y="904">posted by the attester key only</text>
+    <text x="546" y="928" fill="#564e41">no payable, no token, no custody</text>
+    <rect x="1060" y="822" width="480" height="128" rx="6" fill="#f6f1e6" stroke="#1f5a40" stroke-width="2"/>
+    <text x="1076" y="852" font-size="19" font-weight="bold" fill="#163f2d">PegangPass (ERC-5192)</text>
+    <text x="1076" y="880">free, non-transferable holder pass;</text>
+    <text x="1076" y="904">mint checks balanceOf itself</text>
+    <text x="1076" y="928">collect receipt: EIP-712 voucher</text>
+  </g>
+  <g stroke="#1f5a40" stroke-width="2" stroke-dasharray="8 6" fill="none" marker-end="url(#g)">
+    <path d="M900 330 V342 H1050 V760 H900 V820"/>
+    <path d="M1160 202 H1120 V490 H1158" stroke="#1d1a15" stroke-dasharray="none" marker-end="url(#a)"/>
+    <path d="M1540 254 H1580 V760 H1300 V820"/>
+  </g>
+  <g font-size="14" fill="#163f2d">
+    <text x="1058" y="752">agent posts notices</text>
+    <text x="1384" y="752">holder signs mint, collect</text>
+  </g>
+
+  <!-- Legend -->
+  <g font-size="14" fill="#564e41">
+    <text x="40" y="806" font-weight="bold" letter-spacing="1">LEGEND</text>
+    <line x1="40" y1="836" x2="100" y2="836" stroke="#1d1a15" stroke-width="2" marker-end="url(#a)"/>
+    <text x="112" y="841">read over HTTPS; 403 or 429 pauses that host</text>
+    <line x1="40" y1="870" x2="100" y2="870" stroke="#1f5a40" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#g)"/>
+    <text x="112" y="875">transaction on Base</text>
+    <text x="40" y="912">No trading, no custody, no advice.</text>
+    <text x="40" y="936">Project wallets are internal and excluded.</text>
+  </g>
+</svg>
