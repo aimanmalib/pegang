@@ -2,7 +2,7 @@
 
 Pegang is a read-only agent for existing holders of tokenized stocks on Base, with two small contracts:
 `PegangAgent` (token registry and notice log) and `PegangPass` (free, non-transferable holder pass and dividend
-receipts). This file covers the contracts. API, session and privacy sections are added when those parts ship.
+receipts). This file covers the contracts, the keys, the public API and web app, wallet sessions and privacy.
 
 This is a written self-review by the builder. It is not an external audit, and Pegang makes no claim of being audited.
 
@@ -69,6 +69,38 @@ Recovery is a new deployment and pointing `config/mainnet.json` at it; the old c
 - Signing in is not a transaction and approves nothing; the message says so.
 - "Delete my data" removes settings, sessions and open nonces for the address. On-chain records cannot be removed.
 - Rollback: `flags.inbox` false, or delete `sessions.db`.
+
+## Public API and web app
+
+- **Inputs are an address or a symbol, nothing else.** Wallet routes reject anything that is not a 20-byte hex address
+  (`viem` `isAddress`); token routes look the symbol up in the token table; numeric query values are matched against a
+  fixed pattern. No route takes a URL, a file or free text from the visitor. (Tanya Pegang, which takes a short question, is
+  off: `config/flags.json` `ask` is false.)
+- **The server never fetches a URL a visitor supplies.** Outbound requests go only to addresses fixed in
+  `config/mainnet.json`: Base RPC endpoints, the Coinbase tokenized stock list and GeckoTerminal pool data.
+- **Rate limits per client IP per minute** from `config/limits.json` (`lookup.per_ip_per_minute`,
+  `api.per_ip_per_minute`, and the inbox and receipt limits). The client IP comes from `cf-connecting-ip` only when the
+  connection itself comes from a Cloudflare address (`apps/api/src/web/client.ts`); otherwise the socket address is used.
+- **Strict Content-Security-Policy** on every HTML page, from `config/limits.json` `web.csp`: scripts from the site only, no
+  third-party scripts, no frames, `frame-ancestors 'none'`. The only outside origins the browser may call are the Base RPC
+  endpoints the pass flow uses, listed in `connect-src`.
+- **Wallet pages are not indexed**: `/w/<address>` sends `x-robots-tag: noindex`.
+- **Secrets live in the runtime environment only.** The attester key reaches a container as an environment value when it
+  starts. It is not in the repository, the image (`.dockerignore` excludes `.env*`, `state/` and `data/`), the logs or any
+  browser code. Session tokens are random and only their sha256 is stored. Both containers run with a read-only root
+  filesystem.
+
+## Privacy
+
+- **Wallet lookups are not stored.** The server keeps no record of which addresses were looked up and writes no request
+  log (`Fastify` logger off). Rate limit counters are held in memory by IP for one minute and then dropped.
+- **No third-party analytics** and no tracking pixels. The only cookie is the session cookie of a signed-in pass holder;
+  the language choice is kept in the browser's own storage and never sent to the server.
+- **Personal data held off chain** is limited to what a pass holder chooses to save: notification settings for their
+  address and their session. "Delete my data" removes it. Telegram is not built, so no chat ids are held.
+- **On chain data is public by nature.** A pass, club membership or collected receipt is visible to anyone and cannot be
+  deleted by Pegang.
+- **Public material** (video, posts, README, sample cards) shows only shortened addresses and names no holder.
 
 ## Known limitations
 

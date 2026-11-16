@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pegang">
+  <rect width="512" height="512" rx="96" fill="#f6f1e6"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#cdbfa3" stroke-width="4"/>
+  <g fill="none" stroke="#1f5a40" stroke-opacity="0.55" stroke-width="2">
+    <circle cx="256" cy="256" r="180"/>
+    <circle cx="256" cy="256" r="168"/>
+    <circle cx="256" cy="256" r="156"/>
+    <circle cx="256" cy="256" r="144" stroke-opacity="0.35"/>
+  </g>
+  <g fill="none" stroke="#1f5a40" stroke-opacity="0.3" stroke-width="1.5">
+    <ellipse cx="256" cy="256" rx="174" ry="120"/>
+    <ellipse cx="256" cy="256" rx="174" ry="120" transform="rotate(30 256 256)"/>
+    <ellipse cx="256" cy="256" rx="174" ry="120" transform="rotate(60 256 256)"/>
+    <ellipse cx="256" cy="256" rx="174" ry="120" transform="rotate(90 256 256)"/>
+    <ellipse cx="256" cy="256" rx="174" ry="120" transform="rotate(120 256 256)"/>
+    <ellipse cx="256" cy="256" rx="174" ry="120" transform="rotate(150 256 256)"/>
+  </g>
+  <circle cx="256" cy="256" r="112" fill="#f6f1e6" stroke="#1f5a40" stroke-width="6"/>
+  <text x="256" y="300" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="150" font-weight="600" fill="#1d1a15">P</text>
+</svg>

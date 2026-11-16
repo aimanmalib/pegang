@@ -42,7 +42,10 @@
       "content/templates",
       "content/api",
       "content/kb",
-      "docs/bip"
+      "docs/bip",
+      "README.md",
+      "README.ms.md",
+      "docs/hantar"
     ]
   },
   "gate": {

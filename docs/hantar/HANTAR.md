@@ -19,40 +19,62 @@
 ---
 
 ## Project name
+Pegang
 
 ## Tagline
+The agent for people who already hold Coinbase tokenized stocks on Base.
 
 ## Track / category
 Agentic Stock Finance
 
 ## Try it
-- Live app:
-- Video:
-- Repository:
+- Live app: https://pegang.sasateguh.com
+- Video: the YouTube link, added by the owner after uploading the video
+- Repository: private; access for judges on request
+
+## One sentence
+Pegang is an agent for people who already hold Coinbase tokenized stocks on Base: it shows what their tokens represent today and tells them when that changes.
+
+## Short description (700 characters at most)
+Paste a wallet. Pegang shows what your tokenized stock tokens represent right now: share-equivalent units after the multiplier, the distributions that arrived without a notice, and the gap between the pool price and the reference price. It watches every token every five minutes and posts each change as a notice. Pegang never trades, never holds funds and never tells anyone to buy or sell.
 
 ## About the project
 <!-- description start -->
 ## Inspiration
+Most stock token projects help people buy. Thousands of wallets on Base already hold NVDAc, AAPLc, TSLAc and the rest, and nobody tells them what changes. When a company pays a dividend the token does not send cash. Its multiplier goes up, so each token stands for a little more of a share. No message reaches the wallet.
 
 ## What it does
+Paste a wallet and Pegang shows every tokenized stock token it holds, in tokens and in share-equivalent units, with the multiplier history and the pool price next to the reference price. Every number opens a source note: the block, the contract or the feed it came from. The agent checks every token on a fixed cycle and writes a notice when a multiplier update is scheduled, applied or withdrawn, when a new token appears, or when a token's paused features change. A weekly report sums up each weekend. Other agents can read the same data through a JSON API and a `skill.md` file. The app is in English and Bahasa Melayu.
 
 ## How we built it
+A TypeScript indexer reads balances and multipliers from Base through public RPC endpoints, the token list from Coinbase and pool data from GeckoTerminal, and keeps them in SQLite. The agent and the web API (Fastify and viem) share that database; the web app uses Vite and React. Two small Solidity contracts, tested with Foundry, hold the token registry and notice log, and a free, non-transferable Holder Pass with EIP-712 dividend receipts. I build with AI coding agents; see the AI section.
 
 ## Challenges we ran into
+Tokenized stock tokens on Base are precompiles, so a contract balance check has to be simulated on mainnet before the pass can launch. Public RPC endpoints rate limit hard, so the engine queues reads, falls back between endpoints and marks a figure stale instead of guessing.
 
 ## Accomplishments that we're proud of
+A cold wallet lookup for wallets that hold 3 or more tokens has a p95 of 2.94 s through the public site, under a 4 s target (`docs/MEASURED.md`). Every figure on a wallet page names its source.
 
 ## What we learned
+A multiplier is easy to read and hard to explain. Showing share-equivalent units next to the token count made the change visible without any advice.
 
 ## What's next
+Deploy the two contracts to Base mainnet and switch on the Holder Pass, personal briefings and dividend receipts.
 <!-- description end -->
 
+## Traction (filled from `docs/MEASURED.md` on submission day; block number stated)
+<<TBD pas>> wallets hold a Holder Pass. <<TBD tx>> user transactions carry our Builder Code bc_odn9ipy6. The agent has posted <<TBD notis>> notices onchain. Internal wallets are excluded. Live numbers: pegang.sasateguh.com/stats
+
 ## Limitations
-- (what is not tested or not working yet, stated honestly)
+- The contracts are not on Base mainnet yet, so the Holder Pass, briefings and dividend receipts are not live.
+- Tanya Pegang (plain language questions) is built but switched off until its safety run passes.
+- Telegram alerts are not built.
+- A Holder Pass checks the balance when it is taken, not afterwards.
 
 ## Use of AI tools
-- **In the product:**
-- **In development:**
-- **In the video and this page:**
+- **In the product:** none switched on. Tanya Pegang uses a language model and stays off until its safety run passes.
+- **In development:** AI coding agents (Claude Code) on my own server wrote the code, tests and documentation from a written specification; separate AI review sessions challenged the design.
+- **In the video and this page:** the video narration is a synthetic voice, labelled on the end card. This text was drafted by an AI agent from measured facts.
 
 ## Built with
+TypeScript, Node.js, Fastify, viem, better-sqlite3, React, Vite, wagmi, Solidity, Foundry, OpenZeppelin, Base, GeckoTerminal API
