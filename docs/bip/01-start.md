@@ -1,6 +1,6 @@
 # Post 1: start
 
-Status: held. Nothing is posted before the owner releases the project. The owner posts from their own account; the builder never posts.
+Status: released by the owner on 2026-11-16. The owner posts from their own account; the builder never posts.
 
 Re-measure the holder count on the morning of the post (`node scripts/bip/holders.mjs NVDAc`), then update the number in the post
 and in the facts block below. `tests/bip/posts.test.ts` fails if the two disagree with `evidence/bip/holders.json`.
@@ -8,7 +8,7 @@ and in the facts block below. `tests/bip/posts.test.ts` fails if the two disagre
 ## Post
 
 ```text
-Day 1. 17,132 wallets hold NVDAc on @base. On Oct 1 each token quietly became 1.000538 share-equivalents. No notice reached their wallets. I'm building Pegang: an agent for people who already hold. @buildonbase #StocksMaxxing
+Day 1. 17,175 wallets hold NVDAc on @base. On Oct 1 each token quietly became 1.000538 share-equivalents. No notice reached their wallets. I'm building Pegang: an agent for people who already hold. @buildonbase #StocksMaxxing
 ```
 
 ## Media
@@ -21,7 +21,7 @@ Every number in the post comes from a recorded measurement. `format` says how th
 
 ```json
 [
-  { "text": "17,132", "source": "evidence/bip/holders.json", "path": "tokens.NVDAc.holders", "format": "int" },
+  { "text": "17,175", "source": "evidence/bip/holders.json", "path": "tokens.NVDAc.holders", "format": "int" },
   { "text": "Oct 1", "source": "evidence/vectors.json", "path": "vectors.0.changes.0.timestamp", "format": "monthDayUtc" },
   { "text": "1.000538", "source": "evidence/vectors.json", "path": "vectors.0.changes.0.after", "format": "wad6" }
 ]
