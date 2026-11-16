@@ -20,13 +20,14 @@ import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
+import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
   db: Db;
   lookup: (ip: string, wallet: Hex) => Promise<LookupResult<WalletPosition>>;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean };
   feedLimit: number;
   explorer: string;
   /** Built web app (apps/web/dist); null serves the API only. */
@@ -47,6 +48,8 @@ export interface WebDeps {
   v1?: Pick<V1Deps, "limits" | "openapi" | "skill"> | undefined;
   /** Club page data (src/club): GET /api/c/<symbol>. */
   club?: ClubDeps | undefined;
+  /** POST /v1/ask (src/ask): registered only while flags.ask is on and the gateway is configured; given the client IP resolver. */
+  ask?: ((ip: AskRouteDeps["ip"]) => AskRouteDeps) | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -121,6 +124,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
       registerReceiptRoutes(app, { db: d.db, sessions: inbox.sessions, cookie: inbox.limits.cookie, origin: inbox.origin, receipt: d.receipt, limits: receiptLimits(), ip, nowS: inbox.nowS });
     }
   }
+
+  if (d.flags.ask && d.ask) registerAskRoutes(app, d.ask((req) => who(req).ip));
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
   app.all("/v1/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

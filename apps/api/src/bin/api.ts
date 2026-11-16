@@ -20,10 +20,13 @@ import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.j
 import { openSessionDb } from "../inbox/session.js";
 import { attesterSigner } from "../receipt/attester.js";
 import { receiptDeps } from "../receipt/setup.js";
+import { answerDeps, askConfig, envChat } from "../ask/setup.js";
+import { tokenDetail } from "../web/read.js";
+import { tokenEvents } from "../ask/events.js";
 import { apiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
 const { wallet: readers } = productionReaders(mainnet);
@@ -42,6 +45,11 @@ const receipt =
   signer && passFor.reader
     ? receiptDeps({ db, client: rpcClient(mainnet.rpc.primary), contracts: passFor.reader.contracts, clubs: passClubs(passFor.reader), balanceAt: archiveAt, sign: signer })
     : undefined;
+
+// Tanya Pegang needs flags.ask and the gateway address and key in the container environment (never logged).
+const ask = askConfig();
+const chat = flags.ask ? envChat(ask) : null;
+if (flags.ask && !chat) log("ask_off", { reason: "PEGANG_LLM_BASE_URL or PEGANG_LLM_API_KEY missing" });
 
 const compute = (w: Hex) => walletPosition(db, readers, cfg, w, monitoredTokens(db), Math.floor(Date.now() / 1000), cache);
 const app = await buildServer({
@@ -72,6 +80,21 @@ const app = await buildServer({
   receipt,
   v1: v1Deps(),
   club: clubDeps(db, passFor, httpGet),
+  ask: chat
+    ? (ip) => ({
+        answer: answerDeps(ask, chat, {
+          wallet: async (a) => compute(a as Hex),
+          token: (s) => tokenDetail(db, s, Math.floor(Date.now() / 1000)),
+          events: (s) => tokenEvents(db, s, Math.floor(Date.now() / 1000), ask.events_notices),
+        }),
+        limits: ask,
+        origin: new URL(limits.web.public_url).origin,
+        ip,
+        // No Holder Pass exists before the contracts are on chain; P2d wires the pass check through the inbox session.
+        hasPass: async () => false,
+        log,
+      })
+    : undefined,
 });
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });

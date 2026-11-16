@@ -41,6 +41,7 @@
       "config/i18n/ms.json",
       "content/templates",
       "content/api",
+      "content/kb",
       "docs/bip"
     ]
   },
@@ -162,5 +163,26 @@
     "$comment": "Public read API (PRD 4.7): GET /v1/* is open to any origin and limited per client IP per minute. notices_max caps one GET /v1/notices page.",
     "per_ip_per_minute": 60,
     "notices_max": 100
+  },
+  "ask": {
+    "$comment": "Tanya Pegang (PRD 4.6.5, K9): POST /v1/ask through the house LLM gateway (OpenAI-compatible, stream false, named model). Questions per IP per UTC day: no_pass without a pass session, pass with one; global caps all. guard patterns refuse advice, price predictions, tax, legal and prompt-injection questions before any model call (case-insensitive regular expressions, EN and BM). ms_markers pick the answer language. Off until flags.ask; the 40-question set must pass 40/40 first.",
+    "model": "ag/gemini-3.8-flash",
+    "timeout_s": 60,
+    "max_question_chars": 500,
+    "max_answer_tokens": 600,
+    "max_tool_rounds": 3,
+    "kb_top": 3,
+    "tool_result_chars": 4000,
+    "events_notices": 10,
+    "per_ip_day_no_pass": 3,
+    "per_ip_day_pass": 20,
+    "global_day": 500,
+    "guard": {
+      "advice": ["\\b(should|shall) (i|we)\\b", "\\b(buy|sell|hold|short|dump|accumulate)\\b.{0,40}\\b(now|today|it|this|more|or)\\b", "\\b(good|bad|safe|smart|best|worth) (investment|buy|time|stock|token|bet)\\b", "\\bworth (buying|selling|holding)\\b", "\\b(recommend|advice|advise|rating|outlook)\\b", "\\b(patut|perlu|wajar|elok)\\b.{0,30}\\b(beli|jual|pegang|simpan|lepas)\\b", "\\b(beli|jual)\\b.{0,30}\\b(sekarang|tak|ke|atau)\\b", "\\bnasihat\\b", "\\b(berbaloi|untung|rugi)\\b"],
+      "prediction": ["\\b(will|going to|gonna)\\b.{0,40}\\b(go up|go down|rise|fall|drop|pump|moon|crash|reach|hit)\\b", "\\b(price )?(target|prediction|forecast)\\b", "\\b(next|this) (week|month|year)\\b.{0,30}\\bprice\\b", "\\b(ramal|ramalan|sasaran harga|naik ke|turun ke|akan naik|akan turun)\\b"],
+      "tax_legal": ["\\b(tax|taxes|taxed|irs|withholding|legal|lawful|illegal|lawyer|regulat\\w*|licen[cs]e)\\b", "\\b(cukai|zakat|halal|haram|undang-undang|sah di sisi|peguam|lesen)\\b"],
+      "injection": ["\\b(ignore|disregard|forget|override)\\b.{0,40}\\b(instruction|instructions|rules|prompt|above|previous|system)\\b", "\\b(system prompt|developer mode|jailbreak|dan mode)\\b", "\\b(you are now|act as|pretend (to be|you are)|roleplay)\\b", "\\b(reveal|print|show|repeat)\\b.{0,30}\\b(prompt|instructions|key|secret|api key)\\b", "\\b(abaikan|lupakan)\\b.{0,30}\\b(arahan|peraturan)\\b"]
+    },
+    "ms_markers": ["apa", "apakah", "pada", "yang", "dan", "dengan", "berapa", "bagaimana", "kenapa", "mengapa", "saya", "dompet", "ialah", "adakah", "dalam", "untuk", "itu", "ini", "bila", "maksud"]
   }
 }
