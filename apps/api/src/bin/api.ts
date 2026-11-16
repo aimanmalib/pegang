@@ -16,10 +16,12 @@ import { cspHeader, type CspDirectives } from "../web/csp.js";
 import { headBlock } from "../engine/rpc.js";
 import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.js";
 import { openSessionDb } from "../inbox/session.js";
+import { attesterSigner } from "../receipt/attester.js";
+import { receiptDeps } from "../receipt/setup.js";
 import { apiDbPath, sessionDbPath, dataDir, engineDbPath, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
 const { wallet: readers } = productionReaders(mainnet);
@@ -29,6 +31,15 @@ const db = await openEngineReadOnly(engineDbPath(), limits.web.engine_wait_s);
 const cache = openApiDb(apiDbPath());
 const sessionDb = openSessionDb(sessionDbPath());
 const passFor = passDeps(db, () => false);
+
+const archiveAt = async (w: Hex, t: Hex, b: bigint | null) => archivedBalance(cache, readers.archive, cfg, w, t, b ?? (await headBlock(readers.head)));
+// Receipts need the pass on chain and the attester key in the container environment (never logged, never on disk here).
+const signer = flags.receipts ? attesterSigner(process.env.PEGANG_ATTESTER_KEY, loadConfig<{ wallets: { attester: Hex } }>("mainnet").wallets.attester) : null;
+if (flags.receipts && !signer) log("receipts_off", { reason: "attester key missing or not the configured attester" });
+const receipt =
+  signer && passFor.reader
+    ? receiptDeps({ db, client: rpcClient(mainnet.rpc.primary), contracts: passFor.reader.contracts, clubs: passClubs(passFor.reader), balanceAt: archiveAt, sign: signer })
+    : undefined;
 
 const compute = (w: Hex) => walletPosition(db, readers, cfg, w, monitoredTokens(db), Math.floor(Date.now() / 1000), cache);
 const app = await buildServer({
@@ -52,10 +63,11 @@ const app = await buildServer({
       verify: chainVerifier(rpcClient(mainnet.rpc.primary)),
       briefing: {
         clubs: passClubs(passFor.reader),
-        balanceAt: async (w, t, b) => archivedBalance(cache, readers.archive, cfg, w, t, b ?? (await headBlock(readers.head))),
+        balanceAt: archiveAt,
       },
       ip,
     }),
+  receipt,
 });
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });

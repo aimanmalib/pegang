@@ -1,0 +1,17 @@
+{
+  "$comment": "Shared EIP-712 receipt vector: apps/api/test/receipt/vector.test.ts signs it with viem, contracts/test/PegangPassReceiptVector.t.sol collects it on PegangPass. The signing key is keccak256(keyLabel), a test-only key.",
+  "keyLabel": "pegang.receipt.vector",
+  "attester": "0xf2BFCDaE8D27ad813e1e504088941f775448F9e1",
+  "chainId": 8453,
+  "pass": "0x7e57000000000000000000000000000000000001",
+  "holder": "0x7e57000000000000000000000000000000000003",
+  "token": "0x7e57000000000000000000000000000000000002",
+  "updateBlock": "52041960",
+  "raw": "500000000",
+  "before": "1000000000000000000",
+  "after": "1000500000000000000",
+  "shareDeltaE18": "2500000000000000",
+  "deadline": "1800086400",
+  "digest": "0x4526de33c7111fb060c325762931e4cd9fbf7b969e11442d36dc4b23f3bde723",
+  "signature": "0x3eebb36b4074ff8a8d1f98732953a8035e8133f4a6b8e6fc2f192751da99550b05a94098c2edc97b5d26d90e00b56bd8c04910b9fdf04c545280e9701206b1a91c"
+}

@@ -172,4 +172,10 @@ describe("web server", () => {
     expect((await app.inject("/tokens")).body).not.toContain("og:");
     expect((await app.inject("/api/meta")).json()).toMatchObject({ publicUrl: "https://example.test", shareIntent: "https://x.com/intent/post" });
   });
+
+  it("keeps POST /v1/receipt off while flags.receipts is off (K5 kill switch)", async () => {
+    const app = await server();
+    expect((await app.inject("/api/meta")).json()).toMatchObject({ receipts: false });
+    expect((await app.inject({ method: "POST", url: "/v1/receipt", payload: {} })).statusCode).toBe(404);
+  });
 });

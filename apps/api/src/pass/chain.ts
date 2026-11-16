@@ -13,6 +13,8 @@ export const PASS_ABI = parseAbi([
   "function minted() view returns (uint256)",
   "function clubSize(address) view returns (uint256)",
   "function mint(address[] tokens) returns (uint256)",
+  "function collected(address holder, address token, uint256 updateBlock) view returns (bool)",
+  "function collect(address token, uint256 updateBlock, uint256 shareDeltaE18, uint64 deadline, bytes sig)",
 ]);
 const AGENT_ABI = parseAbi(["function noticeCount() view returns (uint256)", "function listed(address) view returns (bool)"]);
 const ERC20_ABI = parseAbi(["function balanceOf(address) view returns (uint256)"]);

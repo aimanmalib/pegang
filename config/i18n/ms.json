@@ -216,6 +216,7 @@
     "none": "Dompet ini tidak memegang mana-mana token tersenarai sekarang.",
     "already": "Dompet ini sudah ada Holder Pass #{n}.",
     "viewPass": "Lihat pas anda",
+    "collectReceipts": "Kutip resit dividen dalam peti masuk anda",
     "gas": "Anggaran yuran rangkaian: {fee} ETH",
     "gasUnknown": "Anggaran yuran rangkaian tidak tersedia.",
     "mint": "Dapatkan Holder Pass percuma",
@@ -325,5 +326,22 @@
     "failed": "Log masuk tidak berjaya. Cuba lagi.",
     "limited": "Terlalu banyak cubaan. Cuba lagi dalam seminit.",
     "unavailable": "Taklimat tidak tersedia sekarang. Cuba lagi sebentar lagi."
-  }
+  },
+    "receipts": {
+      "title": "Resit dividen",
+      "lead": "Resit merekodkan di Base bahawa dompet ini memegang token itu ketika satu agihan dicerminkan melalui pengganda. Ia tidak memindahkan token atau nilai; dompet hanya membayar yuran rangkaian.",
+      "collect": "Kutip resit",
+      "loading": "Menyediakan resit anda",
+      "none": "Belum ada agihan yang dipegang bagi token dalam pas anda.",
+      "line": "{symbol}, blok {block}: {tokens} token dipegang, {units} unit setara saham ditambah oleh agihan itu.",
+      "record": "Rekod resit {symbol}",
+      "sending": "Menunggu dompet",
+      "confirming": "Mengesahkan di Base",
+      "done": "Direkod dalam transaksi {hash}.",
+      "collected": "Sudah direkod di Base.",
+      "otherWallet": "Sambungkan dompet yang telah log masuk {address} untuk merekod resit.",
+      "failed": "Resit tidak tersedia sekarang. Cuba lagi sebentar lagi.",
+      "receiptRejected": "Transaksi ditolak dalam dompet.",
+      "receiptFailed": "Resit tidak direkod. Cuba lagi."
+    }
 }

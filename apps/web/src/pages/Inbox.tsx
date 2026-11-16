@@ -8,7 +8,9 @@ import { Status } from "../components/Shell";
 import { fill, LOCALE, messages, type Lang } from "../i18n";
 import { Link } from "../router";
 import { useUi } from "../ui";
-import { connectWith, rejected, signText, walletConfig, watchWallet, type PassConfig, type WalletState } from "../pass/wallet";
+import { rejected, signText, walletConfig, watchWallet, type PassConfig, type WalletState } from "../pass/wallet";
+import { WalletButtons } from "../components/WalletButtons";
+import { Receipts } from "./Receipts";
 import "../styles/pass.css";
 import "../styles/inbox.css";
 
@@ -71,7 +73,7 @@ export default function Inbox() {
   return (
     <>
       {head}
-      {address ? <Box key={address} onOut={refresh} /> : <SignIn c={c} onIn={refresh} />}
+      {address ? <Box key={address} c={c} onOut={refresh} /> : <SignIn c={c} onIn={refresh} />}
     </>
   );
 }
@@ -104,18 +106,10 @@ function SignIn({ c, onIn }: { c: PassConfig; onIn: () => void }) {
   };
 
   if (!w.address) {
-    const list = [...connectors.filter((x) => x.id !== "coinbaseWalletSDK"), ...connectors.filter((x) => x.id === "coinbaseWalletSDK")];
     return (
       <section className="pass-step" aria-labelledby="inbox-connect">
         <h2 id="inbox-connect">{t.inbox.connect}</h2>
-        {list.length ? null : <p className="muted">{t.pass.noWallet}</p>}
-        <div className="wallet-list">
-          {list.map((x) => (
-            <button key={x.uid} type="button" className="btn-wallet" onClick={() => void connectWith(config, x, c.chainId).catch(() => undefined)}>
-              {x.id === "coinbaseWalletSDK" ? t.pass.coinbase : x.name}
-            </button>
-          ))}
-        </div>
+        <WalletButtons config={config} connectors={connectors} chainId={c.chainId} />
       </section>
     );
   }
@@ -130,8 +124,8 @@ function SignIn({ c, onIn }: { c: PassConfig; onIn: () => void }) {
   );
 }
 
-function Box({ onOut }: { onOut: () => void }) {
-  const { t, lang } = useUi();
+function Box({ c, onOut }: { c: PassConfig; onOut: () => void }) {
+  const { t, lang, meta } = useUi();
   const [version, setVersion] = useState(0);
   const load = useApi<InboxData>(`/api/inbox?v=${version}`);
   // A refresh after saving settings keeps the last answer on screen, so the form (and its "saved" note) stays mounted.
@@ -187,6 +181,7 @@ function Box({ onOut }: { onOut: () => void }) {
           </ol>
         )}
       </section>
+      {d.pass && meta?.receipts ? <Receipts c={c} address={d.address as Hex} fmtDate={fmtDate} /> : null}
       <Settings d={d} onSaved={() => setVersion((v) => v + 1)} />
       <Forget onDone={onOut} />
     </>

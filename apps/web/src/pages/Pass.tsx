@@ -161,7 +161,7 @@ function Choose({ c, config, address }: { c: PassConfig; config: Config; address
 }
 
 function Done({ address, id, hash, symbol }: { address: Hex; id: string | null; hash: Hex; symbol: string | null }) {
-  const { t } = useUi();
+  const { t, meta } = useUi();
   const a = address.toLowerCase();
   return (
     <section className="pass-step" aria-labelledby="pass-done">
@@ -171,6 +171,11 @@ function Done({ address, id, hash, symbol }: { address: Hex; id: string | null; 
       <p>
         <Link to={`/p/${a}`}>{t.pass.viewPass}</Link>
       </p>
+      {meta?.receipts ? (
+        <p>
+          <Link to="/inbox">{t.pass.collectReceipts}</Link>
+        </p>
+      ) : null}
     </section>
   );
 }

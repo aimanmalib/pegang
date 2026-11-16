@@ -41,3 +41,17 @@
   background: var(--rust);
   color: var(--paper);
 }
+.receipts {
+  min-width: 0;
+}
+.receipts > .btn-main {
+  justify-self: start;
+}
+.receipt .btn-quiet {
+  margin-top: var(--space-2);
+}
+.receipts-wallet {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}

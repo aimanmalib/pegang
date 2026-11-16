@@ -1,6 +1,6 @@
 // Read-only HTTP server: JSON under /api and the built web app (PRD 4.8). Pages work without a wallet.
 import fastifyStatic from "@fastify/static";
-import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { isAddress } from "viem";
 import type { Db } from "../engine/db.js";
 import type { WalletPosition } from "../engine/position-store.js";
@@ -14,6 +14,9 @@ import { registerPassRoutes, type PassDeps } from "../pass/routes.js";
 import { ogTags, withOg, type OgText } from "./og.js";
 import { registerNoticeRoutes } from "./notices.js";
 import { registerInboxRoutes, type InboxDeps } from "../inbox/routes.js";
+import { registerReceiptRoutes } from "../receipt/routes.js";
+import { receiptLimits } from "../receipt/setup.js";
+import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
@@ -21,7 +24,7 @@ export interface WebDeps {
   db: Db;
   lookup: (ip: string, wallet: Hex) => Promise<LookupResult<WalletPosition>>;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean };
   feedLimit: number;
   explorer: string;
   /** Built web app (apps/web/dist); null serves the API only. */
@@ -36,6 +39,8 @@ export interface WebDeps {
   csp?: string;
   /** Inbox routes (src/inbox), registered only while flags.inbox is on; given the client IP resolver built here. */
   inbox?: ((ip: InboxDeps["ip"]) => InboxDeps) | undefined;
+  /** POST /v1/receipt (src/receipt): needs the inbox session; registered only while flags.receipts is on. */
+  receipt?: ReceiptDeps | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -48,10 +53,11 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   const who = (req: { socket: { remoteAddress?: string | undefined }; headers: Record<string, string | string[] | undefined> }) =>
     client(req.socket.remoteAddress ?? "", req.headers);
 
+  const receiptsOn = Boolean(d.flags.inbox && d.inbox && d.flags.receipts && d.receipt);
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox) };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -95,7 +101,14 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
 
-  if (d.flags.inbox && d.inbox) registerInboxRoutes(app, d.inbox((req) => who(req).ip));
+  if (d.flags.inbox && d.inbox) {
+    const ip = (req: FastifyRequest) => who(req).ip;
+    const inbox = d.inbox(ip);
+    registerInboxRoutes(app, inbox);
+    if (receiptsOn && d.receipt) {
+      registerReceiptRoutes(app, { db: d.db, sessions: inbox.sessions, cookie: inbox.limits.cookie, origin: inbox.origin, receipt: d.receipt, limits: receiptLimits(), ip, nowS: inbox.nowS });
+    }
+  }
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
   app.all("/v1/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

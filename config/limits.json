@@ -141,5 +141,11 @@
     "lookback_days": 30,
     "max_briefings": 50,
     "units_dp": 4
+  },
+  "receipt": {
+    "$comment": "Dividend receipts (PRD 4.3.2, 4.7, K5): EIP-712 vouchers for distributions held at block_i - 1, signed by the attester key given to the API container at run time. Turned off with flags.receipts.",
+    "deadline_s": 86400,
+    "per_ip_per_minute": 10,
+    "max_receipts": 50
   }
 }

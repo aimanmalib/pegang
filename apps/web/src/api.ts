@@ -63,6 +63,7 @@ export interface Meta {
   publicUrl: string | null;
   shareIntent: string | null;
   inbox: boolean;
+  receipts: boolean;
 }
 export interface ChainStats {
   live: boolean;

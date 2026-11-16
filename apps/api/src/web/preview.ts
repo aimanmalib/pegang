@@ -22,6 +22,9 @@ import { ogText } from "./og-text.js";
 import { cspHeader, type CspDirectives } from "./csp.js";
 import { localChain } from "../pass/local.js";
 import { localInbox } from "../inbox/local.js";
+import { passClubs } from "../inbox/setup.js";
+import { passReader } from "../pass/chain.js";
+import { localReceipts } from "../receipt/setup.js";
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixture = <T>(name: string) => JSON.parse(readFileSync(resolve(repo, "evidence/fixtures", name), "utf8")) as T;
@@ -92,7 +95,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     db,
     lookup: walletLookup(limits.lookup, compute),
     trust: limits.trust,
-    flags: local ? { ...flags, mint_ui: true, inbox: true } : flags,
+    flags: local ? { ...flags, mint_ui: true, inbox: true, receipts: true } : flags,
     feedLimit: limits.web.feed_limit,
     explorer: limits.web.source_explorer,
     webDist,
@@ -102,6 +105,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     og: { publicUrl: limits.web.public_url, text: ogText() },
     csp: cspHeader(limits.web.csp, [loadConfig<{ rpc: { primary: string } }>("mainnet").rpc.primary, process.env.PEGANG_ANVIL_RPC]),
     inbox: local ? await localInbox(db, local, origin) : undefined,
+    receipt: local ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
   });
 }
 

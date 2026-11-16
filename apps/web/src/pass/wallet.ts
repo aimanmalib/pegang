@@ -91,6 +91,26 @@ export async function mintPass(config: Config, c: PassConfig, account: Hex, toke
   return { hash, id: minted ? minted.args.tokenId.toString() : null };
 }
 
+const RECEIPT_ABI = parseAbi(["function collect(address token, uint256 updateBlock, uint256 shareDeltaE18, uint64 deadline, bytes sig)"]);
+
+export interface ReceiptVoucher {
+  token: Hex;
+  updateBlock: string;
+  shareDeltaE18: string;
+  deadline: string;
+  signature: Hex;
+}
+
+/** Sends collect(...) for one voucher from /v1/receipt and waits for one confirmation. Records a receipt; moves no value. */
+export async function collectReceipt(config: Config, c: PassConfig, account: Hex, v: ReceiptVoucher, onSent: (hash: Hex) => void): Promise<Hex> {
+  const args = [v.token, BigInt(v.updateBlock), BigInt(v.shareDeltaE18), BigInt(v.deadline), v.signature] as const;
+  const hash = await writeContract(config, { address: c.pass, abi: RECEIPT_ABI, functionName: "collect", args, account, chainId: c.chainId, dataSuffix: c.dataSuffix });
+  onSent(hash);
+  const receipt = await waitForTransactionReceipt(config, { hash, chainId: c.chainId, confirmations: 1 });
+  if (receipt.status !== "success") throw new Error("reverted");
+  return hash;
+}
+
 /** Sign-in signature (EIP-4361 text written by the server); no transaction, no gas. */
 export const signText = (config: Config, account: Hex, message: string) => signMessage(config, { account, message });
 

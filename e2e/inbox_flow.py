@@ -1,6 +1,7 @@
 """Browser test of /inbox against a local anvil chain (scripts/anvil-local.sh) through the offline preview server in
 local-chain mode: connect the mock EIP-6963 wallet, sign in with the EIP-4361 message (personal_sign on anvil, no keys),
-read briefings computed from the holder's local balances, change settings, delete my data. Chromium 1440, WebKit iPhone 13
+read briefings computed from the holder's local balances, collect a dividend receipt (POST /v1/receipt voucher signed by
+the anvil attester account, PegangPass.collect sent by the wallet), change settings, delete my data. Chromium 1440, WebKit iPhone 13
 and WebKit 320 px; page checks (overflow, touch targets, contrast) after scrolling; console errors fail the run.
 
 Usage (host): ujian-pelayar.sh bash scripts/anvil-local.sh -- python3 e2e/inbox_flow.py [out-dir]
@@ -22,6 +23,11 @@ from web_shots import free_port  # noqa: E402
 
 def mint_calldata(token: str) -> str:
     out = subprocess.run(["cast", "calldata", "mint(address[])", f"[{token}]"], capture_output=True, text=True, check=True)
+    return out.stdout.strip()
+
+
+def receipt_count_calldata(holder: str) -> str:
+    out = subprocess.run(["cast", "calldata", "receiptCount(address)", holder], capture_output=True, text=True, check=True)
     return out.stdout.strip()
 
 
@@ -77,6 +83,18 @@ def main(out: Path) -> int:
                     cookie = [c for c in ctx.cookies() if c["name"] == "pegang_session"]
                     check(bool(cookie) and cookie[0]["httpOnly"] and cookie[0]["sameSite"] == "Strict", f"{name}: session cookie HttpOnly + SameSite=Strict")
                     check(page.evaluate("document.cookie").find("pegang_session") < 0, f"{name}: cookie unreadable from script")
+                    page.get_by_role("button", name="Collect receipts").click()
+                    first = page.get_by_test_id("receipt").first
+                    first.wait_for(timeout=20000)
+                    check("share-equivalent units added" in first.inner_text(), f"{name}: receipt line with own numbers")
+                    record = first.get_by_role("button", name="Record the")
+                    if record.count():
+                        record.click()
+                        first.get_by_text("Recorded in transaction").wait_for(timeout=30000)
+                    else:
+                        first.get_by_text("Already recorded on Base.").wait_for(timeout=10000)
+                    count = int(rpc("eth_call", [{"to": LOCAL["pass"], "data": receipt_count_calldata(HOLDER)}, "latest"])["result"], 16)
+                    check(count == 1, f"{name}: one receipt on chain for the holder ({count})")
                     page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                     page_checks(page, f"{name}/inbox", phone, failures)
                     page.screenshot(path=str(out / f"pegang-inbox-en-{name}.png"), full_page=True)

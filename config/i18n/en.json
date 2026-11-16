@@ -216,6 +216,7 @@
     "none": "This wallet holds none of the listed tokens right now.",
     "already": "This wallet already has Holder Pass #{n}.",
     "viewPass": "View your pass",
+    "collectReceipts": "Collect dividend receipts in your inbox",
     "gas": "Estimated network fee: {fee} ETH",
     "gasUnknown": "The network fee estimate is not available.",
     "mint": "Get your free Holder Pass",
@@ -325,5 +326,22 @@
     "failed": "Sign in did not work. Try again.",
     "limited": "Too many attempts. Try again in a minute.",
     "unavailable": "Briefings are not available right now. Try again shortly."
-  }
+  },
+    "receipts": {
+      "title": "Dividend receipts",
+      "lead": "A receipt records on Base that this wallet held the token when a distribution was reflected through the multiplier. It moves no tokens and no value; the wallet pays only the network fee.",
+      "collect": "Collect receipts",
+      "loading": "Preparing your receipts",
+      "none": "No distributions held for the tokens in your pass yet.",
+      "line": "{symbol}, block {block}: {tokens} tokens held, {units} share-equivalent units added by the distribution.",
+      "record": "Record the {symbol} receipt",
+      "sending": "Waiting for the wallet",
+      "confirming": "Confirming on Base",
+      "done": "Recorded in transaction {hash}.",
+      "collected": "Already recorded on Base.",
+      "otherWallet": "Connect the signed-in wallet {address} to record receipts.",
+      "failed": "Receipts are not available right now. Try again shortly.",
+      "receiptRejected": "The transaction was declined in the wallet.",
+      "receiptFailed": "The receipt was not recorded. Try again."
+    }
 }
