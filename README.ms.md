@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hantar/img/logo-512.png" width="112" height="112" alt="Logo Pegang">
+  <img src="evidence/submission/logo-512.png" width="112" height="112" alt="Logo Pegang">
 </p>
 
 <h1 align="center">Pegang</h1>
@@ -29,7 +29,7 @@ sampai melalui pengganda, dan harga kolam di sebelah harga rujukan. Setiap angka
 
 Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Finance.
 
-![Halaman utama Pegang](docs/hantar/img/01-home.png)
+![Halaman utama Pegang](evidence/submission/01-home.png)
 
 ## Apa yang berfungsi hari ini
 

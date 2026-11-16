@@ -1,4 +1,4 @@
-"""Submission images for docs/hantar/img/: the logo rendered to 512 px PNG, and five 1920x1080 screenshots of the live site.
+"""Submission images for evidence/submission/: the logo rendered to 512 px PNG, and five 1920x1080 screenshots of the live site.
 
 Usage (host): ujian-pelayar.sh python3 scripts/hantar/shots.py [base-url]   (default https://pegang.sasateguh.com)
 The wallet is a public holder address already used by e2e/web_shots.py; the app shows it shortened.
@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent.parent
-IMG = REPO / "docs" / "hantar" / "img"
+IMG = REPO / "evidence" / "submission"
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://pegang.sasateguh.com").rstrip("/")
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
 PAGES = [

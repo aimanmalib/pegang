@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hantar/img/logo-512.png" width="112" height="112" alt="Pegang logo">
+  <img src="evidence/submission/logo-512.png" width="112" height="112" alt="Pegang logo">
 </p>
 
 <h1 align="center">Pegang</h1>
@@ -30,7 +30,7 @@ from.
 
 Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance track.
 
-![Pegang home page](docs/hantar/img/01-home.png)
+![Pegang home page](evidence/submission/01-home.png)
 
 ## What works today
 
