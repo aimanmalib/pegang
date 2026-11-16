@@ -354,6 +354,9 @@ main p > a:only-child,
 .ledger td > a,
 .fig-note li > a,
 .feed-meta > a,
+.feed-text > a,
+.subscribe > a,
+.stat-stack dd > a,
 .cert-foot > a {
   display: inline-flex;
   align-items: center;
@@ -573,6 +576,15 @@ th[aria-sort="descending"] .sort::after {
   text-align: right;
   font-size: var(--step-1);
 }
+.stat-stack > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.stat-stack dd {
+  text-align: left;
+  font-size: var(--step-0);
+  overflow-wrap: anywhere;
+}
 .prose h2 {
   font-size: var(--step-1);
   margin-top: var(--space-5);
@@ -606,4 +618,7 @@ th[aria-sort="descending"] .sort::after {
     grid-template-columns: 9rem minmax(0, 1fr) auto;
     align-items: baseline;
   }
+}
+.subscribe > a {
+  justify-content: center;
 }

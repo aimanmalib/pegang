@@ -151,9 +151,10 @@
   },
   "feed": {
     "title": "Feed",
-    "lead": "Multiplier changes found by Pegang, newest first. Onchain notices follow when the agent goes live.",
+    "lead": "Notices from the Pegang agent, then every multiplier change found on Base, newest first.",
     "empty": "No changes recorded yet.",
-    "item": "{symbol}: multiplier {before} to {after}"
+    "item": "{symbol}: multiplier {before} to {after}",
+    "changes": "Multiplier changes"
   },
   "stats": {
     "title": "Stats",
@@ -248,5 +249,38 @@
     "internal": "Internal wallets excluded: {n}",
     "notLive": "The contracts are not live yet.",
     "block": "Read at block {block}"
+  },
+  "notices": {
+    "feedTitle": "Pegang notices",
+    "feedDescription": "Changes Pegang found in tokenized stocks on Base. Each notice links to a document; keccak256 of its bytes is the dataHash.",
+    "item": "{symbol}: {kind}",
+    "kinds": {
+      "1": "new token minted",
+      "2": "multiplier update scheduled",
+      "3": "multiplier changed",
+      "4": "scheduled update withdrawn",
+      "5": "paused features changed"
+    },
+    "title": "Notices",
+    "pageTitle": "Notice {id}",
+    "lead": "What the Pegang agent recorded, newest first. Each notice has a document; keccak256 of its bytes is the dataHash that goes on chain.",
+    "empty": "No notices yet. Pegang records one when a token is minted, a multiplier update is scheduled, changes or is withdrawn, or paused features change.",
+    "document": "Document",
+    "offchain": "Recorded off chain",
+    "queued": "Waiting to be posted on chain",
+    "posted": "Onchain notice {id}",
+    "subscribe": "Follow:",
+    "rss": "RSS",
+    "jsonFeed": "JSON Feed",
+    "kindLabel": "Type",
+    "token": "Token",
+    "before": "Before",
+    "after": "After",
+    "block": "Block",
+    "effectiveAt": "Effective at",
+    "hash": "dataHash",
+    "status": "Status",
+    "recorded": "Recorded",
+    "missing": "No notice with this number."
   }
 }

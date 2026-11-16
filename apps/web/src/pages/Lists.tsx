@@ -6,6 +6,7 @@ import { fill } from "../i18n";
 import { fromWad, num, pct } from "../format";
 import { Link } from "../router";
 import { useUi } from "../ui";
+import { NoticeList } from "./Notice";
 import { FeedList } from "./Token";
 
 type SortKey = "symbol" | "multiplier" | "gap" | "distributions";
@@ -75,6 +76,9 @@ export function Feed() {
     <>
       <h1>{t.feed.title}</h1>
       <p className="lead">{t.feed.lead}</p>
+      <h2>{t.notices.title}</h2>
+      <NoticeList />
+      <h2>{t.feed.changes}</h2>
       {load.state === "ok" ? (
         load.data.length ? <FeedList items={load.data} /> : <p>{t.feed.empty}</p>
       ) : (

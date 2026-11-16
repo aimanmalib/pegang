@@ -3,6 +3,7 @@ import type { Meta } from "./api";
 import { Shell, Status } from "./components/Shell";
 import { fill, initialLang, messages, saveLang, type Lang } from "./i18n";
 import { Home } from "./pages/Home";
+import { Notice } from "./pages/Notice";
 import { PassPublic } from "./pages/PassPublic";
 import { About, Feed, NotFound, Stats, Tokens } from "./pages/Lists";
 import { Token } from "./pages/Token";
@@ -26,6 +27,8 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <Tokens />, title: t.tokens.title };
     case "feed":
       return { page: <Feed />, title: t.feed.title };
+    case "n":
+      return { page: <Notice key={a} id={a} />, title: fill(t.notices.pageTitle, { id: a }) };
     case "stats":
       return { page: <Stats />, title: t.stats.title };
     case "pass":

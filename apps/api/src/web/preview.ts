@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "../config.js";
 import { toTokenRow, type ApiToken } from "../engine/coinbase.js";
+import { insertNotice, openNoticeTables } from "../agent/store.js";
 import { changesFor, openDb, saveBootstrap, saveReading, upsertTokens, type TokenRow } from "../engine/db.js";
 import { classifyChange } from "../engine/classify.js";
 import { priceLimits, type EngineLimits } from "../engine/index.js";
@@ -57,6 +58,13 @@ export async function previewServer(webDist: string | null) {
     const change = { token: token as Hex, block: BigInt(h.block), timestamp: blockTime(h.block), before, after, kind: classifyChange(before, after, limits.engine.dividend_like_max_pct), logVerified: true };
     saveBootstrap(db, token as Hex, BigInt(h.block) - 1000n, head, [change]);
     saveReading(db, { token: token as Hex, block: head, multiplier: after, newUIMultiplier: null, effectiveAt: null }, [], positions.measuredAt);
+  }
+  // Preview only: one off-chain notice per recorded change, as the agent records it (the feed and /n/<id> have content).
+  openNoticeTables(db);
+  for (const token of recorded) {
+    const [c] = changesFor(db, token as Hex);
+    const symbol = rows.find((r) => r.address.toLowerCase() === token)?.symbol ?? token;
+    if (c) insertNotice(db, { kind: 3, token: token as Hex, symbol, ref: c.block.toString(), before: c.before.toString(), after: c.after.toString(), block: c.block.toString(), timestamp: c.timestamp, source: "chain" }, "offchain", positions.measuredAt);
   }
   await pollPrices(db, async () => ({ status: 200, body: positions.geckoTerminalMulti.body }), "fixture", [...recorded] as Hex[], priceLimits(limits.engine), measured);
 

@@ -12,6 +12,11 @@
     "price_max_calls_per_cycle": 6,
     "price_stop_after_refusal_s": 3600
   },
+  "agent": {
+    "$comment": "Notice agent (PRD 4.6.1-2). notices_per_day: onchain posts per UTC day; the rest wait in the queue with one warn. attester_min_notices: warn when the attester balance covers fewer posts. The detector runs after each multiplier poll.",
+    "notices_per_day": 20,
+    "attester_min_notices": 200
+  },
   "language": {
     "forbiddenPhrases": [
       "shareholder",

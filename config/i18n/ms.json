@@ -151,9 +151,10 @@
   },
   "feed": {
     "title": "Suapan",
-    "lead": "Perubahan multiplier yang ditemui Pegang, terbaharu dahulu. Notis di rantaian menyusul apabila ejen hidup.",
+    "lead": "Notis dari ejen Pegang, kemudian setiap perubahan multiplier yang ditemui di Base, terbaharu dahulu.",
     "empty": "Belum ada perubahan direkod.",
-    "item": "{symbol}: multiplier {before} kepada {after}"
+    "item": "{symbol}: multiplier {before} kepada {after}",
+    "changes": "Perubahan multiplier"
   },
   "stats": {
     "title": "Statistik",
@@ -248,5 +249,38 @@
     "internal": "Dompet dalaman dikecualikan: {n}",
     "notLive": "Kontrak belum hidup.",
     "block": "Dibaca pada blok {block}"
+  },
+  "notices": {
+    "feedTitle": "Notis Pegang",
+    "feedDescription": "Perubahan yang Pegang temui pada saham bertoken di Base. Setiap notis memaut satu dokumen; keccak256 baitnya ialah dataHash.",
+    "item": "{symbol}: {kind}",
+    "kinds": {
+      "1": "token baharu dicetak",
+      "2": "kemas kini multiplier dijadualkan",
+      "3": "multiplier berubah",
+      "4": "kemas kini berjadual ditarik balik",
+      "5": "ciri dijeda berubah"
+    },
+    "title": "Notis",
+    "pageTitle": "Notis {id}",
+    "lead": "Apa yang ejen Pegang rekodkan, terbaharu dahulu. Setiap notis ada dokumen; keccak256 baitnya ialah dataHash yang dihantar ke rantaian.",
+    "empty": "Belum ada notis. Pegang merekod notis bila token dicetak, kemas kini multiplier dijadualkan, berubah atau ditarik balik, atau ciri dijeda berubah.",
+    "document": "Dokumen",
+    "offchain": "Direkod di luar rantaian",
+    "queued": "Menunggu dihantar ke rantaian",
+    "posted": "Notis rantaian {id}",
+    "subscribe": "Ikuti:",
+    "rss": "RSS",
+    "jsonFeed": "JSON Feed",
+    "kindLabel": "Jenis",
+    "token": "Token",
+    "before": "Sebelum",
+    "after": "Selepas",
+    "block": "Blok",
+    "effectiveAt": "Berkuat kuasa",
+    "hash": "dataHash",
+    "status": "Status",
+    "recorded": "Direkod",
+    "missing": "Tiada notis dengan nombor ini."
   }
 }

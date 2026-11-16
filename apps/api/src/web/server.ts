@@ -12,6 +12,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { registerPassRoutes, type PassDeps } from "../pass/routes.js";
 import { ogTags, withOg, type OgText } from "./og.js";
+import { registerNoticeRoutes } from "./notices.js";
+import { noticeText } from "./og-text.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -85,6 +87,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex)]));
     return { ...result.value, symbols, prices, pendingTokens: pendingHistory(d.db) };
   });
+
+  if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
 
   if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
 

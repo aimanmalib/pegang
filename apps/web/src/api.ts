@@ -97,3 +97,18 @@ export function useApi<T>(path: string | null): Load<T> {
   }, [path]);
   return load;
 }
+
+/** One agent notice (GET /api/notices, /api/notices/<id>). */
+export interface NoticeItem {
+  id: number;
+  kind: number;
+  token: string;
+  symbol: string;
+  dataHash: string;
+  createdAt: string;
+  status: "offchain" | "queued" | "posted";
+  document: string;
+  tx: string | null;
+  onchainId: string | null;
+  doc?: Record<string, string | null>;
+}
