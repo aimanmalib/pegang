@@ -8,6 +8,7 @@ const NAV = [
   ["/feed", "feed"],
   ["/stats", "stats"],
   ["/pass", "pass"],
+  ["/inbox", "inbox"],
   ["/about", "about"],
 ] as const;
 
@@ -29,7 +30,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
           </button>
         </div>
         <nav className="nav wrap" aria-label={t.nav.main}>
-          {NAV.map(([to, key]) => (
+          {NAV.filter(([to]) => to !== "/inbox" || meta?.inbox).map(([to, key]) => (
             <Link key={to} to={to} className={path.startsWith(to) ? "on" : undefined}>
               {t.nav[key]}
             </Link>

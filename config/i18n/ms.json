@@ -16,7 +16,8 @@
     "switchTo": "English",
     "switchShort": "EN",
     "main": "Utama",
-    "pass": "Pas"
+    "pass": "Pas",
+    "inbox": "Peti masuk"
   },
   "disclaimer": {
     "full": "Pegang ialah alat maklumat bebas. Ia tidak bergabung dengan atau disokong oleh Coinbase, Base, atau mana-mana syarikat yang sahamnya dirujuk. Holder Pass menunjukkan bahawa sesebuah dompet memegang token ketika pas itu dikeluarkan. Ia tidak memberi apa-apa hak dalam mana-mana syarikat dan tiada nilai kewangan. Pegang tidak berdagang, tidak menyimpan dana, dan tidak memberi nasihat pelaburan. Saham bertoken Coinbase hanya tersedia kepada orang di bidang kuasa yang layak di luar Amerika Syarikat."
@@ -282,5 +283,47 @@
     "status": "Status",
     "recorded": "Direkod",
     "missing": "Tiada notis dengan nombor ini."
+  },
+  "inbox": {
+    "title": "Peti masuk",
+    "lead": "Taklimat peribadi untuk pemegang Holder Pass: setiap notis bagi token dalam pas anda, dikira dengan baki anda sendiri pada blok notis.",
+    "statement": "Log masuk untuk membaca peti masuk Pegang anda. Tandatangan ini tidak memakan gas dan tidak meluluskan sebarang transaksi.",
+    "off": "Peti masuk dibuka sebaik Holder Pass hidup di Base.",
+    "connect": "Sambung dompet",
+    "signIn": "Log masuk dengan dompet ini",
+    "signing": "Menunggu tandatangan dalam dompet anda",
+    "signedInAs": "Log masuk sebagai {address}",
+    "signOut": "Log keluar",
+    "noteSession": "Log masuk menetapkan satu kuki HttpOnly selama {days} hari. Tiada apa-apa dihantar ke rantaian.",
+    "noPass": "Dompet ini tiada Holder Pass, jadi tiada taklimat untuknya.",
+    "getPass": "Dapatkan Holder Pass percuma anda",
+    "empty": "Tiada taklimat dalam {days} hari lepas bagi token dalam pas anda.",
+    "briefings": "Taklimat",
+    "atBlock": "Blok {block}",
+    "openNotice": "Notis #{id}",
+    "b2": "{symbol}: kemas kini multiplier dijadualkan pada {date}. {tokens} token anda mewakili {before} unit setara saham sekarang dan akan mewakili {after} selepasnya.",
+    "b3": "{symbol}: multiplier berubah pada blok {block}. {tokens} token anda kini mewakili {after} unit setara saham (sebelum ini {before}).",
+    "b4": "{symbol}: kemas kini multiplier yang dijadualkan dibatalkan sebelum masanya. {tokens} token anda masih mewakili {after} unit setara saham.",
+    "b5": "{symbol}: ciri yang dijeda bagi token ini berubah daripada {before} kepada {after}. Anda memegang {tokens} token pada masa itu.",
+    "none": "tiada",
+    "settings": "Tetapan pemberitahuan",
+    "language": "Bahasa taklimat",
+    "kinds": "Notis yang mahu ditaklimatkan",
+    "k2": "Kemas kini multiplier berjadual",
+    "k3": "Perubahan multiplier",
+    "k4": "Kemas kini berjadual dibatalkan",
+    "k5": "Ciri dijeda",
+    "save": "Simpan tetapan",
+    "saved": "Tetapan disimpan.",
+    "deleteTitle": "Buang data saya",
+    "deleteText": "Membuang tetapan anda dan setiap sesi bagi dompet ini. Pas dan notis anda di rantaian kekal, kerana tiada sesiapa boleh membuangnya.",
+    "delete": "Buang data saya",
+    "deleteConfirm": "Ya, buang",
+    "cancel": "Batal",
+    "deleted": "Data anda sudah dibuang dan anda telah log keluar.",
+    "rejected": "Tandatangan ditolak dalam dompet.",
+    "failed": "Log masuk tidak berjaya. Cuba lagi.",
+    "limited": "Terlalu banyak cubaan. Cuba lagi dalam seminit.",
+    "unavailable": "Taklimat tidak tersedia sekarang. Cuba lagi sebentar lagi."
   }
 }

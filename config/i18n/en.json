@@ -16,7 +16,8 @@
     "switchTo": "Bahasa Melayu",
     "switchShort": "BM",
     "main": "Main",
-    "pass": "Pass"
+    "pass": "Pass",
+    "inbox": "Inbox"
   },
   "disclaimer": {
     "full": "Pegang is an independent information tool. It is not affiliated with or endorsed by Coinbase, Base, or any company whose stock is referenced. A Holder Pass shows that a wallet held a token when the pass was issued. It gives no rights in any company and has no monetary value. Pegang does not trade, hold funds, or give investment advice. Coinbase tokenized stocks are available only to persons in eligible jurisdictions outside the United States."
@@ -282,5 +283,47 @@
     "status": "Status",
     "recorded": "Recorded",
     "missing": "No notice with this number."
+  },
+  "inbox": {
+    "title": "Inbox",
+    "lead": "Personal briefings for Holder Pass holders: each notice on a token in your pass, worked out with your own balance at the notice block.",
+    "statement": "Sign in to read your Pegang inbox. This signature costs no gas and does not approve any transaction.",
+    "off": "The inbox opens once the Holder Pass is live on Base.",
+    "connect": "Connect a wallet",
+    "signIn": "Sign in with this wallet",
+    "signing": "Waiting for the signature in your wallet",
+    "signedInAs": "Signed in as {address}",
+    "signOut": "Sign out",
+    "noteSession": "Signing in sets one HttpOnly cookie for {days} days. Nothing is sent on chain.",
+    "noPass": "This wallet has no Holder Pass, so there are no briefings for it.",
+    "getPass": "Get your free Holder Pass",
+    "empty": "No briefings in the last {days} days for the tokens in your pass.",
+    "briefings": "Briefings",
+    "atBlock": "Block {block}",
+    "openNotice": "Notice #{id}",
+    "b2": "{symbol}: a multiplier update is scheduled for {date}. Your {tokens} tokens represent {before} share-equivalent units now and would represent {after} after it.",
+    "b3": "{symbol}: the multiplier changed at block {block}. Your {tokens} tokens now represent {after} share-equivalent units (was {before}).",
+    "b4": "{symbol}: the scheduled multiplier update was cleared before its time. Your {tokens} tokens still represent {after} share-equivalent units.",
+    "b5": "{symbol}: the paused features listed for this token changed from {before} to {after}. You held {tokens} tokens at the time.",
+    "none": "none",
+    "settings": "Notification settings",
+    "language": "Briefing language",
+    "kinds": "Notices to brief me on",
+    "k2": "Scheduled multiplier updates",
+    "k3": "Multiplier changes",
+    "k4": "Scheduled updates cleared",
+    "k5": "Paused features",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "deleteTitle": "Delete my data",
+    "deleteText": "Removes your settings and every session for this wallet. Your pass and notices on chain stay, because nobody can remove them.",
+    "delete": "Delete my data",
+    "deleteConfirm": "Yes, delete it",
+    "cancel": "Cancel",
+    "deleted": "Your data is deleted and you are signed out.",
+    "rejected": "The signature was declined in the wallet.",
+    "failed": "Sign in did not work. Try again.",
+    "limited": "Too many attempts. Try again in a minute.",
+    "unavailable": "Briefings are not available right now. Try again shortly."
   }
 }

@@ -59,6 +59,17 @@ Setting the attester to `address(0)` is the emergency stop: posting, agent listi
 an attester), change the metadata base URI and transfer ownership to itself. It still cannot touch passes or tokens.
 Recovery is a new deployment and pointing `config/mainnet.json` at it; the old contracts stay readable.
 
+## Wallet sessions and the inbox
+
+- Sign-in signs a server-written EIP-4361 message: domain and URI are the site's own, the chain is Base, the nonce is
+  single-use (deleted before any other check), expires after `limits.json inbox.nonce_ttl_s` and is tied to the address it
+  was issued to (`apps/api/src/inbox/session.ts`; tests `apps/api/test/inbox/inbox.test.ts`).
+- The session token is 32 random bytes in an `HttpOnly; SameSite=Strict; Secure` cookie; only its sha256 is stored, in
+  `sessions.db`, apart from the engine data. Writes need `Origin` equal to the site origin.
+- Signing in is not a transaction and approves nothing; the message says so.
+- "Delete my data" removes settings, sessions and open nonces for the address. On-chain records cannot be removed.
+- Rollback: `flags.inbox` false, or delete `sessions.db`.
+
 ## Known limitations
 
 - **Balance is checked when joining, not continuously.** An address that borrows a token for one block can take a pass

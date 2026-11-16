@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { registerPassRoutes, type PassDeps } from "../pass/routes.js";
 import { ogTags, withOg, type OgText } from "./og.js";
 import { registerNoticeRoutes } from "./notices.js";
+import { registerInboxRoutes, type InboxDeps } from "../inbox/routes.js";
 import { noticeText } from "./og-text.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
@@ -20,7 +21,7 @@ export interface WebDeps {
   db: Db;
   lookup: (ip: string, wallet: Hex) => Promise<LookupResult<WalletPosition>>;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean };
   feedLimit: number;
   explorer: string;
   /** Built web app (apps/web/dist); null serves the API only. */
@@ -33,6 +34,8 @@ export interface WebDeps {
   shareIntent?: string;
   /** Content-Security-Policy header value for HTML pages (web/csp.ts). */
   csp?: string;
+  /** Inbox routes (src/inbox), registered only while flags.inbox is on; given the client IP resolver built here. */
+  inbox?: ((ip: InboxDeps["ip"]) => InboxDeps) | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -48,7 +51,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox) };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -91,6 +94,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
 
   if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
+
+  if (d.flags.inbox && d.inbox) registerInboxRoutes(app, d.inbox((req) => who(req).ip));
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
   app.all("/v1/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

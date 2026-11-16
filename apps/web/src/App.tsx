@@ -12,6 +12,7 @@ import { usePath } from "./router";
 import { UiContext } from "./ui";
 
 const Pass = lazy(() => import("./pages/Pass"));
+const Inbox = lazy(() => import("./pages/Inbox"));
 
 function route(path: string, t: ReturnType<typeof messages>) {
   const [, head, arg] = path.split("/");
@@ -33,6 +34,8 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <Stats />, title: t.stats.title };
     case "pass":
       return { page: <Suspense fallback={<Status text={t.meta.loading} />}><Pass /></Suspense>, title: t.pass.title };
+    case "inbox":
+      return { page: <Suspense fallback={<Status text={t.meta.loading} />}><Inbox /></Suspense>, title: t.inbox.title };
     case "p":
       return { page: <PassPublic key={a} address={a} />, title: fill(t.passPage.title, { n: "" }).trim() };
     case "about":

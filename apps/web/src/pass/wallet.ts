@@ -1,5 +1,5 @@
 // Wallet connection for the pass flow (PRD 4.8): EIP-6963 discovery of browser wallets plus the Coinbase Wallet SDK, through
-// @wagmi/core. Every transaction carries the builder-code data suffix the API reports. Loaded only on /pass.
+// @wagmi/core. Every transaction carries the builder-code data suffix the API reports. Loaded only on /pass and /inbox.
 import { coinbaseWallet } from "@wagmi/connectors";
 import {
   connect,
@@ -9,6 +9,7 @@ import {
   getConnectors,
   getGasPrice,
   reconnect,
+  signMessage,
   estimateGas,
   http,
   switchChain,
@@ -89,6 +90,9 @@ export async function mintPass(config: Config, c: PassConfig, account: Hex, toke
   const minted = parseEventLogs({ abi: ABI, logs: receipt.logs, eventName: "Transfer" }).find((l) => l.address.toLowerCase() === c.pass.toLowerCase());
   return { hash, id: minted ? minted.args.tokenId.toString() : null };
 }
+
+/** Sign-in signature (EIP-4361 text written by the server); no transaction, no gas. */
+export const signText = (config: Config, account: Hex, message: string) => signMessage(config, { account, message });
 
 /** True when the wallet refused (EIP-1193 code 4001 or a wagmi UserRejectedRequestError). */
 export function rejected(e: unknown): boolean {

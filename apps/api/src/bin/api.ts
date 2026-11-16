@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { loadConfig } from "../config.js";
 import { monitoredTokens } from "../engine/db.js";
 import { engineConfig, loadEngineSettings } from "../engine/index.js";
-import { walletPosition } from "../engine/position-store.js";
+import { archivedBalance, walletPosition } from "../engine/position-store.js";
 import type { Hex } from "../engine/types.js";
 import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
 import type { TrustConfig } from "../web/client.js";
@@ -13,10 +13,13 @@ import { buildServer } from "../web/server.js";
 import { passDeps } from "../pass/setup.js";
 import { ogText } from "../web/og-text.js";
 import { cspHeader, type CspDirectives } from "../web/csp.js";
-import { apiDbPath, dataDir, engineDbPath, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { headBlock } from "../engine/rpc.js";
+import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.js";
+import { openSessionDb } from "../inbox/session.js";
+import { apiDbPath, sessionDbPath, dataDir, engineDbPath, log, openApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
 const { wallet: readers } = productionReaders(mainnet);
@@ -24,6 +27,8 @@ const { wallet: readers } = productionReaders(mainnet);
 mkdirSync(dataDir(), { recursive: true });
 const db = await openEngineReadOnly(engineDbPath(), limits.web.engine_wait_s);
 const cache = openApiDb(apiDbPath());
+const sessionDb = openSessionDb(sessionDbPath());
+const passFor = passDeps(db, () => false);
 
 const compute = (w: Hex) => walletPosition(db, readers, cfg, w, monitoredTokens(db), Math.floor(Date.now() / 1000), cache);
 const app = await buildServer({
@@ -38,6 +43,19 @@ const app = await buildServer({
   shareIntent: limits.web.share_intent,
   og: { publicUrl: limits.web.public_url, text: ogText() },
   csp: cspHeader(limits.web.csp, [mainnet.rpc.primary]),
+  inbox: (ip) =>
+    inboxDeps({
+      db,
+      sessionDb,
+      origin: new URL(limits.web.public_url).origin,
+      chainId: loadConfig<{ chainId: number }>("mainnet").chainId,
+      verify: chainVerifier(rpcClient(mainnet.rpc.primary)),
+      briefing: {
+        clubs: passClubs(passFor.reader),
+        balanceAt: async (w, t, b) => archivedBalance(cache, readers.archive, cfg, w, t, b ?? (await headBlock(readers.head))),
+      },
+      ip,
+    }),
 });
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });
@@ -47,6 +65,7 @@ const shutdown = async () => {
   await app.close();
   db.close();
   cache.close();
+  sessionDb.close();
   process.exit(0);
 };
 process.on("SIGTERM", () => void shutdown());

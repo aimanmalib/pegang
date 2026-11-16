@@ -20,6 +20,8 @@ export function dataDir(): string {
 export const engineDbPath = () => join(dataDir(), "pegang.db");
 /** Data the API process writes itself (archive balance cache). */
 export const apiDbPath = () => join(dataDir(), "api.db");
+/** Wallet sessions and inbox settings (PRD 4.6.3): a file of its own so "delete my data" and backups stay simple. */
+export const sessionDbPath = () => join(dataDir(), "sessions.db");
 
 export function log(event: string, fields: Record<string, unknown> = {}): void {
   const line = JSON.stringify({ at: new Date().toISOString(), event, ...fields }, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v));

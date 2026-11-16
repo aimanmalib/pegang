@@ -129,5 +129,17 @@
       "accent": "#1f5a40",
       "rule": "#cdbfa3"
     }
+  },
+  "inbox": {
+    "$comment": "Wallet sessions and personal briefings (PRD 4.6.3, 4.14). Sessions live in sessions.db, apart from the engine data.",
+    "nonce_ttl_s": 600,
+    "session_days": 7,
+    "nonces_per_ip_per_minute": 10,
+    "max_open_nonces": 5000,
+    "cookie": "pegang_session",
+    "kinds": [2, 3, 4, 5],
+    "lookback_days": 30,
+    "max_briefings": 50,
+    "units_dp": 4
   }
 }

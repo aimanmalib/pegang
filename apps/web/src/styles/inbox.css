@@ -1,0 +1,40 @@
+/* /inbox: briefings as a ruled ledger list, settings and the delete step. Tokens from app.css only. */
+.inbox-list {
+  margin-block: var(--space-5);
+  min-width: 0;
+}
+.briefings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.briefing {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.briefing p {
+  margin: 0;
+  max-width: 68ch;
+}
+.briefing p + p {
+  margin-top: var(--space-2);
+}
+.inbox-settings legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+  width: 100%;
+}
+.pick .box.round {
+  border-radius: 50%;
+}
+.inbox-forget {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-4);
+}
+.btn-danger,
+.btn-danger:hover {
+  background: var(--rust);
+  color: var(--paper);
+}

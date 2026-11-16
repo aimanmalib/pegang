@@ -21,6 +21,7 @@ import { passDeps } from "../pass/setup.js";
 import { ogText } from "./og-text.js";
 import { cspHeader, type CspDirectives } from "./csp.js";
 import { localChain } from "../pass/local.js";
+import { localInbox } from "../inbox/local.js";
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixture = <T>(name: string) => JSON.parse(readFileSync(resolve(repo, "evidence/fixtures", name), "utf8")) as T;
@@ -43,7 +44,7 @@ const BASE_GENESIS_S = 1686789347;
 const blockTime = (b: number) => BASE_GENESIS_S + 2 * b;
 
 /** With PEGANG_ANVIL_JSON + PEGANG_ANVIL_RPC (scripts/anvil-local.sh) the pass routes read the local chain and minting is on. */
-export async function previewServer(webDist: string | null) {
+export async function previewServer(webDist: string | null, origin = "http://127.0.0.1:4321") {
   const local = await localChain();
   const db = openDb(":memory:");
   const measured = Math.floor(Date.parse(positions.measuredAt) / 1000);
@@ -91,7 +92,7 @@ export async function previewServer(webDist: string | null) {
     db,
     lookup: walletLookup(limits.lookup, compute),
     trust: limits.trust,
-    flags: local ? { ...flags, mint_ui: true } : flags,
+    flags: local ? { ...flags, mint_ui: true, inbox: true } : flags,
     feedLimit: limits.web.feed_limit,
     explorer: limits.web.source_explorer,
     webDist,
@@ -100,13 +101,14 @@ export async function previewServer(webDist: string | null) {
     shareIntent: limits.web.share_intent,
     og: { publicUrl: limits.web.public_url, text: ogText() },
     csp: cspHeader(limits.web.csp, [loadConfig<{ rpc: { primary: string } }>("mainnet").rpc.primary, process.env.PEGANG_ANVIL_RPC]),
+    inbox: local ? await localInbox(db, local, origin) : undefined,
   });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const port = Number(process.argv[2] ?? 4321);
   const dist = resolve(process.argv[3] ?? resolve(repo, "apps/web/dist"));
-  const app = await previewServer(dist);
+  const app = await previewServer(dist, `http://127.0.0.1:${port}`);
   await app.listen({ port, host: "127.0.0.1" });
   console.log(`preview on http://127.0.0.1:${port}`);
 }
