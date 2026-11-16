@@ -263,7 +263,7 @@
     },
     "title": "Notices",
     "pageTitle": "Notice {id}",
-    "lead": "What the Pegang agent recorded, newest first. Each notice has a document; keccak256 of its bytes is the dataHash that goes on chain.",
+    "lead": "What the Pegang agent recorded, newest first. Each notice has a document; keccak256 of its bytes is the dataHash that will go on chain.",
     "empty": "No notices yet. Pegang records one when a token is minted, a multiplier update is scheduled, changes or is withdrawn, or paused features change.",
     "document": "Document",
     "offchain": "Recorded off chain",

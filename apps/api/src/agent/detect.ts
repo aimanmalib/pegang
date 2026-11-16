@@ -1,6 +1,9 @@
 // Notice detector (PRD 4.6.1): compares the last seen snapshot of each token with the current one and returns events.
 // Kinds: 1 new token minted, 2 pending update appeared, 3 multiplier changed, 4 pending gone without a change,
 // 5 paused_features changed. Pure: no database, no clock beyond the `nowS` argument.
+// Time rule: whether an update is still in the future is judged at the reading's own time (`readAt`), never at the
+// cycle clock, because the multiplier in the same row was read then. A scheduled update whose time passed with no
+// change yet is not withdrawn: the snapshot keeps it until the multiplier change (kind 3) arrives.
 import type { Hex, MultiplierChange } from "../engine/types.js";
 
 export type NoticeKind = 1 | 2 | 3 | 4 | 5;
@@ -57,19 +60,24 @@ export interface NoticeEvent {
   source: "chain" | "coinbase_api";
 }
 
-/** Pending update as the web shows it: a different new multiplier with an effective time still in the future. */
-export function pendingOf(t: Pick<TokenNow, "multiplier" | "newUIMultiplier" | "effectiveAt">, nowS: number): Pending | null {
-  if (t.newUIMultiplier === null || t.effectiveAt === null) return null;
-  if (BigInt(t.effectiveAt) <= BigInt(nowS) || t.newUIMultiplier === t.multiplier) return null;
-  return { newMultiplier: t.newUIMultiplier, effectiveAt: t.effectiveAt };
-}
-
 function maxChangeBlock(t: TokenNow, floor: string): string {
   return t.changes.reduce((m, c) => (c.block > BigInt(m) ? c.block.toString() : m), floor);
 }
 
+/**
+ * The update scheduled on chain at the reading, whatever its time: a set new multiplier that differs from the current
+ * one. Snapshots keep this (not `pendingOf`) so an update past its time but not yet applied is still remembered.
+ */
+export function scheduledOf(t: Pick<TokenNow, "multiplier" | "newUIMultiplier" | "effectiveAt">): Pending | null {
+  if (t.newUIMultiplier === null || t.effectiveAt === null || t.newUIMultiplier === t.multiplier) return null;
+  return { newMultiplier: t.newUIMultiplier, effectiveAt: t.effectiveAt };
+}
+
+const samePending = (a: Pending | null, b: Pending | null) =>
+  a !== null && b !== null && a.newMultiplier === b.newMultiplier && a.effectiveAt === b.effectiveAt;
+
 /** Snapshot of a token as it is now; used for the seed and after each cycle. */
-export function snapshotOf(t: TokenNow, nowS: number, floor = "0", isNew = false): TokenSnapshot {
+export function snapshotOf(t: TokenNow, _nowS: number, floor = "0", isNew = false): TokenSnapshot {
   if (t.readBlock === null) {
     return { token: t.token, symbol: t.symbol, multiplier: null, pending: null, pausedFeatures: t.pausedFeatures, lastChangeBlock: floor, baseline: false, isNew };
   }
@@ -79,13 +87,17 @@ export function snapshotOf(t: TokenNow, nowS: number, floor = "0", isNew = false
     token: t.token,
     symbol: t.symbol,
     multiplier: t.multiplier,
-    pending: pendingOf(t, nowS),
+    pending: scheduledOf(t),
     pausedFeatures: t.pausedFeatures,
     lastChangeBlock: maxChangeBlock(t, floor),
   };
 }
 
 const isoToS = (iso: string | null, fallback: number) => (iso ? Math.floor(Date.parse(iso) / 1000) : fallback);
+const readTimeS = (iso: string | null): number | null => {
+  const ms = iso ? Date.parse(iso) : Number.NaN;
+  return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
+};
 
 /**
  * Events for one token after the seed. `prev === null` means the token was not known at the last cycle. A token's
@@ -104,22 +116,33 @@ export function detect(prev: TokenSnapshot | null, now: TokenNow, nowS: number):
   for (const c of fresh) {
     out.push({ ...base, kind: 3, ref: c.block.toString(), before: c.before.toString(), after: c.after.toString(), block: c.block.toString(), timestamp: c.timestamp, source: "chain" });
   }
-  const pending = pendingOf(now, nowS);
-  const readS = isoToS(now.readAt, nowS);
-  if (pending && (!prev.pending || prev.pending.newMultiplier !== pending.newMultiplier || prev.pending.effectiveAt !== pending.effectiveAt)) {
+  // Kinds 2 and 4 depend on time; without the reading's own time they are not judged at all.
+  const readS = readTimeS(now.readAt);
+  const scheduled = scheduledOf(now);
+  if (readS !== null && scheduled && !samePending(prev.pending, scheduled) && BigInt(scheduled.effectiveAt) > BigInt(readS)) {
     out.push({
       ...base,
       kind: 2,
-      ref: `${pending.effectiveAt}:${pending.newMultiplier}`,
+      ref: `${scheduled.effectiveAt}:${scheduled.newMultiplier}`,
       before: now.multiplier,
-      after: pending.newMultiplier,
+      after: scheduled.newMultiplier,
       block: now.readBlock,
       timestamp: readS,
-      effectiveAt: pending.effectiveAt,
+      effectiveAt: scheduled.effectiveAt,
       source: "chain",
     });
   }
-  if (prev.pending && !pending && fresh.length === 0 && now.multiplier === prev.multiplier) {
+  // Withdrawn = the scheduled update was cleared on chain while its time was still ahead of the reading, with no
+  // multiplier change. An update that merely reached its time is not a withdrawal; new terms replacing old ones are
+  // reported once, as kind 2 with the new terms.
+  const withdrawn =
+    readS !== null &&
+    prev.pending !== null &&
+    scheduled === null &&
+    BigInt(prev.pending.effectiveAt) > BigInt(readS) &&
+    fresh.length === 0 &&
+    now.multiplier === prev.multiplier;
+  if (withdrawn && prev.pending) {
     out.push({
       ...base,
       kind: 4,

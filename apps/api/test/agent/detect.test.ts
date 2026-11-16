@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detect, pendingOf, snapshotOf, type TokenNow } from "../../src/agent/detect.js";
+import { detect, scheduledOf, snapshotOf, type TokenNow } from "../../src/agent/detect.js";
 import { A, WAD, change } from "./fixture.js";
 
 const NOW = 2_000_000_000;
@@ -78,9 +78,40 @@ describe("detect", () => {
     expect(ev[0]).toMatchObject({ kind: 5, before: null, after: "transfer", block: null, source: "coinbase_api" });
   });
 
-  it("pendingOf ignores past effective times and an equal new multiplier", () => {
-    expect(pendingOf({ multiplier: "1", newUIMultiplier: "2", effectiveAt: String(NOW) }, NOW)).toBeNull();
-    expect(pendingOf({ multiplier: "1", newUIMultiplier: "1", effectiveAt: String(NOW + 1) }, NOW)).toBeNull();
-    expect(pendingOf({ multiplier: "1", newUIMultiplier: "2", effectiveAt: String(NOW + 1) }, NOW)).toEqual({ newMultiplier: "2", effectiveAt: String(NOW + 1) });
+  it("scheduledOf keeps an update whatever its time, and ignores an equal new multiplier", () => {
+    expect(scheduledOf({ multiplier: "1", newUIMultiplier: "2", effectiveAt: String(NOW - 10) })).toEqual({ newMultiplier: "2", effectiveAt: String(NOW - 10) });
+    expect(scheduledOf({ multiplier: "1", newUIMultiplier: "1", effectiveAt: String(NOW + 1) })).toBeNull();
+    expect(scheduledOf({ multiplier: "1", newUIMultiplier: null, effectiveAt: null })).toBeNull();
+  });
+
+  it("no kind 4 when the reading was taken before the effective time and the cycle runs after it", () => {
+    const T = NOW + 100;
+    const pend = now({ newUIMultiplier: (WAD * 2n).toString(), effectiveAt: String(T) });
+    const prev = snapshotOf(pend, NOW);
+    const stale = now({ newUIMultiplier: (WAD * 2n).toString(), effectiveAt: String(T), readAt: new Date((T - 2) * 1000).toISOString() });
+    expect(detect(prev, stale, T + 1)).toEqual([]);
+    expect(snapshotOf(stale, T + 1).pending).toEqual({ newMultiplier: (WAD * 2n).toString(), effectiveAt: String(T) });
+  });
+
+  it("no kind 4 when the effective time passed with no change yet; kind 3 once the change arrives", () => {
+    const T = NOW - 50;
+    const pend = now({ newUIMultiplier: (WAD * 2n).toString(), effectiveAt: String(T) });
+    const prev = { ...snapshotOf(pend, NOW), pending: { newMultiplier: (WAD * 2n).toString(), effectiveAt: String(T) } };
+    expect(detect(prev, pend, NOW + 500)).toEqual([]);
+    const cleared = now({ newUIMultiplier: null, effectiveAt: null });
+    expect(detect(prev, cleared, NOW + 500)).toEqual([]);
+    const applied = now({ multiplier: (WAD * 2n).toString(), newUIMultiplier: (WAD * 2n).toString(), effectiveAt: String(T), changes: [change(A, 130n, WAD, WAD * 2n)] });
+    expect(detect(prev, applied, NOW + 500).map((e) => e.kind)).toEqual([3]);
+  });
+
+  it("only kind 2 (no kind 4) when new terms replace the old ones before the old time", () => {
+    const prev = snapshotOf(now({ newUIMultiplier: (WAD * 2n).toString(), effectiveAt: String(NOW + 3600) }), NOW);
+    const replaced = now({ newUIMultiplier: (WAD * 3n).toString(), effectiveAt: String(NOW + 7200) });
+    expect(detect(prev, replaced, NOW).map((e) => e.kind)).toEqual([2]);
+  });
+
+  it("no kind 2 or 4 when the reading has no time of its own", () => {
+    const prev = snapshotOf(now({ newUIMultiplier: (WAD * 2n).toString(), effectiveAt: String(NOW + 3600) }), NOW);
+    expect(detect(prev, now({ readAt: null }), NOW)).toEqual([]);
   });
 });

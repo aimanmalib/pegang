@@ -16,6 +16,12 @@ counts as "new", how references are formed, and what happens to notices recorded
   Its earlier history never becomes kind 3 notices.
 - **References:** kind 1 `minted`; kind 3 the change block; kind 2 and 4 `effectiveAt:newMultiplier` of the pending update;
   kind 5 the Coinbase API sync time. `UNIQUE(token, kind, ref)` makes recording idempotent.
+- **Time of kinds 2 and 4:** judged at the reading's own time (`read_at`), never at the cycle clock, because the
+  multiplier in the same row was read then. Snapshots keep the update scheduled on chain whatever its time. Kind 2 =
+  new terms whose time is ahead of the reading (a replacement is one kind 2, not a kind 4 too). Kind 4 = the scheduled
+  update was cleared on chain while its time was still ahead of the reading, with no multiplier change. An update that
+  reached its time with no change yet is not withdrawn; it stays in the snapshot until the kind 3 change arrives. A
+  reading without a time makes no kind 2 or 4.
 - **Document:** keys sorted at every level, no whitespace, all values strings or null, token lower-case, `version: "1"`.
   `/n/<id>.json` serves the stored bytes unchanged and sends `x-data-hash`, so anyone can recompute the hash.
 - **Status:** `offchain` (switch off when recorded), `queued` (switch on, waiting for the cap), `posted` (tx hash and onchain id).

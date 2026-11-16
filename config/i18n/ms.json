@@ -263,7 +263,7 @@
     },
     "title": "Notis",
     "pageTitle": "Notis {id}",
-    "lead": "Apa yang ejen Pegang rekodkan, terbaharu dahulu. Setiap notis ada dokumen; keccak256 baitnya ialah dataHash yang dihantar ke rantaian.",
+    "lead": "Apa yang ejen Pegang rekodkan, terbaharu dahulu. Setiap notis ada dokumen; keccak256 baitnya ialah dataHash yang akan dihantar ke rantaian.",
     "empty": "Belum ada notis. Pegang merekod notis bila token dicetak, kemas kini multiplier dijadualkan, berubah atau ditarik balik, atau ciri dijeda berubah.",
     "document": "Dokumen",
     "offchain": "Direkod di luar rantaian",
