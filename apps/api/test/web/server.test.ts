@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -144,9 +145,14 @@ describe("web server", () => {
     const w = await app.inject(`/w/${WALLET}`);
     expect(w.statusCode).toBe(200);
     expect(w.headers["x-robots-tag"]).toBe("noindex");
-    expect((await app.inject("/t/NVDAc")).headers["x-robots-tag"]).toBeUndefined();
+    for (const url of ["/", "/t/NVDAc", "/tokens", "/feed", "/about"]) expect((await app.inject(url)).headers["x-robots-tag"]).toBeUndefined();
     expect((await app.inject("/api/nothing")).statusCode).toBe(404);
     expect((await app.inject("/assets/missing.js")).statusCode).toBe(404);
+  });
+
+  it("keeps the app shell indexable: only wallet pages carry noindex (PRD 4.5), so the shell has no robots meta", () => {
+    const shell = readFileSync(fileURLToPath(new URL("../../../web/index.html", import.meta.url)), "utf8");
+    expect(shell).not.toMatch(/<meta[^>]+name="robots"/i);
   });
 
   it("sends the Content-Security-Policy on every HTML page and not on JSON", async () => {
