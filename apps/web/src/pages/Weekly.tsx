@@ -35,7 +35,7 @@ function ReportList({ items, skip }: { items: ListItem[]; skip?: string }) {
   const shown = items.filter((i) => i.date !== skip);
   if (!shown.length) return null;
   return (
-    <ol className="feed">
+    <ol className="feed pair">
       {shown.map((i) => (
         <li key={i.date}>
           <span className="feed-text">
@@ -121,7 +121,7 @@ export function WeeklyReport({ date }: { date: string }) {
 
       <h2>{t.weekly.changesTitle}</h2>
       {r.changes.length ? (
-        <ol className="feed">
+        <ol className="feed single">
           {r.changes.map((c) => (
             <li key={`${c.symbol}-${c.block}`}>
               <span className="feed-text">
@@ -136,7 +136,7 @@ export function WeeklyReport({ date }: { date: string }) {
 
       <h2>{t.weekly.noticesTitle}</h2>
       {r.notices.length ? (
-        <ol className="feed">
+        <ol className="feed single">
           {r.notices.map((n) => (
             <li key={n.id}>
               <span className="feed-text">

@@ -3,7 +3,7 @@ deploy when PEGANG_BASE_URL is set (for example the pegang-api container address
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc, /c/NVDAc,
 /weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /inbox. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
-below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too. Screenshots go to the directory given as the first argument.
+below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem. Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
 """
@@ -49,6 +49,11 @@ TAP_JS = """
   if (r.width === 0 || r.height === 0 || s.visibility === 'hidden' || r.bottom + window.scrollY < 0) return false;
   return r.width < min - 0.5 || r.height < min - 0.5;
 }).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)} "${e.textContent.trim().slice(0, 20)}"`)
+"""
+FEED_MIN = 192  # 12rem: a feed text column narrower than this breaks items word by word on desktop
+FEED_JS = """
+(min) => [...document.querySelectorAll('main .feed .feed-text')].filter((e) => e.getBoundingClientRect().width < min)
+  .map((e) => `${Math.round(e.getBoundingClientRect().width)}px "${e.textContent.trim().slice(0, 30)}"`)
 """
 OVERFLOW_JS = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
 CULPRIT_JS = """
@@ -123,6 +128,9 @@ def main(out: Path) -> int:
                         small = page.evaluate(TAP_JS, TAP_MIN) if phone else []
                         if small:
                             failures.append(f"{tag}: {len(small)} touch targets under {TAP_MIN}px {small[:4]}")
+                        narrow = page.evaluate(FEED_JS, FEED_MIN) if not phone else []
+                        if narrow:
+                            failures.append(f"{tag}: {len(narrow)} feed text columns under {FEED_MIN}px {narrow[:3]}")
                         bad = page.evaluate(CONTRAST_JS)
                         if bad:
                             failures.append(f"{tag}: contrast {bad[:3]}")

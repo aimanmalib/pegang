@@ -618,8 +618,13 @@ th[aria-sort="descending"] .sort::after {
     grid-template-columns: 9rem minmax(0, 1fr) auto;
     align-items: baseline;
   }
-  .feed.members li {
+  .feed.members li,
+  .feed.pair li {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  /* Lists with no date column (weekly report changes and notices) keep the text at full width. */
+  .feed.single li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .subscribe > a {

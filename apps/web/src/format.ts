@@ -30,7 +30,7 @@ export function date(lang: Lang, v: number | string): string {
 
 export function dateTime(lang: Lang, v: number | string): string {
   const d = typeof v === "number" ? new Date(v * 1000) : new Date(v);
-  return `${new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(d)} UTC`;
+  return `${new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeStyle: "short", hourCycle: "h23", timeZone: "UTC" }).format(d)} UTC`;
 }
 
 /** Token amount from raw base units (8 decimals on B20 tokens). */
