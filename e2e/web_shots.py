@@ -2,11 +2,12 @@
 deploy when PEGANG_BASE_URL is set (for example the pegang-api container address on the host network).
 
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc, /c/NVDAc,
-/weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /inbox, /pass, /p/<recorded holder>. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
+/weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /ask, /inbox, /pass, /p/<recorded holder>. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
 below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem,
 a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px. Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
+PEGANG_PAGES=home,wallet,ask limits the run to those page keys (a quick deploy check).
 """
 import json
 import os
@@ -20,8 +21,8 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
-PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("inbox", "/inbox"), ("pass", "/pass"), ("passpage", f"/p/{WALLET}")]
-SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "weekly"}
+PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("ask", "/ask"), ("inbox", "/inbox"), ("pass", "/pass"), ("passpage", f"/p/{WALLET}")]
+SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "weekly", "ask"}
 
 CONTRAST_JS = """
 () => {
@@ -121,6 +122,9 @@ def main(out: Path) -> int:
         with sync_playwright() as p:
             if live:
                 pages = live_pages(p, base)
+            only = {k for k in os.environ.get("PEGANG_PAGES", "").split(",") if k}
+            if only:
+                pages = [(k, path) for k, path in pages if k in only]
             runs = [
                 ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 1000}}),
                 ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
