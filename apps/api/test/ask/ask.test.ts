@@ -159,6 +159,14 @@ describe("answer loop", () => {
     expect(seen[0]!.messages[0]!.content).toContain("Bahasa Melayu");
   });
 
+  it("replaces long dashes in model answers with the site's punctuation (limits.json ask.answer_replace)", async () => {
+    const { chat } = scripted([say("I can't say \u2014 that is a buy call. NVDAc\u2014the multiplier \u2013 reads 1.0005.")]);
+    const a = await answerQuestion(deps(chat), "What is NVDAc?");
+    expect(a.refused).toBeNull();
+    expect(a.answer).toBe("I can't say, that is a buy call. NVDAc, the multiplier, reads 1.0005.");
+    expect(a.answer).not.toMatch(/[\u2013\u2014]/);
+  });
+
   it("replaces an answer with a forbidden phrase", async () => {
     const { chat } = scripted([say("NVDAc looks undervalued, so you should add.")]);
     const a = await answerQuestion(deps(chat), "What is NVDAc?");

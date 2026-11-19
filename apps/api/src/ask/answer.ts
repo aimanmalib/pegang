@@ -17,6 +17,8 @@ export interface AnswerDeps {
   tools: ToolDeps;
   texts: Record<Lang, AskTexts>;
   maxRounds: number;
+  /** (from, to) pairs applied to the model's final text before the checks. */
+  replace?: [string, string][];
 }
 
 export interface AskAnswer {
@@ -25,6 +27,10 @@ export interface AskAnswer {
   refused: RefusalKind | "output" | null;
   sources: string[];
 }
+
+/** The model's final text with each (from, to) pair replaced everywhere, trimmed. */
+export const tidy = (text: string, pairs: [string, string][]): string =>
+  pairs.reduce((s, [from, to]) => s.split(from).join(to), text).trim();
 
 /** `uiLang` is the language the caller's UI is in; without it the language is guessed by guard.language() (a heuristic). */
 export async function answerQuestion(d: AnswerDeps, question: string, uiLang?: Lang): Promise<AskAnswer> {
@@ -43,7 +49,7 @@ export async function answerQuestion(d: AnswerDeps, question: string, uiLang?: L
     const msg = await d.chat(messages, round < d.maxRounds ? TOOL_SPECS : []);
     const calls = msg.tool_calls ?? [];
     if (calls.length === 0 || round === d.maxRounds) {
-      final = (msg.content ?? "").trim();
+      final = tidy(msg.content ?? "", d.replace ?? []);
       break;
     }
     messages.push({ role: "assistant", content: msg.content ?? null, tool_calls: calls });

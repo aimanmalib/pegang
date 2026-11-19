@@ -28,6 +28,9 @@ services:
     restart: unless-stopped
     environment:
       TZ: UTC
+      # Tanya Pegang gateway (deploy.sh reads them from PEGANG_SECRETS at run time); empty = the feature stays off.
+      PEGANG_LLM_BASE_URL: ${PEGANG_LLM_BASE_URL:-}
+      PEGANG_LLM_API_KEY: ${PEGANG_LLM_API_KEY:-}
     volumes:
       - ${PEGANG_DATA:?set PEGANG_DATA in deploy/hos.env}:/data
     read_only: true

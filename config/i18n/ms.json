@@ -17,7 +17,8 @@
     "switchShort": "EN",
     "main": "Utama",
     "pass": "Pas",
-    "inbox": "Peti masuk"
+    "inbox": "Peti masuk",
+    "ask": "Tanya"
   },
   "disclaimer": {
     "full": "Pegang ialah alat maklumat bebas. Ia tidak bergabung dengan atau disokong oleh Coinbase, Base, atau mana-mana syarikat yang sahamnya dirujuk. Holder Pass menunjukkan bahawa sesebuah dompet memegang token ketika pas itu dikeluarkan. Ia tidak memberi apa-apa hak dalam mana-mana syarikat dan tiada nilai kewangan. Pegang tidak berdagang, tidak menyimpan dana, dan tidak memberi nasihat pelaburan. Saham bertoken Coinbase hanya tersedia kepada orang di bidang kuasa yang layak di luar Amerika Syarikat."
@@ -442,5 +443,25 @@
     "postToken": "Jurang kolam {symbol} antara {min} hingga {max} berbanding harga rujukan.",
     "postQuiet": "Laporan hujung minggu Pegang {date}: {count} token diliputi, kolam kekal pada harga rujukan. Fakta dari data yang direkod, bukan nasihat. {url}",
     "link": "Laporan mingguan"
+  },
+  "askPage": {
+    "title": "Tanya Pegang",
+    "lead": "Tanya tentang multiplier, agihan, unit setara saham, harga kolam dan rujukan, notis, Holder Pass atau resit. Jawapan memakai data yang sama dengan seluruh laman dan menyebut sumbernya.",
+    "scope": "Fakta dan mekanik sahaja. Soalan tentang apa yang patut dibuat dengan token anda, ramalan harga, cukai atau undang-undang ditolak.",
+    "field": "Soalan anda",
+    "placeholder": "Bagaimana multiplier NVDAc berubah selepas agihan?",
+    "submit": "Tanya",
+    "sending": "Sedang mencari…",
+    "answer": "Jawapan",
+    "declined": "Ditolak",
+    "sources": "Sumber",
+    "note": "Jawapan ditulis oleh model bahasa daripada data yang direkod. Semak setiap angka dengan sumbernya.",
+    "limited": "Had soalan harian untuk sambungan ini sudah dicapai. Cuba lagi selepas tengah malam UTC.",
+    "unavailable": "Pembantu soalan tidak tersedia sekarang. Cuba lagi dalam seminit.",
+    "error": "Soalan itu tidak dapat dihantar.",
+    "empty": "Tulis soalan dahulu.",
+    "tooLong": "Soalan boleh sehingga {max} aksara.",
+    "count": "{n} daripada {max} aksara",
+    "off": "Pembantu soalan belum dibuka."
   }
 }

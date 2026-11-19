@@ -213,12 +213,14 @@ a:hover {
 .hero h1 {
   max-width: 18ch;
 }
-.lookup {
+.lookup,
+.ask-form {
   display: grid;
   gap: var(--space-2);
   max-width: 42rem;
 }
-.lookup label {
+.lookup label,
+.ask-form label {
   font-weight: 600;
 }
 .lookup-row {
@@ -226,7 +228,8 @@ a:hover {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
-.lookup input {
+.lookup input,
+.ask-form textarea {
   min-width: 0;
   font: 400 var(--step-0) var(--mono);
   padding: var(--space-3);
@@ -236,10 +239,12 @@ a:hover {
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
 }
-.lookup input[aria-invalid="true"] {
+.lookup input[aria-invalid="true"],
+.ask-form textarea[aria-invalid="true"] {
   border-color: var(--rust);
 }
-.lookup button {
+.lookup button,
+.ask-form button {
   font: 600 var(--step-0) var(--sans);
   min-height: 3rem;
   padding-inline: var(--space-5);
@@ -249,8 +254,41 @@ a:hover {
   border-radius: var(--radius);
   cursor: pointer;
 }
-.lookup button:hover {
+.lookup button:hover,
+.ask-form button:hover {
   background: var(--green-ink);
+}
+.ask-form textarea {
+  font-family: var(--sans);
+  resize: vertical;
+}
+.ask-form button {
+  justify-self: start;
+  max-width: 100%;
+}
+.ask-form button[disabled] {
+  cursor: progress;
+  background: var(--green-ink);
+}
+.ask-answer {
+  max-width: 42rem;
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.ask-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ask-sources {
+  padding-inline-start: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.ask-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  max-width: 100%;
 }
 .field-err {
   color: var(--rust);

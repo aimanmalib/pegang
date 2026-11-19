@@ -3,7 +3,7 @@
   "mint_ui": false,
   "notices_onchain": false,
   "telegram": false,
-  "ask": false,
+  "ask": true,
   "us_block_mint": true,
   "inbox": false,
   "receipts": false

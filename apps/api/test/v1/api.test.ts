@@ -112,6 +112,10 @@ describe("OpenAPI contract", () => {
   it("documents the receipt route registered by src/receipt", () => {
     expect(spec.paths["/v1/receipt"]?.post).toBeDefined();
   });
+
+  it("documents the question route registered by src/ask", () => {
+    expect(spec.paths["/v1/ask"]?.post).toMatchObject({ operationId: "ask", requestBody: { required: true } });
+  });
 });
 
 describe("/v1 behaviour", () => {

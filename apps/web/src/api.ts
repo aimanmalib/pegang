@@ -64,6 +64,7 @@ export interface Meta {
   shareIntent: string | null;
   inbox: boolean;
   receipts: boolean;
+  ask: boolean;
 }
 export interface ChainStats {
   live: boolean;

@@ -21,6 +21,8 @@ export interface AskConfig extends AskLimits {
   guard: GuardPatterns;
   ms_markers: string[];
   answer_guard: string[];
+  /** (from, to) pairs applied to model answers before the checks: the site's punctuation (no long dashes). */
+  answer_replace: [string, string][];
 }
 
 export const askConfig = () => loadConfig<{ ask: AskConfig }>("limits").ask;
@@ -46,5 +48,6 @@ export function answerDeps(cfg: AskConfig, chat: Chat, tools: Omit<ToolDeps, "kb
     tools: { ...tools, kb: loadKb(join(contentDir(), "kb")), kbTop: cfg.kb_top, maxChars: cfg.tool_result_chars },
     texts: { en: askTexts("en"), ms: askTexts("ms") },
     maxRounds: cfg.max_tool_rounds,
+    replace: cfg.answer_replace,
   };
 }

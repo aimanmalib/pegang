@@ -8,6 +8,8 @@
 # site lives on the host's proxy network only. Host values live in deploy/hos.env (not tracked):
 #   PEGANG_DATA (host folder for both SQLite files) PEGANG_NETWORK (shared proxy network) PEGANG_DOMAIN
 #   PROXY_CONTAINER PROXY_DYNAMIC_DIR CERT_RESOLVER  optional: PEGANG_PUBLIC BUILD_CMD MIN_FREE_GB ALIAS_CHECK
+#   PEGANG_SECRETS (0600 env file outside the repo; only PEGANG_LLM_BASE_URL and PEGANG_LLM_API_KEY are read from it and
+#   passed to pegang-api at run time, never into the image or the log)
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -r hos.env ] || { echo "deploy/hos.env missing"; exit 1; }
@@ -70,6 +72,14 @@ if [ -n "${ALIAS_CHECK:-}" ]; then $ALIAS_CHECK || { echo "network alias check f
 old_id=$(docker inspect -f '{{.Image}}' pegang-api 2>/dev/null || true)
 mkdir -p "$PEGANG_DATA" && chmod 700 "$PEGANG_DATA"
 
+llm_env() {  # prints nothing; exports the two gateway variables for compose when the secrets file has them
+  [ -n "${PEGANG_SECRETS:-}" ] && [ -r "$PEGANG_SECRETS" ] || { echo "note: PEGANG_SECRETS unset or unreadable, Tanya Pegang stays off"; return 0; }
+  local k v
+  while IFS='=' read -r k v; do
+    case "$k" in PEGANG_LLM_BASE_URL|PEGANG_LLM_API_KEY) export "$k=$v" ;; esac
+  done < "$PEGANG_SECRETS"
+}
+llm_env
 PEGANG_TAG=$TAG $DC up -d --force-recreate pegang-agent pegang-api
 echo "$TAG" > CURRENT_TAG
 

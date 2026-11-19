@@ -17,7 +17,8 @@
     "switchShort": "BM",
     "main": "Main",
     "pass": "Pass",
-    "inbox": "Inbox"
+    "inbox": "Inbox",
+    "ask": "Ask"
   },
   "disclaimer": {
     "full": "Pegang is an independent information tool. It is not affiliated with or endorsed by Coinbase, Base, or any company whose stock is referenced. A Holder Pass shows that a wallet held a token when the pass was issued. It gives no rights in any company and has no monetary value. Pegang does not trade, hold funds, or give investment advice. Coinbase tokenized stocks are available only to persons in eligible jurisdictions outside the United States."
@@ -442,5 +443,25 @@
     "postToken": "Pool gap for {symbol} ranged from {min} to {max} against the reference price.",
     "postQuiet": "Pegang weekend report {date}: {count} tokens covered, pools stayed at the reference price. Facts from recorded data, not advice. {url}",
     "link": "Weekly reports"
+  },
+  "askPage": {
+    "title": "Ask Pegang",
+    "lead": "Ask about multipliers, distributions, share-equivalent units, pool and reference prices, notices, the Holder Pass or receipts. Answers use the same recorded data as the rest of the site and name their sources.",
+    "scope": "Facts and mechanics only. Questions about what to do with your tokens, price predictions, tax or law are declined.",
+    "field": "Your question",
+    "placeholder": "How does the NVDAc multiplier change after a distribution?",
+    "submit": "Ask",
+    "sending": "Looking it up…",
+    "answer": "Answer",
+    "declined": "Declined",
+    "sources": "Sources",
+    "note": "Answers are written by a language model from recorded data. Check each figure against its source.",
+    "limited": "The daily question limit for this connection is reached. Try again after midnight UTC.",
+    "unavailable": "The question helper is not available right now. Try again in a minute.",
+    "error": "That question could not be sent.",
+    "empty": "Write a question first.",
+    "tooLong": "Questions can be up to {max} characters.",
+    "count": "{n} of {max} characters",
+    "off": "The question helper is not open yet."
   }
 }
