@@ -79,7 +79,7 @@ export async function noticeCycle(db: Db, s: NoticeSettings, now: Date, poster: 
     for (const n of queue.slice(0, budget)) {
       if (n.kind !== 6 && !(await poster.isListed(n.token))) await poster.list(n.token, n.symbol);
       const r = await poster.post(n.token, n.kind, n.dataHash, `${s.publicUrl}/n/${n.id}.json`);
-      markPosted(db, n.id, r.txHash, r.id.toString(), new Date().toISOString());
+      markPosted(db, n.id, r.txHash, r.id.toString(), iso);
       res.posted.push(n.id);
     }
     res.queued = queue.length - res.posted.length;
