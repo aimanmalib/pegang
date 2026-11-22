@@ -74,8 +74,10 @@ Recovery is a new deployment and pointing `config/mainnet.json` at it; the old c
 
 - **Inputs are an address or a symbol, nothing else.** Wallet routes reject anything that is not a 20-byte hex address
   (`viem` `isAddress`); token routes look the symbol up in the token table; numeric query values are matched against a
-  fixed pattern. No route takes a URL, a file or free text from the visitor. (Tanya Pegang, which takes a short question, is
-  off: `config/flags.json` `ask` is false.)
+  fixed pattern. No route takes a URL, a file or free text from the visitor. The one exception is Tanya Pegang
+  (`POST /v1/ask`, same origin only): it takes a short question with a length cap and a daily cap per IP from `config/limits.json`
+  `ask`, and the text goes only to the language model. The model's tools take an address
+  (checked with `isAddress`) or a symbol, like the routes above (ADR 0016, ADR 0021).
 - **The server never fetches a URL a visitor supplies.** Outbound requests go only to addresses fixed in
   `config/mainnet.json`: Base RPC endpoints, the Coinbase tokenized stock list and GeckoTerminal pool data.
 - **Rate limits per client IP per minute** from `config/limits.json` (`lookup.per_ip_per_minute`,

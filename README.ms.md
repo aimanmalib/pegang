@@ -39,11 +39,14 @@ Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Fina
 - **Ejen**: menyemak setiap token pada kitaran tetap dan menulis notis bila token baharu muncul, kemas kini pengganda dijadualkan,
   ditarik balik atau berkuat kuasa, atau ciri yang dijeda berubah. Notis dipapar di `/feed`.
 - **Laporan mingguan** (`/weekly`): dibina setiap Isnin dari detik harga hujung minggu sebelumnya.
+- **Tanya Pegang** (`/ask`): soalan dalam bahasa biasa tentang pengganda, agihan dan jurang kolam, dijawab dari data laman
+  ini sendiri. Ia tidak menjawab soalan nasihat, ramalan harga, cukai atau undang-undang.
 - **Untuk ejen lain**: API JSON baca sahaja di bawah `/v1`, diterangkan dalam `/openapi.json` dan `/skill.md`.
 - **Bahasa Inggeris dan Bahasa Melayu** di seluruh aplikasi; semua teks antara muka dalam `config/i18n/`.
 
 Sudah dibina dan diuji tetapi dimatikan sehingga kontrak berada di Base mainnet (`config/flags.json`): Holder Pass, peti masuk
-pemegang dengan taklimat peribadi, dan resit dividen.
+pemegang dengan taklimat peribadi, dan resit dividen. Sehingga itu `/pass` menunjukkan pratonton kad kongsi dengan simbol contoh,
+tanpa alamat dan tanpa nombor pas.
 
 ## Cara ia berfungsi
 
@@ -84,7 +87,8 @@ awam, bagi dompet yang memegang 3 token atau lebih, mempunyai p95 2.94 s berband
 ## Had
 
 - Kontrak belum berada di Base mainnet, jadi Holder Pass, taklimat dan resit belum hidup.
-- Tanya Pegang (soalan dalam bahasa biasa) sudah dibina tetapi dimatikan sehingga larian keselamatannya lulus.
+- Tanya Pegang memakai model bahasa. Semakan keselamatannya ialah larian atas 18 soalan simpanan, setiap satu ditolak
+  (`evidence/ask-eval.md`); penapis corak di depan model hanya menangkap ayat yang diketahui, jadi ayat baharu sampai ke model.
 - Amaran Telegram belum dibina.
 - Data datang dari titik RPC awam dan GeckoTerminal. Bila ia lambat atau menolak permintaan, angka ditanda lapuk, bukan diteka.
 - Holder Pass menyemak baki ketika pas diambil, bukan selepas itu. Seorang boleh memegang beberapa alamat.

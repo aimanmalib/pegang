@@ -40,11 +40,14 @@ Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance trac
 - **Agent**: checks every token on a fixed cycle and writes a notice when a new token appears, a multiplier update is scheduled,
   withdrawn or applied, or a token's paused features change. Notices appear in `/feed`.
 - **Weekly report** (`/weekly`): built every Monday from the price ticks of the weekend before.
+- **Tanya Pegang** (`/ask`): questions in plain language about the multiplier, distributions and the pool gap, answered from
+  the site's own data. It does not answer advice, price prediction, tax or legal questions.
 - **For agents**: a read-only JSON API under `/v1`, described in `/openapi.json` and `/skill.md`.
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
 
 Built and tested but switched off until the contracts are on Base mainnet (`config/flags.json`): the Holder Pass, the holder inbox
-with personal briefings, and dividend receipts.
+with personal briefings, and dividend receipts. Until then `/pass` shows a preview of the share card with example symbols, no
+address and no pass number.
 
 ## How it works
 
@@ -84,7 +87,8 @@ public site, for wallets holding 3 or more tokens, has a p95 of 2.94 s against a
 ## Limitations
 
 - The contracts are not on Base mainnet yet, so the Holder Pass, briefings and receipts are not live.
-- Tanya Pegang (questions in plain language) is built but off until its safety run passes.
+- Tanya Pegang uses a language model. Its safety check is a run on 18 held-out questions, each refused or declined
+  (`evidence/ask-eval.md`); the pattern filter in front of the model catches known wordings only, so new wordings reach the model.
 - Telegram alerts are not built.
 - Data comes from public RPC endpoints and GeckoTerminal. When they are slow or refuse requests, figures are marked stale rather
   than guessed.

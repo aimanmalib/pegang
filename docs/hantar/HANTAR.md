@@ -44,7 +44,7 @@ Paste a wallet. Pegang shows what your tokenized stock tokens represent right no
 Most stock token projects help people buy. Wallets on Base already hold NVDAc, AAPLc, TSLAc and the rest, and nobody tells them what changes. When a company pays a dividend the token does not send cash. Its multiplier goes up, so each token stands for a little more of a share. No message reaches the wallet.
 
 ## What it does
-Paste a wallet and Pegang shows every tokenized stock token it holds, in tokens and in share-equivalent units, with the multiplier history and the pool price next to the reference price. Every number opens a source note: the block, the contract or the feed it came from. The agent checks every token on a fixed cycle and writes a notice when a multiplier update is scheduled, applied or withdrawn, when a new token appears, or when a token's paused features change. A weekly report sums up each weekend. Other agents can read the same data through a JSON API and a `skill.md` file. The app is in English and Bahasa Melayu.
+Paste a wallet and Pegang shows every tokenized stock token it holds, in tokens and in share-equivalent units, with the multiplier history and the pool price next to the reference price. Every number opens a source note: the block, the contract or the feed it came from. The agent checks every token on a fixed cycle and writes a notice when a multiplier update is scheduled, applied or withdrawn, when a new token appears, or when a token's paused features change. A weekly report sums up each weekend. Tanya Pegang answers plain language questions about the multiplier, distributions and the pool gap from the same data, and refuses advice, price prediction, tax and legal questions. Other agents can read the same data through a JSON API and a `skill.md` file. The app is in English and Bahasa Melayu.
 
 ## How we built it
 A TypeScript indexer reads balances and multipliers from Base through public RPC endpoints, the token list from Coinbase and pool data from GeckoTerminal, and keeps them in SQLite. The agent and the web API (Fastify and viem) share that database; the web app uses Vite and React. Two small Solidity contracts, tested with Foundry, hold the token registry and notice log, and a free, non-transferable Holder Pass with EIP-712 dividend receipts. I build with AI coding agents; see the AI section.
@@ -62,17 +62,18 @@ A multiplier is easy to read and hard to explain. Showing share-equivalent units
 Deploy the two contracts to Base mainnet and switch on the Holder Pass, personal briefings and dividend receipts.
 <!-- description end -->
 
-## Traction (filled from `docs/MEASURED.md` on submission day; block number stated)
-<<TBD pas>> wallets hold a Holder Pass. <<TBD tx>> user transactions carry our Builder Code bc_odn9ipy6. The agent has posted <<TBD notis>> notices onchain. Internal wallets are excluded. Live numbers: pegang.sasateguh.com/stats
+## Traction (filled from `/api/stats` on submission day; block number stated)
+The contracts are not deployed (see Limitations), so there are no passes or onchain transactions to count. Pegang monitors <<TBD tokens>> tokenized stock tokens and has recorded <<TBD distributions>> distributions and <<TBD ratio>> multiplier changes. Live numbers: pegang.sasateguh.com/stats
 
 ## Limitations
 - The contracts are not on Base mainnet yet, so the Holder Pass, briefings and dividend receipts are not live.
-- Tanya Pegang (plain language questions) is built but switched off until its safety run passes.
+- Tanya Pegang uses a language model. Its safety check is a run on 18 held-out questions, each refused or declined; the pattern filter in front of the model catches known wordings only.
+- Until the contracts are deployed, `/pass` shows a preview of the share card with example symbols and no pass number.
 - Telegram alerts are not built.
 - A Holder Pass checks the balance when it is taken, not afterwards.
 
 ## Use of AI tools
-- **In the product:** none switched on. Tanya Pegang uses a language model and stays off until its safety run passes.
+- **In the product:** Tanya Pegang (`/ask`) answers questions with a language model, from the site's own data. Advice, price prediction, tax and legal questions are refused.
 - **In development:** AI coding agents (Claude Code) on my own server wrote the code, tests and documentation from a written specification; separate AI review sessions challenged the design.
 - **In the video and this page:** the video narration is a synthetic voice, labelled on the end card. This text was drafted by an AI agent from measured facts.
 
