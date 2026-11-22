@@ -6,7 +6,7 @@ import { isAddress } from "viem";
 import type { Hex } from "../engine/types.js";
 import type { PassReader } from "./chain.js";
 import { memo } from "./chain.js";
-import { renderCard, type CardPalette, type CardText } from "./card.js";
+import { renderCard, renderPreview, type CardPalette, type CardText } from "./card.js";
 import { builderSuffix, chainStats, eligibility, passView, type Candidate, type PassView } from "./view.js";
 
 export interface PassLimits {
@@ -16,6 +16,7 @@ export interface PassLimits {
   card_cache_entries: number;
   card_width: number;
   card_height: number;
+  preview_symbols: string[];
   card_palette: CardPalette;
 }
 
@@ -96,6 +97,15 @@ export function registerPassRoutes(app: FastifyInstance, d: PassDeps): void {
     const png = await cards(key, () =>
       renderCard(v, text, d.limits.card_palette, { width: d.limits.card_width, height: d.limits.card_height }, d.limits.card_symbols_max, date),
     );
+    return reply.header("content-type", "image/png").header("cache-control", `public, max-age=${d.limits.cache_s}`).send(png);
+  });
+
+  // No-chain mode (PRD 3.3): a preview card with example symbols and no proof line. Gone once the contracts are configured.
+  app.get<{ Querystring: { lang?: string } }>("/card/preview.png", async (req, reply) => {
+    if (d.reader) return reply.code(404).send({ error: "not_found" });
+    const lang = req.query.lang === "ms" ? "ms" : "en";
+    const size = { width: d.limits.card_width, height: d.limits.card_height };
+    const png = await cards(`preview:${lang}`, () => renderPreview(d.cardText[lang], d.limits.preview_symbols, d.limits.card_palette, size, d.limits.card_symbols_max));
     return reply.header("content-type", "image/png").header("cache-control", `public, max-age=${d.limits.cache_s}`).send(png);
   });
 

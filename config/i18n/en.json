@@ -193,6 +193,13 @@
     "onchain": "Verified onchain on Base · block {block}",
     "disclaimer": "Information only. No rights in any company, no monetary value, not advice.",
     "more": "+{n}",
+    "preview": {
+      "corner": "Example",
+      "title": "Holder Pass preview",
+      "since": "Pass date: set when issued",
+      "dividends": "Dividend events: counted after issue",
+      "mark": "Preview only. Not issued and not on Base."
+    },
     "dateLocale": "en-GB"
   },
   "og": {
@@ -203,6 +210,8 @@
   "pass": {
     "title": "Holder Pass",
     "lead": "A free pass that cannot be transferred. The contract checks your balance of each token itself, and Pegang never holds your tokens.",
+    "previewAlt": "Preview of the Holder Pass share card with example symbols. Not an issued pass.",
+    "previewNote": "A preview of the card a pass holder would share. The contracts are tested but not deployed, so no pass can be issued yet.",
     "notLive": "The Holder Pass opens when the contract goes live.",
     "blocked": "The Holder Pass is not offered in your region.",
     "connect": "Connect a wallet",

@@ -130,7 +130,8 @@
     "card_cache_entries": 200,
     "card_width": 1200,
     "card_height": 675,
-    "$comment": "Pass pages and share card. card_palette mirrors apps/web/src/styles/tokens.css (paper, ink-soft, green, rule); a test keeps them equal.",
+    "preview_symbols": ["NVDAc", "AAPLc", "TSLAc"],
+    "$comment": "Pass pages and share card. preview_symbols are the example chips on the no-chain preview card (PRD 3.3). card_palette mirrors apps/web/src/styles/tokens.css (paper, ink-soft, green, rule); a test keeps them equal.",
     "card_palette": {
       "paper": "#f6f1e6",
       "ink": "#1d1a15",

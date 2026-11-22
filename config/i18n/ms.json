@@ -193,6 +193,13 @@
     "onchain": "Disahkan di rantaian Base · blok {block}",
     "disclaimer": "Maklumat sahaja. Tiada hak dalam mana-mana syarikat, tiada nilai wang, bukan nasihat.",
     "more": "+{n}",
+    "preview": {
+      "corner": "Contoh",
+      "title": "Pratonton Holder Pass",
+      "since": "Tarikh pas: bila dikeluarkan",
+      "dividends": "Dividen: dikira selepas itu",
+      "mark": "Pratonton sahaja. Belum dikeluarkan dan tiada di Base."
+    },
     "dateLocale": "ms-MY"
   },
   "og": {
@@ -203,6 +210,8 @@
   "pass": {
     "title": "Holder Pass",
     "lead": "Pas percuma yang tidak boleh dipindah. Kontrak sendiri menyemak baki anda bagi setiap token, dan Pegang tidak pernah memegang token anda.",
+    "previewAlt": "Pratonton kad kongsi Holder Pass dengan simbol contoh. Bukan pas yang dikeluarkan.",
+    "previewNote": "Pratonton kad yang akan dikongsi pemegang pas. Kontrak sudah diuji tetapi belum dipasang, jadi belum ada pas boleh dikeluarkan.",
     "notLive": "Holder Pass dibuka bila kontrak hidup.",
     "blocked": "Holder Pass tidak ditawarkan di rantau anda.",
     "connect": "Sambung dompet",

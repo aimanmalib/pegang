@@ -22,7 +22,7 @@ type Step = { s: "idle" } | { s: "signing" } | { s: "confirming"; hash: Hex } | 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export default function Pass() {
-  const { t, meta } = useUi();
+  const { t, lang, meta } = useUi();
   const load = useApi<PassConfig | { live: false }>("/api/pass/config");
   if (load.state !== "ok") return <Status text={load.state === "loading" ? t.meta.loading : t.meta.error} />;
   const c = load.data;
@@ -30,7 +30,15 @@ export default function Pass() {
     <>
       <h1>{t.pass.title}</h1>
       <p className="lead">{t.pass.lead}</p>
-      {!c.live ? <p className="status">{t.pass.notLive}</p> : !c.mintAllowed ? <p className="status">{meta?.mintNotice ? t.pass.blocked : t.pass.notLive}</p> : <Flow c={c} />}
+      {!c.live ? (
+        <>
+          <p className="status">{t.pass.notLive}</p>
+          <figure className="share-card">
+            <img src={`/card/preview.png?lang=${lang}`} width={1200} height={675} alt={t.pass.previewAlt} />
+            <figcaption className="muted">{t.pass.previewNote}</figcaption>
+          </figure>
+        </>
+      ) : !c.mintAllowed ? <p className="status">{meta?.mintNotice ? t.pass.blocked : t.pass.notLive}</p> : <Flow c={c} />}
     </>
   );
 }

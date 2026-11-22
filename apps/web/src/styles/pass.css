@@ -138,6 +138,9 @@
   border: 1px solid var(--rule);
   border-radius: var(--radius);
 }
+.share-card figcaption {
+  max-width: 40rem;
+}
 .club-chips {
   list-style: none;
   padding: 0;

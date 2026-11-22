@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 REPO = Path(__file__).resolve().parent.parent
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
 PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("ask", "/ask"), ("inbox", "/inbox"), ("pass", "/pass"), ("passpage", f"/p/{WALLET}")]
-SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "weekly", "ask"}
+SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "weekly", "ask", "pass"}
 
 CONTRAST_JS = """
 () => {

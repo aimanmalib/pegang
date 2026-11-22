@@ -35,6 +35,7 @@ export interface CardText {
   onchain: string;
   disclaimer: string;
   more: string;
+  preview: { corner: string; title: string; since: string; dividends: string; mark: string };
 }
 
 type Node = { type: string; props: Record<string, unknown> };
@@ -60,33 +61,77 @@ function guilloche(color: string, width: number): string {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-export function cardTree(v: PassView, text: CardText, pal: CardPalette, size: { width: number; height: number }, maxSymbols: number, dateText: string): Node {
-  const shown = v.clubs.slice(0, maxSymbols);
-  const extra = v.clubs.length - shown.length;
+/** What one card shows. The real card and the preview card share this layout; only the preview has no proof line. */
+interface CardContent {
+  corner: string;
+  title: string;
+  chips: string[];
+  left: string;
+  right: string;
+  /** Onchain proof line (real cards) or the preview notice; proof lines use the accent, the notice uses muted ink. */
+  mark: { text: string; proof: boolean };
+  frame: "accent" | "rule";
+}
+
+function layout(c: CardContent, text: CardText, pal: CardPalette, size: { width: number; height: number }, maxSymbols: number): Node {
+  const shown = c.chips.slice(0, maxSymbols);
+  const extra = c.chips.length - shown.length;
   const chip = (label: string) =>
     h("div", { border: `2px solid ${pal.accent}`, color: pal.accent, borderRadius: 999, padding: "6px 18px", fontFamily: "Mono", fontSize: 26, fontWeight: 500, marginRight: 12, marginBottom: 12 }, label);
   return h(
     "div",
-    { width: size.width, height: size.height, boxSizing: "border-box", background: pal.paper, color: pal.ink, flexDirection: "column", padding: "48px 64px", fontFamily: "Serif", border: `14px solid ${pal.accent}` },
+    { width: size.width, height: size.height, boxSizing: "border-box", background: pal.paper, color: pal.ink, flexDirection: "column", padding: "48px 64px", fontFamily: "Serif", border: `14px solid ${pal[c.frame]}` },
     h("div", { justifyContent: "space-between", alignItems: "baseline" },
       h("div", { fontSize: 40, fontWeight: 600, letterSpacing: 1 }, text.brand),
-      h("div", { fontFamily: "Mono", fontSize: 24, color: pal.muted }, shortAddress(v.address)),
+      h("div", { fontFamily: "Mono", fontSize: 24, color: pal.muted }, c.corner),
     ),
     { type: "img", props: { src: guilloche(pal.rule, size.width - 156), width: size.width - 156, height: 80, style: { marginTop: 12 } } },
-    h("div", { fontSize: 76, fontWeight: 600, marginTop: 8 }, fill(text.pass, { n: v.id })),
-    h("div", { flexWrap: "wrap", marginTop: 24 }, ...shown.map((c) => chip(c.symbol)), ...(extra > 0 ? [chip(fill(text.more, { n: extra }))] : [])),
+    h("div", { fontSize: 76, fontWeight: 600, marginTop: 8 }, c.title),
+    h("div", { flexWrap: "wrap", marginTop: 24 }, ...shown.map(chip), ...(extra > 0 ? [chip(fill(text.more, { n: extra }))] : [])),
     h("div", { marginTop: "auto", flexDirection: "column", fontSize: 26 },
-      h("div", { justifyContent: "space-between" },
-        h("div", {}, fill(text.since, { date: dateText })),
-        h("div", {}, fill(text.dividends, { n: v.dividendEvents })),
-      ),
-      h("div", { fontFamily: "Mono", fontSize: 22, color: pal.accent, marginTop: 14 }, fill(text.onchain, { block: v.block })),
+      h("div", { justifyContent: "space-between", gap: 32 }, h("div", {}, c.left), h("div", {}, c.right)),
+      h("div", { fontFamily: "Mono", fontSize: 22, color: c.mark.proof ? pal.accent : pal.muted, marginTop: 14 }, c.mark.text),
       h("div", { fontSize: 18, color: pal.muted, marginTop: 10 }, text.disclaimer),
     ),
   );
 }
 
-export async function renderCard(v: PassView, text: CardText, pal: CardPalette, size: { width: number; height: number }, maxSymbols: number, dateText: string): Promise<Buffer> {
-  const svg = await satori(cardTree(v, text, pal, size, maxSymbols, dateText) as never, { width: size.width, height: size.height, fonts: loadFonts() });
+export function cardTree(v: PassView, text: CardText, pal: CardPalette, size: { width: number; height: number }, maxSymbols: number, dateText: string): Node {
+  return layout(
+    {
+      corner: shortAddress(v.address),
+      title: fill(text.pass, { n: v.id }),
+      chips: v.clubs.map((c) => c.symbol),
+      left: fill(text.since, { date: dateText }),
+      right: fill(text.dividends, { n: v.dividendEvents }),
+      mark: { text: fill(text.onchain, { block: v.block }), proof: true },
+      frame: "accent",
+    },
+    text, pal, size, maxSymbols,
+  );
+}
+
+/**
+ * Preview card for the no-chain mode (PRD 3.3): the same layout with example symbols from config, no address, no pass number,
+ * no block number and no proof line, so it cannot be mistaken for an issued pass.
+ */
+export function previewTree(text: CardText, symbols: string[], pal: CardPalette, size: { width: number; height: number }, maxSymbols: number): Node {
+  const p = text.preview;
+  return layout(
+    { corner: p.corner, title: p.title, chips: symbols, left: p.since, right: p.dividends, mark: { text: p.mark, proof: false }, frame: "rule" },
+    text, pal, size, maxSymbols,
+  );
+}
+
+const toPng = async (tree: Node, size: { width: number; height: number }): Promise<Buffer> => {
+  const svg = await satori(tree as never, { width: size.width, height: size.height, fonts: loadFonts() });
   return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: size.width } }).render().asPng());
+};
+
+export async function renderPreview(text: CardText, symbols: string[], pal: CardPalette, size: { width: number; height: number }, maxSymbols: number): Promise<Buffer> {
+  return toPng(previewTree(text, symbols, pal, size, maxSymbols), size);
+}
+
+export async function renderCard(v: PassView, text: CardText, pal: CardPalette, size: { width: number; height: number }, maxSymbols: number, dateText: string): Promise<Buffer> {
+  return toPng(cardTree(v, text, pal, size, maxSymbols, dateText), size);
 }
