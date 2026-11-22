@@ -109,6 +109,15 @@
     "engine_wait_s": 120,
     "public_url": "https://pegang.sasateguh.com",
     "share_intent": "https://x.com/intent/post",
+    "og": {
+      "$comment": "Site link preview (ADR 0023): the card every HTML page without its own tags points og:image at. image_path is served by the API; width/height are the card size in px; max_kb is the byte budget (WhatsApp shows no preview above 300 KB; a test measures it); cache_s is the image cache-control max-age. icon_sizes are the PNG sizes scripts/og/icons.mjs writes from apps/web/public/icon.svg.",
+      "image_path": "/og/site.png",
+      "width": 1200,
+      "height": 630,
+      "max_kb": 300,
+      "cache_s": 3600,
+      "icon_sizes": { "favicon": 32, "apple_touch": 180 }
+    },
     "csp": {
       "default-src": ["'self'"],
       "script-src": ["'self'"],

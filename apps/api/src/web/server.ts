@@ -18,6 +18,7 @@ import { registerReceiptRoutes } from "../receipt/routes.js";
 import { receiptLimits } from "../receipt/setup.js";
 import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
+import { registerSiteCard, siteCardDeps, type SiteCardDeps } from "./site-card.js";
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
@@ -36,7 +37,8 @@ export interface WebDeps {
   nowS?: () => number;
   /** Pass routes (src/pass); given the per-request mint check built here. */
   pass?: ((mintAllowed: PassDeps["mintAllowed"]) => PassDeps) | undefined;
-  og?: { publicUrl: string; text: OgText };
+  /** Link preview tags; site is the site card (web/site-card.ts), read from config when not given. */
+  og?: { publicUrl: string; text: OgText; site?: SiteCardDeps };
   /** X post intent URL (limits.json web.share_intent). */
   shareIntent?: string;
   /** Content-Security-Policy header value for HTML pages (web/csp.ts). */
@@ -114,6 +116,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/w/:address", wallet);
   if (d.v1) app.get("/v1/wallet/:address", wallet);
 
+  const site = d.og ? (d.og.site ?? siteCardDeps(d.og.publicUrl)) : null;
+  if (site) registerSiteCard(app, site);
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
 
   if (d.club) registerClubRoutes(app, d.club);
@@ -153,7 +157,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     const page = (url: string, reply: FastifyReply) => {
       if (url.startsWith("/w/")) reply.header("x-robots-tag", "noindex");
       if (d.csp) reply.header("content-security-policy", d.csp);
-      const tags = d.og ? ogTags(url, d.og.publicUrl, d.og.text) : null;
+      const tags = d.og && site ? ogTags(url, d.og.publicUrl, d.og.text, site.limits) : null;
       if (!tags) return reply.headers(HTML_HEADERS).sendFile("index.html");
       index ??= readFileSync(join(dist, "index.html"), "utf8");
       return reply.headers(HTML_HEADERS).send(withOg(index, tags));

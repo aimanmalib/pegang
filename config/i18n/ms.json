@@ -205,7 +205,10 @@
   "og": {
     "passTitle": "Holder Pass di Pegang",
     "tokenTitle": "{symbol} di Pegang",
-    "description": "Unit setara saham, dividen melalui pengganda dan jurang kolam bagi saham bertoken di Base."
+    "description": "Unit setara saham, dividen melalui pengganda dan jurang kolam bagi saham bertoken di Base.",
+    "siteName": "Pegang",
+    "siteTitle": "Pegang: ejen untuk orang yang sudah memegang",
+    "siteImageAlt": "Nama dan tajuk Pegang pada kad gaya sijil dengan jalur guilloche"
   },
   "pass": {
     "title": "Holder Pass",

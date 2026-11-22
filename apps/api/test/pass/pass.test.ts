@@ -147,14 +147,15 @@ describe("share card content", () => {
 });
 
 describe("open graph tags", () => {
-  const text = { passTitle: "Holder Pass on Pegang", tokenTitle: "{symbol} on Pegang", description: "d" };
+  const text = { passTitle: "Holder Pass on Pegang", tokenTitle: "{symbol} on Pegang", description: "d", siteName: "S", siteTitle: "Site", siteImageAlt: "alt" };
+  const site = { image_path: "/og/site.png", width: 1200, height: 630 };
   it("point /p/<address> at the card and title /t/<symbol>", () => {
-    const p = ogTags(`/p/${A.toUpperCase().replace("0X", "0x")}?lang=ms`, "https://x.test", text) ?? "";
+    const p = ogTags(`/p/${A.toUpperCase().replace("0X", "0x")}?lang=ms`, "https://x.test", text, site);
     expect(p).toContain(`property="og:image" content="https://x.test/card/p/${A}.png"`);
     expect(p).toContain('name="twitter:card" content="summary_large_image"');
-    expect(ogTags("/t/NVDAc", "https://x.test", text)).toContain('content="NVDAc on Pegang"');
-    expect(ogTags("/p/nope", "https://x.test", text)).toBeNull();
-    expect(ogTags("/t/<script>", "https://x.test", text)).toBeNull();
+    expect(ogTags("/t/NVDAc", "https://x.test", text, site)).toContain('content="NVDAc on Pegang"');
+    expect(ogTags("/p/nope", "https://x.test", text, site)).toContain('property="og:title" content="Site"');
+    expect(ogTags("/t/<script>", "https://x.test", text, site)).toContain('property="og:url" content="https://x.test/"');
     expect(withOg("<head></head>", "<meta>")).toBe("<head><meta></head>");
   });
 });

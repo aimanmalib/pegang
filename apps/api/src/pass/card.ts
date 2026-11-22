@@ -38,8 +38,8 @@ export interface CardText {
   preview: { corner: string; title: string; since: string; dividends: string; mark: string };
 }
 
-type Node = { type: string; props: Record<string, unknown> };
-const h = (type: string, style: Record<string, unknown>, ...children: (Node | string)[]): Node => ({
+export type Node = { type: string; props: Record<string, unknown> };
+export const h = (type: string, style: Record<string, unknown>, ...children: (Node | string)[]): Node => ({
   type,
   props: { style: { display: "flex", ...style }, children: children.length === 1 ? children[0] : children },
 });
@@ -47,7 +47,7 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
 export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 /** Guilloche band as an SVG data URI: static interleaved sine curves, the same motif as the web header. */
-function guilloche(color: string, width: number): string {
+export function guilloche(color: string, width: number): string {
   const paths: string[] = [];
   for (let k = 0; k < 6; k++) {
     let d = "";
@@ -123,7 +123,7 @@ export function previewTree(text: CardText, symbols: string[], pal: CardPalette,
   );
 }
 
-const toPng = async (tree: Node, size: { width: number; height: number }): Promise<Buffer> => {
+export const toPng = async (tree: Node, size: { width: number; height: number }): Promise<Buffer> => {
   const svg = await satori(tree as never, { width: size.width, height: size.height, fonts: loadFonts() });
   return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: size.width } }).render().asPng());
 };

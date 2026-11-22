@@ -169,13 +169,13 @@ describe("web server", () => {
     expect((await app.inject("/v1/stats")).json()).toEqual({ error: "not_found" });
   });
 
-  it("injects Open Graph tags on /p and /t pages only, and reports share settings in meta", async () => {
-    const og = { publicUrl: "https://example.test", text: { passTitle: "Holder Pass on Pegang", tokenTitle: "{symbol} on Pegang", description: "d" } };
+  it("injects the pass card on /p, the token title on /t and the site card elsewhere, and reports share settings in meta", async () => {
+    const og = { publicUrl: "https://example.test", text: { passTitle: "Holder Pass on Pegang", tokenTitle: "{symbol} on Pegang", description: "d", siteName: "S", siteTitle: "Site", siteImageAlt: "alt" } };
     const app = await server({ og, shareIntent: "https://x.com/intent/post" });
     const p = (await app.inject(`/p/${WALLET}`)).body;
     expect(p).toContain(`<meta property="og:image" content="https://example.test/card/p/${WALLET.toLowerCase()}.png">`);
     expect((await app.inject("/t/NVDAc")).body).toContain('content="NVDAc on Pegang"');
-    expect((await app.inject("/tokens")).body).not.toContain("og:");
+    expect((await app.inject("/tokens")).body).toContain('<meta property="og:image" content="https://example.test/og/site.png">');
     expect((await app.inject("/api/meta")).json()).toMatchObject({ publicUrl: "https://example.test", shareIntent: "https://x.com/intent/post" });
   });
 

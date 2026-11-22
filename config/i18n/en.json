@@ -205,7 +205,10 @@
   "og": {
     "passTitle": "Holder Pass on Pegang",
     "tokenTitle": "{symbol} on Pegang",
-    "description": "Share-equivalent units, dividends through the multiplier and the pool gap for tokenized stocks on Base."
+    "description": "Share-equivalent units, dividends through the multiplier and the pool gap for tokenized stocks on Base.",
+    "siteName": "Pegang",
+    "siteTitle": "Pegang: the agent for people who already hold",
+    "siteImageAlt": "The Pegang name and title on a certificate-style card with a guilloche band"
   },
   "pass": {
     "title": "Holder Pass",
