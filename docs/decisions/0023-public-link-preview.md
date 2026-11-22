@@ -27,3 +27,8 @@ viewport and `<title>`. `ogTags` (PRD 4.12) tagged `/p/<address>` and `/t/<symbo
 ## Reverting
 Drop the default branch in `apps/api/src/web/og.ts`, the `registerSiteCard` call in `server.ts` and the three `<link>` lines in
 `apps/web/index.html`; or roll the deploy back with `deploy/deploy.sh --rollback`.
+
+## Deploy (M2)
+Live as `212bde1-202611221755`. The Vite entry chunk hash changed (`index-D9yLsZGQ.js` → `index-_M-KN0MI.js`) because the bundle
+embeds `config/i18n/*.json` and the new `og` keys are in it; a token diff of the two bundles shows only those keys and the cascaded
+lazy-chunk names. The CSS file is byte-identical and the WebKit iPhone 13 home screenshot matches the baseline pixel for pixel.
