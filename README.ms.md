@@ -1,22 +1,12 @@
-<p align="center">
-  <img src="evidence/submission/logo-512.png" width="112" height="112" alt="Logo Pegang">
-</p>
+<p align="center"><img src="evidence/submission/logo-512.png" width="112" height="112" alt="Logo Pegang"></p>
 
 <h1 align="center">Pegang</h1>
 
-<p align="center">
-  <b>The agent for people who already hold.</b><br>
-  <i>Ejen untuk orang yang sudah memegang.</i>
-</p>
+<p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Status aplikasi hidup"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, trek Agentic Stock Finance"></p>
 
-<p align="center">
-  <a href="https://pegang.sasateguh.com">Aplikasi</a> ·
-  <a href="https://pegang.sasateguh.com/skill.md">skill.md</a> ·
-  <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> ·
-  <a href="docs/ARCHITECTURE.md">Seni bina</a> ·
-  <a href="docs/SECURITY.md">Keselamatan</a> ·
-  <a href="README.md">English</a>
-</p>
+<p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
+<a href="https://pegang.sasateguh.com">Aplikasi</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#mula-pantas">Mula pantas</a> · <a href="https://pegang.sasateguh.com/skill.md">Kemahiran ejen</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Seni bina</a> · <a href="docs/SECURITY.md">Keselamatan</a> · <a href="README.md">English</a><br>
+Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Dompet di Base memegang saham bertoken Coinbase seperti NVDAc, AAPLc dan TSLAc. Bila syarikat membayar dividen, token
 itu tidak menghantar wang tunai: pengganda (multiplier) naik, jadi setiap token mewakili sedikit lebih banyak saham. Tiada apa-apa
@@ -29,7 +19,19 @@ sampai melalui pengganda, dan harga kolam di sebelah harga rujukan. Setiap angka
 
 Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Finance.
 
-![Halaman utama Pegang](evidence/submission/01-home.png)
+![Halaman utama Pegang di laman hidup, desktop](evidence/submission/01-home.png)
+
+## Juri dalam 2 minit
+
+| Kriteria | Di mana melihatnya |
+| --- | --- |
+| **Traction, 50 %**: penggunaan sebenar, disahkan onchain | Belum ada traction onchain: kontrak `PegangAgent` dan `PegangPass` belum dipasang di Base mainnet, jadi tiada pas, notis atau resit di rantaian untuk dikira. Lihat [Had](#had). Yang berjalan hari ini membaca Base mainnet: buka mana-mana dompet pemegang di [aplikasi hidup](https://pegang.sasateguh.com). |
+| **Product, 25 %**: kegunaan, kreativiti, pelaksanaan | [Dompet pemegang sebenar](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (skrin di bawah), [halaman token NVDAc](https://pegang.sasateguh.com/t/NVDAc), [notis ejen](https://pegang.sasateguh.com/feed), API baca sahaja untuk ejen lain ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), dan [Ujian dan angka](#ujian-dan-angka). |
+| **Build in public, 25 %**: pos kemajuan bertarikh dan pertumbuhan komuniti | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), satu baris bertarikh bagi setiap langkah binaan sejak 15 November 2026, dan sejarah komit. Draf pos kemajuan, setiap satu dengan ukuran di sebalik angkanya, ada dalam [`docs/bip/`](docs/bip/). README ini tidak memautkan sebarang pos yang diterbitkan dan tidak mendakwa angka komuniti. |
+
+Untuk menjalankannya sendiri, lihat [Mula pantas](#mula-pantas): satu arahan dari klon baharu.
+
+<p align="center"><img src="evidence/submission/02-wallet.png" width="620" alt="Halaman dompet di laman hidup, desktop: satu pegangan NVDAc dengan unit token, unit setara saham, nilai, unit dari peristiwa dividen dan kolam berbanding harga rujukan, setiap satu dengan blok Base"> <img src="evidence/submission/06-wallet-iphone13.png" width="182" alt="Halaman dompet yang sama di iPhone 13 (WebKit)"></p>
 
 ## Apa yang berfungsi hari ini
 
@@ -41,12 +43,31 @@ Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Fina
 - **Laporan mingguan** (`/weekly`): dibina setiap Isnin dari detik harga hujung minggu sebelumnya.
 - **Tanya Pegang** (`/ask`): soalan dalam bahasa biasa tentang pengganda, agihan dan jurang kolam, dijawab dari data laman
   ini sendiri. Ia tidak menjawab soalan nasihat, ramalan harga, cukai atau undang-undang.
-- **Untuk ejen lain**: API JSON baca sahaja di bawah `/v1`, diterangkan dalam `/openapi.json` dan `/skill.md`.
+- **Untuk ejen lain**: API JSON baca sahaja di bawah `/v1`, diterangkan dalam https://pegang.sasateguh.com/openapi.json dan
+  https://pegang.sasateguh.com/skill.md.
 - **Bahasa Inggeris dan Bahasa Melayu** di seluruh aplikasi; semua teks antara muka dalam `config/i18n/`.
 
 Sudah dibina dan diuji tetapi dimatikan sehingga kontrak berada di Base mainnet (`config/flags.json`): Holder Pass, peti masuk
 pemegang dengan taklimat peribadi, dan resit dividen. Sehingga itu `/pass` menunjukkan pratonton kad kongsi dengan simbol contoh,
 tanpa alamat dan tanpa nombor pas.
+
+## Mula pantas
+
+Anda perlukan Node.js 22 atau lebih baharu (dengan corepack, yang datang bersama Node) dan akses internet, kerana ejen membaca Base
+melalui titik RPC awam.
+
+```bash
+git clone https://github.com/aimanmalib/pegang.git
+cd pegang
+bash scripts/start-local.sh
+```
+
+Skrip ini memasang kebergantungan yang dikunci, membina aplikasi web dan API, kemudian menghidupkan ejen dan proses web/API
+bersama. Buka http://127.0.0.1:8080 selepas http://127.0.0.1:8080/api/health menjawab `{"status":"ok",…}`; letak `PORT=3000` di
+depan arahan untuk port lain, dan Ctrl-C menghentikan kedua-duanya. Pada 29 November 2026 arahan ini dijalankan dari `git archive`
+repositori yang bersih: semakan kesihatan, halaman utama, halaman dompet dan halaman kemahiran ejen masing-masing menjawab HTTP 200
+dalam masa dua minit selepas arahan bermula (termasuk pemasangan dan binaan), dan ejen sudah membaca senarai token dalam setengah
+minit berikutnya.
 
 ## Cara ia berfungsi
 
@@ -73,16 +94,20 @@ tempatan. Bahagian ini akan menyenaraikan alamat dan pautan pengesahan Sourcify 
 
 ## Ujian dan angka
 
-| Apa | Arahan |
-| --- | --- |
-| Kontrak (unit, fuzz, invarian) | `cd contracts && forge test` |
-| API dan enjin | `pnpm --filter api exec vitest run` |
-| Aplikasi web | `pnpm --filter web exec vitest run` |
-| Semakan pelayar, desktop dan WebKit iPhone 13 | `python3 e2e/web_shots.py <folder>` |
-| Gerbang penuh repositori | `bash scripts/gerbang-ujian.sh` |
+Kiraan dari gerbang penuh repositori (`bash scripts/gerbang-ujian.sh`) di Depot CI, larian `zmgj7ckw7w`, 29 November 2026. Semua
+ujian berjalan luar talian atas rakaman data.
+
+| Apa | Arahan | Keputusan, 29 Nov 2026 |
+| --- | --- | --- |
+| Lint dan semakan jenis | `pnpm lint`, `pnpm typecheck` | lulus |
+| Ujian unit API, enjin dan pelayan web | `pnpm --filter api test` | 264 ujian dalam 27 fail, semua lulus |
+| Semakan repositori (config, i18n, frasa terlarang) | `pnpm test` | 50 ujian dalam 9 fail, semua lulus |
+| Main semula spike data dan skrip build in public | `pnpm test:spike`, `pnpm test:bip` | 5 dan 4 ujian, semua lulus |
+| Kontrak (unit, fuzz, invarian) | `cd contracts && forge test` | 72 ujian dalam 7 suite, semua lulus; liputan baris 100.00 % bagi `contracts/src` |
+| Semakan pelayar, desktop dan WebKit iPhone 13 | `python3 e2e/web_shots.py <folder>` | bukan dalam gerbang: ia perlukan pelayar dan laman yang berjalan |
 
 Angka yang diukur ada dalam [`docs/MEASURED.md`](docs/MEASURED.md), dijana oleh `scripts/measure/`. Carian dompet sejuk melalui laman
-awam, bagi dompet yang memegang 3 token atau lebih, mempunyai p95 2.94 s berbanding sasaran 4 s.
+awam, bagi dompet yang memegang 3 token atau lebih, mencatat p95 2.94 s berbanding sasaran 4 s (18 carian, diukur 16 November 2026).
 
 ## Had
 
@@ -112,3 +137,9 @@ Coinbase hanya tersedia untuk orang dalam bidang kuasa yang layak di luar Amerik
 
 Kontrak dalam `contracts/` akan dikeluarkan di bawah lesen MIT. Selebihnya: hak cipta terpelihara, sehingga pemilik memutuskan
 sebaliknya.
+
+## Work with Sasa Teguh
+
+I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Malaysia that builds websites found on Google and in AI answers, and sets up systems like this one for businesses.
+
+[Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)

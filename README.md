@@ -1,22 +1,12 @@
-<p align="center">
-  <img src="evidence/submission/logo-512.png" width="112" height="112" alt="Pegang logo">
-</p>
+<p align="center"><img src="evidence/submission/logo-512.png" width="112" height="112" alt="Pegang logo"></p>
 
 <h1 align="center">Pegang</h1>
 
-<p align="center">
-  <b>The agent for people who already hold.</b><br>
-  <i>Ejen untuk orang yang sudah memegang.</i>
-</p>
+<p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Live app status"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, Agentic Stock Finance track"></p>
 
-<p align="center">
-  <a href="https://pegang.sasateguh.com">Live app</a> ·
-  <a href="https://pegang.sasateguh.com/skill.md">skill.md</a> ·
-  <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="docs/SECURITY.md">Security</a> ·
-  <a href="README.ms.md">Bahasa Melayu</a>
-</p>
+<p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
+<a href="https://pegang.sasateguh.com">Live app</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#quick-start">Quick start</a> · <a href="https://pegang.sasateguh.com/skill.md">Agent skill</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY.md">Security</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Wallets on Base hold Coinbase tokenized stocks such as NVDAc, AAPLc and TSLAc. When a company pays a dividend, the
 token does not send cash: its multiplier goes up, so each token stands for a little more of a share. Nothing arrives in the wallet
@@ -30,7 +20,19 @@ from.
 
 Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance track.
 
-![Pegang home page](evidence/submission/01-home.png)
+![Pegang home page on the live site, desktop](evidence/submission/01-home.png)
+
+## Judges in 2 minutes
+
+| Criterion | Where to see it |
+| --- | --- |
+| **Traction, 50 %**: real usage, verified onchain | No onchain traction yet: the `PegangAgent` and `PegangPass` contracts are not deployed to Base mainnet, so there are no passes, notices or receipts on chain to count. See [Limitations](#limitations). What runs today reads Base mainnet: open any holder wallet on the [live app](https://pegang.sasateguh.com). |
+| **Product, 25 %**: utility, creativity, execution | [A real holder wallet](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (screens below), [NVDAc token page](https://pegang.sasateguh.com/t/NVDAc), [agent notices](https://pegang.sasateguh.com/feed), the read-only API for other agents ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), and [Tests and numbers](#tests-and-numbers). |
+| **Build in public, 25 %**: dated progress posts and community growth | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), one dated line per build step since 15 November 2026, and the commit history. Drafts of the progress posts, each with the measurement behind its numbers, are in [`docs/bip/`](docs/bip/). This README links no published post and claims no community numbers. |
+
+To run it yourself, see [Quick start](#quick-start): one command from a fresh clone.
+
+<p align="center"><img src="evidence/submission/02-wallet.png" width="620" alt="Wallet page on the live site, desktop: one NVDAc holding with token units, share-equivalent units, value, units from dividend events and the pool against the reference price, each with its Base block"> <img src="evidence/submission/06-wallet-iphone13.png" width="182" alt="The same wallet page on an iPhone 13 (WebKit)"></p>
 
 ## What works today
 
@@ -42,12 +44,30 @@ Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance trac
 - **Weekly report** (`/weekly`): built every Monday from the price ticks of the weekend before.
 - **Tanya Pegang** (`/ask`): questions in plain language about the multiplier, distributions and the pool gap, answered from
   the site's own data. It does not answer advice, price prediction, tax or legal questions.
-- **For agents**: a read-only JSON API under `/v1`, described in `/openapi.json` and `/skill.md`.
+- **For agents**: a read-only JSON API under `/v1`, described in https://pegang.sasateguh.com/openapi.json and
+  https://pegang.sasateguh.com/skill.md.
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
 
 Built and tested but switched off until the contracts are on Base mainnet (`config/flags.json`): the Holder Pass, the holder inbox
 with personal briefings, and dividend receipts. Until then `/pass` shows a preview of the share card with example symbols, no
 address and no pass number.
+
+## Quick start
+
+You need Node.js 22 or newer (with corepack, which ships with Node) and internet access, because the agent reads Base through public
+RPC endpoints.
+
+```bash
+git clone https://github.com/aimanmalib/pegang.git
+cd pegang
+bash scripts/start-local.sh
+```
+
+The script installs the locked dependencies, builds the web app and the API, then starts the agent and the web/API process
+together. Open http://127.0.0.1:8080 once http://127.0.0.1:8080/api/health answers `{"status":"ok",…}`; use `PORT=3000` before the
+command for another port, and Ctrl-C stops both. On 29 November 2026 this ran from a clean `git archive` of the repository: the
+health check, the home page, a wallet page and the agent skill page each answered HTTP 200 within two minutes of the command
+started (install and build included), and the agent had read the token list within half a minute more.
 
 ## How it works
 
@@ -73,16 +93,20 @@ This section will list the addresses and Sourcify verification links once they a
 
 ## Tests and numbers
 
-| What | Command |
-| --- | --- |
-| Contracts (unit, fuzz, invariant) | `cd contracts && forge test` |
-| API and engine | `pnpm --filter api exec vitest run` |
-| Web app | `pnpm --filter web exec vitest run` |
-| Browser check, desktop and iPhone 13 WebKit | `python3 e2e/web_shots.py <out-dir>` |
-| Full repository gate | `bash scripts/gerbang-ujian.sh` |
+Counts from the full repository gate (`bash scripts/gerbang-ujian.sh`) on Depot CI, run `zmgj7ckw7w`, 29 November 2026. All tests run
+offline against recorded fixtures.
+
+| What | Command | Result, 29 Nov 2026 |
+| --- | --- | --- |
+| Lint and typecheck | `pnpm lint`, `pnpm typecheck` | pass |
+| API, engine and web server unit tests | `pnpm --filter api test` | 264 tests in 27 files, all pass |
+| Repository checks (config, i18n, forbidden phrases) | `pnpm test` | 50 tests in 9 files, all pass |
+| Data spike replay and build-in-public scripts | `pnpm test:spike`, `pnpm test:bip` | 5 and 4 tests, all pass |
+| Contracts (unit, fuzz, invariant) | `cd contracts && forge test` | 72 tests in 7 suites, all pass; 100.00 % line coverage of `contracts/src` |
+| Browser check, desktop and iPhone 13 WebKit | `python3 e2e/web_shots.py <out-dir>` | not in the gate: it needs a browser and a running site |
 
 Measured numbers live in [`docs/MEASURED.md`](docs/MEASURED.md), generated by `scripts/measure/`. The cold wallet lookup through the
-public site, for wallets holding 3 or more tokens, has a p95 of 2.94 s against a 4 s target.
+public site, for wallets holding 3 or more tokens, had a p95 of 2.94 s against a 4 s target (18 lookups, measured 16 November 2026).
 
 ## Limitations
 
@@ -124,3 +148,9 @@ in eligible jurisdictions outside the United States.
 
 The contracts in `contracts/` will be released under the MIT license. Everything else: all rights reserved, until the owner decides
 otherwise.
+
+## Work with Sasa Teguh
+
+I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Malaysia that builds websites found on Google and in AI answers, and sets up systems like this one for businesses.
+
+[Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)

@@ -1,4 +1,5 @@
-"""Submission images for evidence/submission/: the logo rendered to 512 px PNG, and five 1920x1080 screenshots of the live site.
+"""Submission images for evidence/submission/: the logo rendered to 512 px PNG, five 1920x1080 screenshots of the live site
+(Chromium), and the wallet page on an iPhone 13 (WebKit, 390 px viewport at 3x).
 
 Usage (host): ujian-pelayar.sh python3 scripts/hantar/shots.py [base-url]   (default https://pegang.sasateguh.com)
 The wallet is a public holder address already used by e2e/web_shots.py; the app shows it shortened.
@@ -19,6 +20,16 @@ PAGES = [
     ("04-feed.png", "/feed"),
     ("05-docs.png", "/docs"),
 ]
+PHONE = [("06-wallet-iphone13.png", f"/w/{WALLET}")]
+
+
+def capture(page, errors: list[str], shots: list[tuple[str, str]]) -> None:
+    page.on("console", lambda m: errors.append(f"{page.url}: {m.text}") if m.type == "error" else None)
+    for name, path in shots:
+        page.goto(BASE + path, wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        page.screenshot(path=str(IMG / name))
+        print(name, page.title())
 
 
 def main() -> int:
@@ -29,14 +40,11 @@ def main() -> int:
         logo.set_content(f"<html><body style='margin:0'>{(IMG / 'logo.svg').read_text()}</body></html>")
         logo.locator("svg").screenshot(path=str(IMG / "logo-512.png"), omit_background=True)
         ctx = b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=4 / 3, locale="en-US")
-        page = ctx.new_page()
-        page.on("console", lambda m: errors.append(f"{page.url}: {m.text}") if m.type == "error" else None)
-        for name, path in PAGES:
-            page.goto(BASE + path, wait_until="networkidle")
-            page.evaluate("document.fonts.ready")
-            page.screenshot(path=str(IMG / name))
-            print(name, page.title())
+        capture(ctx.new_page(), errors, PAGES)
         b.close()
+        w = p.webkit.launch()
+        capture(w.new_context(**p.devices["iPhone 13"], locale="en-US").new_page(), errors, PHONE)
+        w.close()
     for e in errors:
         print("console error:", e)
     return 1 if errors else 0
