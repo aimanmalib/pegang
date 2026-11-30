@@ -16,6 +16,23 @@
 - [ ] **The owner presses Submit personally, by hand.** No form automation, nobody submits on the owner's behalf.
 - [ ] After Submit: the entry status is set to `dihantar` with the project page URL.
 
+## README check (30 November 2026, README at c522044)
+
+- **How:** the repository is private, so the README was checked through the HTML that GitHub renders
+  (`gh api -H 'Accept: application/vnd.github.html+json'`) for `README.md` and `README.ms.md`.
+- **Images:** 7 in each README (logo, 2 badges, 3 product screens, architecture diagram). Every relative image is in
+  `git ls-tree HEAD`; both badges return HTTP 200 from shields.io.
+- **Links:** 14 section links in `README.md` and 14 in `README.ms.md`, all match a heading. Every relative file link is
+  tracked. Every `https://` link returns HTTP 200 (live app, wallet, token, feed, `skill.md`, `openapi.json`, Sasa Teguh
+  and builder pages).
+- **Render:** the API HTML with images from a clean `git archive`, in Chromium at 1280 px and WebKit iPhone 13: no broken
+  image (smallest `naturalWidth` 76 px), no sideways scroll (`scrollWidth` equals `clientWidth`, 1280 and 390).
+- **Numbers still true:** `forge test` on the host gives 72 tests passed in 7 suites; p95 2.94 s matches `docs/MEASURED.md`;
+  no code commit since the Depot run that gave the other test counts.
+- **Internal notes:** `git ls-files` lists none of the owner's internal notes; nothing to move.
+- **Remaining:** GitHub public page capture (Chromium + WebKit) runs after the owner makes the repo public; until then
+  checked through the API render.
+
 ---
 
 ## Project name
