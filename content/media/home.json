@@ -1,0 +1,8 @@
+{
+  "$comment": "Home page media (ADR 0026). wallet = the public holder whose wallet page is captured for the phone frame (a recorded NVDAc holder, also used by the browser test). scripts/media/home-media.py rewrites captured, base_url and the files under apps/web/src/media/; clip stays null until the v2 demo clip exists (the video slot is hidden while it is null). max_kb = byte budget per image.",
+  "wallet": "0x8e740d5fa742b763cd82159894b9919ed57e4f70",
+  "max_kb": 300,
+  "captured": "2026-12-03T07:12:08Z",
+  "base_url": "https://pegang.sasateguh.com",
+  "clip": null
+}

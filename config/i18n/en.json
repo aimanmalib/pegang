@@ -101,7 +101,34 @@
     "proofRecorded": "Recorded by Pegang",
     "proofEffective": "Took effect",
     "proofLead": "{h} h {m} min",
-    "proofLink": "Open notice {id}"
+    "proofLink": "Open notice {id}",
+    "phoneTitle": "A wallet page, as a phone shows it",
+    "phoneCaption": "The wallet page for {address}, captured {date} from this site.",
+    "phoneAlt": "Screenshot of the Pegang wallet page for {address} on a phone",
+    "phoneOpen": "Open this wallet page",
+    "cardTitle": "What a shared link shows",
+    "cardCaption": "The preview card a Pegang link shows in chats and posts, rendered by Pegang itself.",
+    "cardAlt": "Pegang link preview card with the site title and the short disclaimer",
+    "clipLabel": "Pegang demo clip",
+    "notTitle": "What Pegang does not do",
+    "not": {
+      "trade": "It does not trade, swap or route orders, and it links to no trading venue.",
+      "custody": "It never holds tokens or funds. Looking up a wallet needs no connection and no signature.",
+      "advice": "It does not say whether to buy, sell or hold, and it does not predict prices.",
+      "token": "It has no token and sells nothing.",
+      "affiliation": "It is not affiliated with Coinbase, Base or any company whose stock is referenced."
+    },
+    "faqTitle": "Questions",
+    "faq": {
+      "sourceQ": "Where do the numbers come from?",
+      "sourceA": "Balances and multipliers are read from Base at a stated block. Pool prices come from GeckoTerminal and reference prices from the Coinbase tokenized stocks API. Every figure opens a note with its source.",
+      "unitsQ": "What is a share-equivalent unit?",
+      "unitsA": "Token units × the current multiplier. When a distribution is reflected by raising the multiplier, the same tokens count for more units.",
+      "connectQ": "Do I need to connect a wallet?",
+      "connectA": "No. Paste any public address on Base. The wallet page only reads public chain data.",
+      "apiQ": "Can an agent or app use the same data?",
+      "apiA": "Yes. The same read-only data is available as JSON under /v1, open to any origin, with an OpenAPI file and an agent skill on the API page."
+    }
   },
   "wallet": {
     "title": "Wallet {address}",

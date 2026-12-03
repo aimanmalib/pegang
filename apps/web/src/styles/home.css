@@ -1,0 +1,156 @@
+/* Home page media (H4, ADR 0026). Colours, faces and spaces come from tokens.css. No filter, no backdrop-filter, no perspective. */
+
+.wordmark .mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  margin-inline-end: var(--space-2);
+  color: var(--green);
+}
+
+/* Phone first: title, the lookup form, then the real wallet page, then the lead. DOM order stays title, lead, form, figure. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "form" "shot" "lead";
+  column-gap: var(--space-6);
+}
+.hero > h1 {
+  grid-area: title;
+}
+.hero > .lead {
+  grid-area: lead;
+  margin-block-start: var(--space-4);
+}
+.hero > .lookup {
+  grid-area: form;
+}
+.hero-shot {
+  grid-area: shot;
+  position: relative;
+  min-width: 0;
+  margin: var(--space-5) 0 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+.phone {
+  position: relative;
+  display: block;
+  width: min(72vw, 17.5rem);
+  height: auto;
+  aspect-ratio: 312 / 622;
+}
+.phone-body {
+  fill: var(--ink);
+}
+.phone-edge {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+}
+.phone-key {
+  fill: var(--ink-soft);
+}
+.phone-island {
+  fill: var(--ink);
+}
+.hero-shot figcaption,
+.share-card figcaption {
+  max-width: 34ch;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hero-shot figcaption a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.home-clip {
+  margin: var(--space-5) 0;
+}
+.home-clip video {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+}
+
+.share-card {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.share-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.share-card figcaption {
+  max-width: var(--measure);
+  text-align: start;
+}
+
+.not-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.not-list li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  max-width: var(--measure);
+}
+
+.faq {
+  max-width: 48rem;
+  margin-block-end: var(--space-6);
+}
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+.faq details:first-of-type {
+  border-top: 1px solid var(--rule);
+}
+.faq summary {
+  display: list-item;
+  min-height: var(--tap);
+  padding-block: var(--space-3);
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq summary:hover {
+  color: var(--green-ink);
+}
+.faq details p {
+  margin-block: 0 var(--space-4);
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-areas: ". shot" "title shot" "lead shot" "form shot" ". shot";
+    grid-template-rows: 1fr auto auto auto 1fr;
+  }
+  .hero > .lead {
+    margin-block-start: 0;
+  }
+  .hero-shot {
+    margin: 0;
+  }
+  .phone {
+    width: 17.5rem;
+  }
+}

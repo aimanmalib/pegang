@@ -8,6 +8,7 @@ import { navigate } from "../router";
 import { useUi } from "../ui";
 import { Guilloche } from "../components/Guilloche";
 import { Proof } from "../components/Proof";
+import { HeroShot, HomeClip, HomeReference } from "./HomeMedia";
 
 export function Home() {
   const { t, lang, meta } = useUi();
@@ -57,7 +58,10 @@ export function Home() {
             </p>
           ) : null}
         </form>
+        <HeroShot />
       </section>
+
+      <HomeClip />
 
       <section className="facts" aria-label={t.stats.title}>
         <div className="fact">
@@ -109,6 +113,8 @@ export function Home() {
           </article>
         </div>
       </section>
+
+      <HomeReference />
     </>
   );
 }

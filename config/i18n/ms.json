@@ -101,7 +101,34 @@
     "proofRecorded": "Direkod oleh Pegang",
     "proofEffective": "Berkuat kuasa",
     "proofLead": "{h} j {m} min",
-    "proofLink": "Buka notis {id}"
+    "proofLink": "Buka notis {id}",
+    "phoneTitle": "Halaman dompet, seperti di telefon",
+    "phoneCaption": "Halaman dompet untuk {address}, ditangkap {date} dari laman ini.",
+    "phoneAlt": "Tangkapan skrin halaman dompet Pegang untuk {address} di telefon",
+    "phoneOpen": "Buka halaman dompet ini",
+    "cardTitle": "Apa yang pautan dikongsi tunjukkan",
+    "cardCaption": "Kad pratonton yang ditunjukkan pautan Pegang dalam sembang dan pos, dilukis oleh Pegang sendiri.",
+    "cardAlt": "Kad pratonton pautan Pegang dengan tajuk laman dan penafian ringkas",
+    "clipLabel": "Klip demo Pegang",
+    "notTitle": "Apa yang Pegang tidak buat",
+    "not": {
+      "trade": "Ia tidak berdagang, menukar atau menghala pesanan, dan tidak memaut ke mana-mana tempat dagangan.",
+      "custody": "Ia tidak pernah memegang token atau dana. Melihat dompet tidak perlu sambungan dan tidak perlu tandatangan.",
+      "advice": "Ia tidak menyatakan sama ada untuk membeli, menjual atau memegang, dan tidak meramal harga.",
+      "token": "Ia tiada token dan tidak menjual apa-apa.",
+      "affiliation": "Ia tidak bergabung dengan Coinbase, Base atau mana-mana syarikat yang sahamnya dirujuk."
+    },
+    "faqTitle": "Soalan",
+    "faq": {
+      "sourceQ": "Dari mana datangnya angka-angka ini?",
+      "sourceA": "Baki dan multiplier dibaca dari Base pada blok yang dinyatakan. Harga kolam datang dari GeckoTerminal dan harga rujukan dari API saham bertoken Coinbase. Setiap angka membuka nota dengan sumbernya.",
+      "unitsQ": "Apa itu unit setara saham?",
+      "unitsA": "Unit token × multiplier semasa. Bila agihan dicerminkan dengan menaikkan multiplier, token yang sama dikira sebagai lebih banyak unit.",
+      "connectQ": "Perlukah saya menyambung dompet?",
+      "connectA": "Tidak. Tampal mana-mana alamat awam di Base. Halaman dompet hanya membaca data rantaian awam.",
+      "apiQ": "Bolehkah ejen atau aplikasi menggunakan data yang sama?",
+      "apiA": "Boleh. Data baca-sahaja yang sama tersedia sebagai JSON di bawah /v1, terbuka kepada mana-mana asal, dengan fail OpenAPI dan kemahiran ejen di halaman API."
+    }
   },
   "wallet": {
     "title": "Dompet {address}",

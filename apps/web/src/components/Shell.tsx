@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "../router";
 import { useUi } from "../ui";
 import { Guilloche } from "./Guilloche";
+import { Mark } from "./Mark";
 
 const NAV = [
   ["/tokens", "tokens"],
@@ -23,6 +24,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
       <header className="hdr">
         <div className="hdr-row wrap">
           <Link to="/" className="wordmark">
+            <Mark className="mark" />
             {t.app.name}
           </Link>
           <button type="button" className="lang" onClick={() => setLang(lang === "en" ? "ms" : "en")} lang={lang === "en" ? "ms" : "en"}>
