@@ -31,7 +31,7 @@ describe("submission form draft", () => {
   it("every slot is a bip measure or a declared submission-day value", () => {
     const bip = readJson<{ measures: Record<string, unknown> }>("config/bip.json");
     const known = new Set([...Object.keys(bip.measures), ...submissionDaySlots]);
-    const slots = [...borang.matchAll(/\{([a-z0-9_]+)\}/g)].map((m) => m[1]);
+    const slots = [...borang.matchAll(/\{([a-z0-9_]+)\}/g)].map((m) => m[1] ?? "");
     expect(slots.length).toBeGreaterThan(0);
     for (const s of slots) expect(known.has(s), `unknown slot {${s}}`).toBe(true);
   });
