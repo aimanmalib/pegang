@@ -19,6 +19,19 @@ describe("config shape", () => {
     }
   });
 
+  it("bip v2 has one entry per day from dailyFrom to the last dated post, each listing the required tags", () => {
+    const bip = readJson<{ dailyFrom: string; rules: { requiredTags: string[] }; posts: { date: string | null; tags?: string[] }[] }>(
+      "config/bip.json",
+    );
+    const daily = bip.posts.filter((p) => p.date !== null && p.date >= bip.dailyFrom);
+    const dates = daily.map((p) => p.date as string).sort();
+    expect(dates[0]).toBe(bip.dailyFrom);
+    const span = (Date.parse(dates[dates.length - 1] as string) - Date.parse(bip.dailyFrom)) / 86_400_000 + 1;
+    expect(new Set(dates).size).toBe(span);
+    expect(dates.length).toBe(span);
+    for (const p of daily) expect(p.tags ?? [], p.date ?? "").toEqual(expect.arrayContaining(bip.rules.requiredTags));
+  });
+
   it("limits has a numeric dividend classification threshold", () => {
     const limits = readJson<{ engine: { dividend_like_max_pct: unknown } }>("config/limits.json");
     expect(typeof limits.engine.dividend_like_max_pct).toBe("number");

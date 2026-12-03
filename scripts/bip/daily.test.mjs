@@ -115,3 +115,9 @@ test('a value the service does not report holds the post instead of using an old
   assert.equal(post.ready, false);
   assert.ok(post.errors.includes('not measured: notices'));
 });
+
+test('a tag listed on the schedule entry is required as well as the rule tags', () => {
+  const text = 'Day 20. A fact. @buildonbase #StocksMaxxing';
+  assert.ok(!check(text).some((e) => e.startsWith('missing tag')));
+  assert.ok(check(text, { tags: ['#Extra'] }).includes('missing tag #Extra'));
+});

@@ -41,12 +41,15 @@ export function closeTime(iso, timeZone, lang) {
   });
 }
 
+/** Sort key: the planned date, or a high key for undated (flag-gated) posts. */
+const planDate = (bip, p) => bip.posts.find((x) => x.n === p.n)?.date ?? '9999';
+
 export function render({ posts, apply, bip, t, released, now, today = null }) {
   const copyBlock = (text, id) =>
     `<div class="copy"><textarea id="${id}" readonly rows="${Math.min(10, Math.ceil(text.length / 32) + 1)}">${esc(text)}</textarea>` +
     `<button type="button" data-copy="${id}">${esc(t.copy)}</button> <small>${esc(fill(t.chars, { count: text.length }))}</small></div>`;
   const postHtml = [...posts]
-    .sort((a, b) => b.n - a.n) // newest first: the post for today sits at the top
+    .sort((a, b) => planDate(bip, b).localeCompare(planDate(bip, a)) || b.n - a.n) // newest date first; flag-gated (undated) posts on top
     .map((p) => {
       const plan = bip.posts.find((x) => x.n === p.n);
       const date = plan?.date ?? plan?.target;

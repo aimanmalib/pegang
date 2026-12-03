@@ -63,14 +63,14 @@ export function fillTemplate(tpl, values) {
 }
 
 /** All reasons a post may not go out; empty = ready. */
-export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {}, now }) {
+export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {}, now, tags = [] }) {
   const errors = [];
   for (const k of missing) errors.push(`not measured: ${k}`);
   if (/\{\w+\}/.test(text)) errors.push('unfilled placeholder');
   const len = xLength(text, rules);
   if (len > rules.maxChars) errors.push(`too long: ${len} > ${rules.maxChars}`);
   if (!text.startsWith(rules.dayPrefix)) errors.push(`must start with "${rules.dayPrefix}"`);
-  for (const tag of rules.requiredTags) if (!text.includes(tag)) errors.push(`missing tag ${tag}`);
+  for (const tag of new Set([...rules.requiredTags, ...tags])) if (!text.includes(tag)) errors.push(`missing tag ${tag}`);
   const lower = text.toLowerCase();
   for (const p of forbidden) if (lower.includes(p.toLowerCase())) errors.push(`forbidden phrase: ${p}`);
   for (const p of rules.claimPatterns) if (new RegExp(p, 'i').test(text)) errors.push(`claim pattern: ${p}`);
@@ -156,7 +156,7 @@ export async function buildPost({ date, n, now = Date.now(), fetchJson } = {}) {
   for (const [k, v] of Object.entries(measured)) values[k] = format(v.raw, v.format, ctx);
   const { text, missing } = fillTemplate(tpl, values);
   const measuredAt = Object.fromEntries(Object.entries(measured).map(([k, v]) => [k, v.measuredAt]));
-  const errors = checkPost(text, { rules: bip.rules, forbidden, missing, measuredAt, now });
+  const errors = checkPost(text, { rules: bip.rules, forbidden, missing, measuredAt, now, tags: entry.tags ?? [] });
   return { ...base, file, text, length: xLength(text, bip.rules), measured, ready: errors.length === 0, errors };
 }
 
