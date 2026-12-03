@@ -6,7 +6,7 @@ import { checkPost, formatFact, parsePost, resolvePath, type BipRules } from "./
 
 interface Bip {
   rules: BipRules;
-  posts: { n: number; target: string | null; topic: string }[];
+  posts: { n: number; date: string | null; topic: string }[];
 }
 
 const bip = readJson<Bip>("config/bip.json");
@@ -59,11 +59,16 @@ describe("post files", () => {
         expect(file).toBe(`${String(n).padStart(2, "0")}-${planned?.topic}.md`);
       });
 
+      // A template ({placeholder} numbers) gets its facts from the measurements taken on the day it is posted; its filled length
+      // is checked by scripts/bip/daily.test.mjs, so here only the tags and the day prefix apply.
+      const template = post.texts.some((t) => /\{\w+\}/.test(t));
+
       it("passes the post rules", () => {
-        expect(checkPost(post.texts, bip.rules)).toEqual([]);
+        const problems = checkPost(post.texts, bip.rules);
+        expect(template ? problems.filter((p) => !p.includes("characters")) : problems).toEqual([]);
       });
 
-      it("every listed fact appears in the post and matches its recorded source", () => {
+      it.skipIf(template)("every listed fact appears in the post and matches its recorded source", () => {
         expect(post.facts.length).toBeGreaterThan(0);
         const joined = post.texts.join("\n");
         for (const f of post.facts) {

@@ -7,14 +7,16 @@ describe("config shape", () => {
     for (const k of ["mint_ui", "notices_onchain", "telegram", "ask", "us_block_mint"]) expect(typeof flags[k]).toBe("boolean");
   });
 
-  it("bip lists posts numbered from 1 with ISO dates or null", () => {
-    const bip = readJson<{ posts: { n: number; target: string | null; topic: string }[] }>("config/bip.json");
+  it("bip v2 lists unique post numbers with ISO dates or null", () => {
+    const bip = readJson<{ version: number; posts: { n: number; date: string | null; topic: string }[] }>("config/bip.json");
+    expect(bip.version).toBe(2);
     expect(bip.posts.length).toBeGreaterThan(0);
-    bip.posts.forEach((p, i) => {
-      expect(p.n).toBe(i + 1);
-      expect(p.target === null || /^\d{4}-\d{2}-\d{2}$/.test(p.target)).toBe(true);
+    expect(new Set(bip.posts.map((p) => p.n)).size).toBe(bip.posts.length);
+    for (const p of bip.posts) {
+      expect(Number.isInteger(p.n) && p.n > 0).toBe(true);
+      expect(p.date === null || /^\d{4}-\d{2}-\d{2}$/.test(p.date)).toBe(true);
       expect(p.topic).toMatch(/^[a-z0-9-]+$/);
-    });
+    }
   });
 
   it("limits has a numeric dividend classification threshold", () => {
