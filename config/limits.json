@@ -116,6 +116,7 @@
     "source_explorer": "https://basescan.org",
     "engine_wait_s": 120,
     "public_url": "https://pegang.sasateguh.com",
+    "sitemap": { "$comment": "/sitemap.xml (H9): fixed pages first, then /t/<symbol>, /weekly/<date>, /n/<id> newest first; /w/* never listed. robots.txt points here.", "pages": ["/", "/tokens", "/feed", "/weekly", "/stats", "/about", "/docs", "/bankr"], "max_urls": 5000, "cache_control": "public, max-age=3600" },
     "share_intent": "https://x.com/intent/post",
     "og": {
       "$comment": "Site link preview (ADR 0023): the card every HTML page without its own tags points og:image at. image_path is served by the API; width/height are the card size in px; max_kb is the byte budget (WhatsApp shows no preview above 300 KB; a test measures it); cache_s is the image cache-control max-age. icon_sizes are the PNG sizes scripts/og/icons.mjs writes from apps/web/public/icon.svg.",

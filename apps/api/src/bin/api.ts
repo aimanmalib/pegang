@@ -23,12 +23,13 @@ import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.j
 import { openSessionDb } from "../inbox/session.js";
 import { attesterSigner } from "../receipt/attester.js";
 import { receiptDeps } from "../receipt/setup.js";
+import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
 import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
 import { legacyApiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
@@ -69,6 +70,7 @@ const app = await buildServer({
   webDist: process.env.PEGANG_WEB_DIST ? resolve(process.env.PEGANG_WEB_DIST) : null,
   pass: (mintAllowed) => passDeps(db, mintAllowed),
   shareIntent: limits.web.share_intent,
+  sitemap: limits.web.sitemap,
   og: { publicUrl: limits.web.public_url, text: ogText() },
   csp: cspHeader(limits.web.csp, [mainnet.rpc.primary]),
   inbox: (ip) =>

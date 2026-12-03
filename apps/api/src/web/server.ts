@@ -25,6 +25,7 @@ import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
 import { registerWeeklyRoutes, type WeeklyDeps } from "../weekly/routes.js";
 import { recordedCounts } from "./record.js";
+import { registerSitemapRoutes, type SitemapConfig } from "./sitemap.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -43,6 +44,8 @@ export interface WebDeps {
   nowS?: () => number;
   /** Pass routes (src/pass); given the per-request mint check built here. */
   pass?: ((mintAllowed: PassDeps["mintAllowed"]) => PassDeps) | undefined;
+  /** limits.json web.sitemap: /sitemap.xml and /robots.txt on the public origin (needs og.publicUrl). */
+  sitemap?: SitemapConfig | undefined;
   /** Link preview tags; site is the site card (web/site-card.ts), read from config when not given. */
   og?: { publicUrl: string; text: OgText; site?: SiteCardDeps };
   /** X post intent URL (limits.json web.share_intent). */
@@ -124,6 +127,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   const site = d.og ? (d.og.site ?? siteCardDeps(d.og.publicUrl)) : null;
   if (site) registerSiteCard(app, site);
+  if (d.og && d.sitemap) registerSitemapRoutes(app, { ...d.sitemap, db: d.db, publicUrl: d.og.publicUrl });
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText(), grouping: d.feedGroups });
 
   if (d.club) registerClubRoutes(app, d.club);
