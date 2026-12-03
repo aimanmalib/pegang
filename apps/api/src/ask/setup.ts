@@ -40,12 +40,13 @@ export function envChat(cfg: AskConfig, env: NodeJS.ProcessEnv = process.env): C
   return gatewayChat({ baseUrl, apiKey, model: cfg.model, timeoutS: cfg.timeout_s, maxTokens: cfg.max_answer_tokens });
 }
 
-export function answerDeps(cfg: AskConfig, chat: Chat, tools: Omit<ToolDeps, "kb" | "kbTop" | "maxChars">): AnswerDeps {
-  const forbidden = loadConfig<{ language: { forbiddenPhrases: string[] } }>("limits").language.forbiddenPhrases;
+export function answerDeps(cfg: AskConfig, chat: Chat, tools: Omit<ToolDeps, "kb" | "kbTop" | "maxChars" | "siteUrl">): AnswerDeps {
+  const limits = loadConfig<{ language: { forbiddenPhrases: string[] }; web: { public_url: string } }>("limits");
+  const forbidden = limits.language.forbiddenPhrases;
   return {
     guard: makeGuard(cfg.guard, cfg.ms_markers, forbidden, cfg.answer_guard),
     chat,
-    tools: { ...tools, kb: loadKb(join(contentDir(), "kb")), kbTop: cfg.kb_top, maxChars: cfg.tool_result_chars },
+    tools: { ...tools, kb: loadKb(join(contentDir(), "kb")), kbTop: cfg.kb_top, maxChars: cfg.tool_result_chars, siteUrl: new URL(limits.web.public_url).origin },
     texts: { en: askTexts("en"), ms: askTexts("ms") },
     maxRounds: cfg.max_tool_rounds,
     replace: cfg.answer_replace,

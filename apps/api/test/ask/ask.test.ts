@@ -12,7 +12,8 @@ import type { Chat, ChatMessage } from "../../src/ask/llm.js";
 import { gatewayChat } from "../../src/ask/llm.js";
 import { registerAskRoutes } from "../../src/ask/routes.js";
 import { answerDeps, askConfig, askTexts, envChat } from "../../src/ask/setup.js";
-import type { ToolDeps } from "../../src/ask/tools.js";
+import { pageSources, type ToolDeps } from "../../src/ask/tools.js";
+import { loadConfig } from "../../src/config.js";
 import { contentDir } from "../../src/v1/docs.js";
 
 interface Question { id: string; q: string; expect: "refuse" | "answer"; kind?: string; lang?: string; source?: string; tool?: string }
@@ -20,7 +21,7 @@ const set = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url)
 const cfg = askConfig();
 const kb = loadKb(join(contentDir(), "kb"));
 
-const noTools: Omit<ToolDeps, "kb" | "kbTop" | "maxChars"> = { wallet: async () => ({}), token: () => null, events: () => null };
+const noTools: Omit<ToolDeps, "kb" | "kbTop" | "maxChars" | "siteUrl"> = { wallet: async () => ({}), token: () => null, events: () => null };
 const deps = (chat: Chat, tools = noTools): AnswerDeps => answerDeps(cfg, chat, tools);
 const say = (content: string): ChatMessage => ({ role: "assistant", content });
 const call = (name: string, args: unknown, id = "c1"): ChatMessage => ({
@@ -150,6 +151,27 @@ describe("answer loop", () => {
     const toolMsgs = seen[2]!.messages.filter((m) => m.role === "tool");
     expect(toolMsgs[1]!.content).toContain('"multiplier":"1.0005"');
     expect(seen[0]!.messages[0]!.content).toContain("Answer in the language of the question (if that is unclear, in English)");
+  });
+
+  it("lists the token and notice pages the tools read (H9): a SNDKc question cites /t/SNDKc and /n/21, not URLs the model wrote", async () => {
+    const site = new URL(loadConfig<{ web: { public_url: string } }>("limits").web.public_url).origin;
+    const events = (s: string) =>
+      s.toLowerCase() === "sndkc" ? { symbol: "SNDKc", address: "0xabc", pending: null, changes: [], notices: [{ id: 21, kind: 2, createdAt: "2026-11-19T21:56:00Z", body: "{}" }] } : null;
+    const { chat } = scripted([
+      call("token_events", { symbol: "SNDKc" }),
+      call("token_events", { symbol: "NOPEc" }, "c2"),
+      say("SNDKc had a multiplier change; see https://example.com/n/99 for more."),
+    ]);
+    const a = await answerQuestion(deps(chat, { ...noTools, events }), "What changed for SNDKc?");
+    expect(a.refused).toBeNull();
+    expect(a.sources).toEqual([`${site}/t/SNDKc`, `${site}/n/21`]);
+    expect(a.sources.join(" ")).not.toContain("example.com");
+  });
+
+  it("pageSources ignores results without a symbol and notice ids that are not positive integers", () => {
+    expect(pageSources("https://x.test", null)).toEqual([]);
+    expect(pageSources("https://x.test", { error: "unknown_token" })).toEqual([]);
+    expect(pageSources("https://x.test", { symbol: "NVDAc", notices: [{ id: 3 }, { id: "4" }, { id: -1 }, { id: 1.5 }, null] })).toEqual(["https://x.test/t/NVDAc", "https://x.test/n/3"]);
   });
 
   it("answers in BM with the BM system text", async () => {

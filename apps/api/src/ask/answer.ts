@@ -1,5 +1,5 @@
 // One Tanya Pegang answer: guard first (no model call for refused questions), then the model with read-only tools for at
-// most max_tool_rounds rounds, then the forbidden-phrase check on the final text. Sources = URLs of snippets the model read.
+// most max_tool_rounds rounds, then the forbidden-phrase check on the final text. Sources = URLs of the snippets and the token and notice pages the tools read.
 import type { Lang } from "../config.js";
 import type { Guard, RefusalKind } from "./guard.js";
 import type { Chat, ChatMessage } from "./llm.js";

@@ -1,5 +1,7 @@
 // Read-only tools for Tanya Pegang (PRD 4.6.5): wallet_position, token_info, token_events, explain. Each returns JSON text
-// cut to a configured length; explain also reports the source URLs it returned so the answer can list them.
+// cut to a configured length plus the URLs of what it read: explain the snippet sources, token_info the token page
+// (/t/<symbol>), token_events the token page and each notice page (/n/<id>) in its result. The URLs come from the data the
+// tool returned, never from the model's text.
 import { isAddress } from "viem";
 import type { KbEntry } from "./kb.js";
 import { searchKb } from "./kb.js";
@@ -12,6 +14,8 @@ export interface ToolDeps {
   kb: KbEntry[];
   kbTop: number;
   maxChars: number;
+  /** Public site origin for the token and notice page URLs, without a trailing slash. */
+  siteUrl: string;
 }
 
 const obj = (props: Record<string, string>) => ({
@@ -37,6 +41,21 @@ const json = (v: unknown, max: number) => {
   return s.length > max ? `${s.slice(0, max)}…` : s;
 };
 
+const record = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" ? (v as Record<string, unknown>) : null);
+
+/** /t/<symbol> for a tool result that names a token, then /n/<id> for each notice id in it. */
+export function pageSources(siteUrl: string, result: unknown): string[] {
+  const r = record(result);
+  if (!r || typeof r.symbol !== "string" || r.symbol === "") return [];
+  const out = [`${siteUrl}/t/${encodeURIComponent(r.symbol)}`];
+  const notices = Array.isArray(r.notices) ? r.notices : [];
+  for (const n of notices) {
+    const id = record(n)?.id;
+    if (typeof id === "number" && Number.isInteger(id) && id > 0) out.push(`${siteUrl}/n/${id}`);
+  }
+  return out;
+}
+
 export async function runTool(d: ToolDeps, name: string, rawArgs: string): Promise<ToolOutcome> {
   let args: Record<string, unknown>;
   try {
@@ -53,9 +72,10 @@ export async function runTool(d: ToolDeps, name: string, rawArgs: string): Promi
         return { text: json(await d.wallet(a), d.maxChars), sources: [] };
       }
       case "token_info":
-        return { text: json(d.token(str("symbol")) ?? { error: "unknown_token" }, d.maxChars), sources: [] };
-      case "token_events":
-        return { text: json(d.events(str("symbol")) ?? { error: "unknown_token" }, d.maxChars), sources: [] };
+      case "token_events": {
+        const v = (name === "token_info" ? d.token : d.events)(str("symbol"));
+        return { text: json(v ?? { error: "unknown_token" }, d.maxChars), sources: pageSources(d.siteUrl, v) };
+      }
       case "explain": {
         const hits = searchKb(d.kb, str("topic"), d.kbTop);
         return { text: json(hits.map((h) => ({ title: h.title, source: h.source, text: h.body })), d.maxChars), sources: hits.map((h) => h.source) };
