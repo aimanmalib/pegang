@@ -1,5 +1,8 @@
 # Submission material: Stocks Maxxing Season
 
+> Superseded by [BORANG.md](BORANG.md) on 3 December 2026: this event takes an X post with a video plus a submission form,
+> not a Devpost page. Kept for history; do not paste from this file.
+
 > Shared template (D36). Copy field by field into the event form: https://www.base.org/stocksmaxxing
 > **Who writes the text is decided by `POLISI-AI.md` first.** Machine check: `semak_hantar` (limits, video, links, repo); the
 > limit for each field lives in the entry's `hantar.json`.
