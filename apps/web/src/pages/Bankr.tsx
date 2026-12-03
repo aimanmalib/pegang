@@ -38,7 +38,7 @@ export function Bankr() {
         {after}
       </p>
       <h2>{b.notTitle}</h2>
-      <ul>
+      <ul className="docs-steps">
         {b.not.map((s) => (
           <li key={s}>{s}</li>
         ))}
