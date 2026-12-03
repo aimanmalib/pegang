@@ -25,7 +25,7 @@ export function Docs() {
       <h1>{t.apiDocs.title}</h1>
       <p>{t.apiDocs.lead}</p>
       <ul className="docs-files">
-        {(["openapi", "skill", "feed"] as const).map((k) => (
+        {(["openapi", "skill", "bankr", "feed"] as const).map((k) => (
           <li key={k}>
             <a className="mono" href={t.apiDocs.files[k].href}>
               {t.apiDocs.files[k].href}

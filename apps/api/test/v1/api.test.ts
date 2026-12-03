@@ -190,4 +190,30 @@ describe("API documents", () => {
     }
     expect(contentDir()).toMatch(/content$/);
   });
+
+  it("serves the Bankr skill read-only: every route it names is a GET in openapi.json, nothing else", async () => {
+    const app = await server();
+    const res = await app.inject({ url: "/bankr/SKILL.md" });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain("text/markdown");
+    expect(res.headers["access-control-allow-origin"]).toBe("*");
+    const body = res.body;
+    expect(body).not.toMatch(/\{\{\w+\}\}/);
+    expect(body).toMatch(/^---\nname: pegang\ndescription: .+\n---\n/);
+    const doc = openApi("u", 1);
+    const named = [...body.matchAll(/`(GET|POST|PUT|PATCH|DELETE) (\/v1\/[^`?\s]*)/g)];
+    expect(named.length).toBeGreaterThan(0);
+    for (const [, method, path] of named) {
+      expect(method).toBe("GET");
+      const spec = path!.replace(/<[^>]+>/g, "{}");
+      const match = Object.keys(doc.paths).find((p) => p.replace(/\{[^}]+\}/g, "{}") === spec);
+      expect(match, path).toBeDefined();
+      expect(doc.paths[match!]!.get, path).toBeDefined();
+    }
+    // Every GET route of the public API is covered, so the skill does not drift behind openapi.json.
+    const gets = Object.entries(doc.paths).filter(([, m]) => m.get).map(([p]) => p.replace(/\{[^}]+\}/g, "{}"));
+    const covered = new Set(named.map(([, , p]) => p!.replace(/<[^>]+>/g, "{}")));
+    expect([...covered].sort()).toEqual(gets.sort());
+    expect(body).not.toMatch(/\/v1\/(receipt|ask)\b|\b(private key|api key:|0x[0-9a-fA-F]{64})/i);
+  });
 });

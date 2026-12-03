@@ -54,7 +54,7 @@ export interface WebDeps {
   /** POST /v1/receipt (src/receipt): needs the inbox session; registered only while flags.receipts is on. */
   receipt?: ReceiptDeps | undefined;
   /** Public read API (src/v1): limits and the two API documents; the client IP, clock and DB come from here. */
-  v1?: Pick<V1Deps, "limits" | "openapi" | "skill"> | undefined;
+  v1?: Pick<V1Deps, "limits" | "openapi" | "skill" | "bankrSkill"> | undefined;
   /** Club page data (src/club): GET /api/c/<symbol>. */
   club?: ClubDeps | undefined;
   /** Weekly reports (src/weekly): /weekly/<date>.json, /api/weekly, /api/weekly/<date>. */

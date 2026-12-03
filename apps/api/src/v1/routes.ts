@@ -1,5 +1,5 @@
 // Public read API (PRD 4.7): GET /v1/tokens, /v1/token/<symbol|address>, /v1/multiplier/<symbol>, /v1/notices?since=<id>,
-// plus /openapi.json and /skill.md. GET /v1/* answers any origin (CORS) and is limited per client IP per minute; the hook
+// plus /openapi.json, /skill.md and /bankr/SKILL.md. GET /v1/* answers any origin (CORS) and is limited per client IP per minute; the hook
 // covers the /v1 GET routes registered elsewhere too (/v1/wallet, /v1/stats). POST /v1/receipt stays same-origin.
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Db } from "../engine/db.js";
@@ -22,6 +22,7 @@ export interface V1Deps {
   explorer: string;
   openapi: () => unknown;
   skill: () => string;
+  bankrSkill: () => string;
 }
 
 const isV1Get = (req: FastifyRequest) => (req.method === "GET" || req.method === "HEAD") && req.url.startsWith("/v1/");
@@ -61,7 +62,10 @@ export function registerV1Routes(app: FastifyInstance, d: V1Deps): void {
 
   app.get("/openapi.json", async (_req, reply) => reply.header("access-control-allow-origin", "*").send(d.openapi()));
 
-  app.get("/skill.md", async (_req, reply) =>
-    reply.header("access-control-allow-origin", "*").header("content-type", "text/markdown; charset=utf-8").send(d.skill()),
-  );
+  const markdown = (path: string, body: () => string) =>
+    app.get(path, async (_req, reply) =>
+      reply.header("access-control-allow-origin", "*").header("content-type", "text/markdown; charset=utf-8").send(body()),
+    );
+  markdown("/skill.md", d.skill);
+  markdown("/bankr/SKILL.md", d.bankrSkill);
 }

@@ -1,4 +1,4 @@
-// API documents (PRD 4.7): /openapi.json and /skill.md come from content/api/ and get the public URL, limits and contract
+// API documents (PRD 4.7): /openapi.json, /skill.md and /bankr/SKILL.md come from content/api/ and get the public URL, limits and contract
 // addresses filled in at start. The text lives in content/, not in code.
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -28,9 +28,17 @@ export function openApi(publicUrl: string, perMinute: number, dir = contentDir()
   return { ...doc, servers: [{ url: publicUrl }], "x-rate-limit": { per_ip_per_minute: perMinute } };
 }
 
+/** Agent documents built from the same values: the full skill and the read-only Bankr skill (PH 8.2 #7). */
+export const SKILL_FILES = {
+  skill: join("api", "skill.md"),
+  bankr: join("bankr", "pegang", "SKILL.md"),
+} as const;
+export type SkillFile = keyof typeof SKILL_FILES;
+
 /** Fills {{name}} slots; an unknown slot is an error so a typo in the template cannot reach the page. */
-export function skillMd(v: SkillValues, dir = contentDir()): string {
-  const template = readFileSync(join(dir, "api", "skill.md"), "utf8");
+export function skillMd(v: SkillValues, dir = contentDir(), file: SkillFile = "skill"): string {
+  const path = SKILL_FILES[file];
+  const template = readFileSync(join(dir, path), "utf8");
   const values: Record<string, string> = {
     publicUrl: v.publicUrl,
     chainId: String(v.chainId),
@@ -43,7 +51,7 @@ export function skillMd(v: SkillValues, dir = contentDir()): string {
   };
   return template.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => {
     const value = values[name];
-    if (value === undefined) throw new Error(`skill.md: unknown slot ${name}`);
+    if (value === undefined) throw new Error(`${path}: unknown slot ${name}`);
     return value;
   });
 }

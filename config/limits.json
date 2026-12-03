@@ -41,6 +41,7 @@
       "config/i18n/ms.json",
       "content/templates",
       "content/api",
+      "content/bankr",
       "content/kb",
       "docs/bip",
       "README.md",

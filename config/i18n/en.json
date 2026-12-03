@@ -422,6 +422,10 @@
       "feed": {
         "href": "/feed.json",
         "text": "Agent notices as a JSON Feed"
+      },
+      "bankr": {
+        "href": "/bankr",
+        "text": "Read-only skill for Bankr agents"
       }
     },
     "ops": {
@@ -434,6 +438,35 @@
       "createReceipts": "Dividend receipt vouchers for a signed-in pass holder. Same site only; the wallet sends the transaction itself."
     },
     "notDeployed": "Not deployed yet. GET /v1/stats answers live: false until it is."
+  },
+  "bankrPage": {
+    "title": "Pegang skill for Bankr agents",
+    "lead": "A read-only skill file that lets an agent built on Bankr, or any agent that loads Markdown skills, answer questions about Coinbase tokenized stocks on Base from the Pegang API. It reads only. It never signs or sends a transaction.",
+    "file": {
+      "href": "/bankr/SKILL.md",
+      "text": "The skill, in English, with the public URL and the request limit filled in"
+    },
+    "stepsTitle": "How to add it",
+    "steps": [
+      "Open the file above and copy it, or give your agent its URL.",
+      "Save it in a folder named pegang inside the skills folder your agent reads.",
+      "Ask a question about a token or a wallet. The agent calls the Pegang API with plain GET requests: no key, no wallet."
+    ],
+    "asksTitle": "Questions it answers",
+    "asks": [
+      "What is the NVDAc multiplier now, and is a change scheduled?",
+      "How many share-equivalent units does this wallet hold in AAPLc?",
+      "Which multiplier notices did the Pegang agent publish this week?"
+    ],
+    "notTitle": "What it does not do",
+    "not": [
+      "No trading, swaps, orders or links to trading venues.",
+      "No advice: it does not say whether to buy, sell or hold, and it does not predict prices or rate stocks.",
+      "No transactions and no custody. Holding a token gives no rights in a company."
+    ],
+    "routes": "It uses the GET routes listed on the API page, and nothing else.",
+    "routesLink": "API page",
+    "note": "Pegang is not affiliated with or endorsed by Bankr. The file is published on this site only; it is not listed in any third-party catalog."
   },
   "club": {
     "title": "{symbol} holder club",

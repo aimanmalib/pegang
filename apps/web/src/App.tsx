@@ -3,6 +3,7 @@ import type { Meta } from "./api";
 import { Shell, Status } from "./components/Shell";
 import { fill, initialLang, messages, saveLang, type Lang } from "./i18n";
 import { Ask } from "./pages/Ask";
+import { Bankr } from "./pages/Bankr";
 import { Docs } from "./pages/Docs";
 import { Home } from "./pages/Home";
 import { Notice } from "./pages/Notice";
@@ -54,6 +55,8 @@ function route(path: string, t: ReturnType<typeof messages>) {
       return { page: <Ask />, title: t.askPage.title };
     case "docs":
       return { page: <Docs />, title: t.apiDocs.title };
+    case "bankr":
+      return { page: <Bankr />, title: t.bankrPage.title };
     default:
       return { page: <NotFound />, title: t.app.name };
   }

@@ -422,6 +422,10 @@
       "feed": {
         "href": "/feed.json",
         "text": "Notis ejen sebagai JSON Feed"
+      },
+      "bankr": {
+        "href": "/bankr",
+        "text": "Kemahiran baca-sahaja untuk ejen Bankr"
       }
     },
     "ops": {
@@ -434,6 +438,35 @@
       "createReceipts": "Baucar resit dividen untuk pemegang pas yang telah log masuk. Laman yang sama sahaja; dompet menghantar transaksi sendiri."
     },
     "notDeployed": "Belum dipasang. GET /v1/stats menjawab live: false sehingga ia dipasang."
+  },
+  "bankrPage": {
+    "title": "Kemahiran Pegang untuk ejen Bankr",
+    "lead": "Fail kemahiran baca-sahaja yang membolehkan ejen yang dibina atas Bankr, atau mana-mana ejen yang memuat kemahiran Markdown, menjawab soalan tentang saham bertoken Coinbase di Base daripada API Pegang. Ia membaca sahaja. Ia tidak pernah menandatangani atau menghantar transaksi.",
+    "file": {
+      "href": "/bankr/SKILL.md",
+      "text": "Kemahiran itu, dalam bahasa Inggeris, dengan URL awam dan had permintaan sudah diisi"
+    },
+    "stepsTitle": "Cara menambahnya",
+    "steps": [
+      "Buka fail di atas dan salin, atau beri URLnya kepada ejen anda.",
+      "Simpan dalam folder bernama pegang di dalam folder kemahiran yang ejen anda baca.",
+      "Tanya soalan tentang token atau dompet. Ejen memanggil API Pegang dengan permintaan GET biasa: tanpa kunci, tanpa dompet."
+    ],
+    "asksTitle": "Soalan yang dijawabnya",
+    "asks": [
+      "Berapa multiplier NVDAc sekarang, dan adakah perubahan dijadualkan?",
+      "Berapa unit setara saham AAPLc yang dipegang dompet ini?",
+      "Notis multiplier mana yang ejen Pegang terbitkan minggu ini?"
+    ],
+    "notTitle": "Apa yang ia tidak buat",
+    "not": [
+      "Tiada dagangan, tukaran, pesanan atau pautan ke tempat dagangan.",
+      "Tiada nasihat: ia tidak menyatakan sama ada untuk beli, jual atau pegang, dan tidak meramal harga atau menarafkan saham.",
+      "Tiada transaksi dan tiada jagaan. Memegang token tidak memberi hak dalam mana-mana syarikat."
+    ],
+    "routes": "Ia memakai laluan GET yang disenaraikan di halaman API, dan tiada yang lain.",
+    "routesLink": "halaman API",
+    "note": "Pegang tidak bergabung dengan atau disokong oleh Bankr. Fail ini diterbitkan di laman ini sahaja; ia tidak disenaraikan dalam mana-mana katalog pihak ketiga."
   },
   "club": {
     "title": "Kelab pemegang {symbol}",

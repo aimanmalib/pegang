@@ -34,3 +34,23 @@
   font-weight: 600;
   margin-right: var(--space-1);
 }
+/* /bankr: steps, example questions and the closing note. */
+.docs-steps,
+.docs-asks {
+  padding-left: var(--space-5);
+}
+.docs-steps li + li,
+.docs-asks li + li {
+  margin-top: var(--space-2);
+}
+.docs-asks li {
+  font-family: var(--serif);
+  font-style: italic;
+}
+.docs-note {
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
