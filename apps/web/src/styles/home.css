@@ -1,4 +1,4 @@
-/* Home page media (H4, ADR 0026). Colours, faces and spaces come from tokens.css. No filter, no backdrop-filter, no perspective. */
+/* Home page media (H4, ADR 0026). Colours, faces and spaces come from tokens.css. Flat drawing only: no visual effects on the phone. */
 
 .wordmark .mark {
   width: 1.75rem;
