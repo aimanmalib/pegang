@@ -39,7 +39,9 @@
     "optional": "Optional",
     "bankr": "Bankr Telegram group (link from the Quest page)",
     "generated": "Generated {time}",
-    "closes": "Event closes {date} (Malaysia time), {utc} UTC."
+    "closes": "Event closes {date} (Malaysia time), {utc} UTC.",
+    "today": "Today's post, {date} (Day {day})",
+    "todayHeld": "Held today: a number could not be measured or a rule failed. Do not post a replacement."
   },
   "position": {
     "notCounted": "Tokens deposited in other protocols are not counted.",

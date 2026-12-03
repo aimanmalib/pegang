@@ -1,28 +1,55 @@
 {
-  "$comment": "Build-in-public post schedule. Target dates are MYT and move with what is actually live. Post text lives in docs/bip/.",
+  "$comment": "Build-in-public post schedule, v2. Dates are Malaysia time (MYT). Post text and templates live in docs/bip/NN-<topic>.md; a template names each number as {placeholder} and the daily generator (scripts/bip/daily.mjs) fills it from 'measures' on the day it is posted. 'day' counts from the first commit (firstDay = Day 1). 'media' is the e2e/web_shots.py page key for the post's one real capture (or one key per variant). 'variants' picks the '## Post (<name>)' block whose flag in config/flags.json is on, else the block named by 'otherwise'. 'when' marks a post that only exists once that flag is on (no date: the owner gets it on the first day the flag is on). 'status' sent = already given to the owner, skipped = the day passed without a post (no reminder).",
+  "version": 2,
   "timezone": "Asia/Kuala_Lumpur",
+  "firstDay": "2026-11-15",
   "closesAt": "2026-12-12T23:59:00Z",
+  "explorerTx": "https://basescan.org/tx/",
   "rules": {
     "maxChars": 270,
+    "urlChars": 23,
+    "urlTlds": ["com", "org", "io", "xyz", "app", "dev", "net"],
     "maxThread": 3,
     "requiredTags": ["@buildonbase", "#StocksMaxxing"],
     "dayPrefix": "Day ",
-    "numberLocale": "en-US"
+    "numberLocale": "en-US",
+    "measureMaxAgeHours": 6,
+    "staleLiterals": ["17,204", "72 tokens", "18,558", "173 tokens"],
+    "claimPatterns": ["\\bfirst (to|on base|ever|agent|tool)\\b", "\\bthe only\\b", "\\bonly (agent|tool|app|one)\\b"]
+  },
+  "measures": {
+    "holders_nvdac": { "from": "holders", "symbol": "NVDAc", "format": "int" },
+    "tokens": { "from": "stats", "field": "tokensMonitored", "format": "int" },
+    "notices": { "from": "stats", "field": "notices", "format": "int" },
+    "distributions": { "from": "stats", "field": "distributions", "format": "int" },
+    "ratio_changes": { "from": "stats", "field": "ratioChanges", "format": "int" },
+    "pass_holders": { "from": "stats", "field": "passHolders", "format": "int" },
+    "nvdac_multiplier": { "from": "token", "symbol": "NVDAc", "field": "multiplier", "format": "wad" },
+    "nvdac_change_date": { "from": "token", "symbol": "NVDAc", "field": "changes.0.timestamp", "format": "monthDayUtc" },
+    "cakec_change_date": { "from": "token", "symbol": "CAKEc", "field": "changes.0.timestamp", "format": "monthDayUtc" },
+    "cakec_before": { "from": "token", "symbol": "CAKEc", "field": "changes.0.before", "format": "wad" },
+    "cakec_after": { "from": "token", "symbol": "CAKEc", "field": "changes.0.after", "format": "wad" },
+    "first_onchain_notice": { "from": "feed", "field": "id", "format": "text" },
+    "first_onchain_tx": { "from": "feed", "field": "tx", "format": "txUrl" }
   },
   "communities": {
     "bankr": "https://t.me/+978n2C5uky5iM2Vl"
   },
   "posts": [
-    { "n": 1, "target": "2026-11-17", "topic": "start" },
-    { "n": 2, "target": "2026-11-19", "topic": "multiplier-facts" },
-    { "n": 3, "target": "2026-11-21", "topic": "read-only-site-live" },
-    { "n": 4, "target": "2026-11-23", "topic": "pass-launch" },
-    { "n": 5, "target": "2026-11-25", "topic": "first-onchain-notice" },
-    { "n": 6, "target": "2026-11-27", "topic": "dividend-receipt" },
-    { "n": 7, "target": "2026-11-30", "topic": "weekend-report" },
-    { "n": 8, "target": "2026-12-01", "topic": "first-week-numbers" },
-    { "n": 9, "target": "2026-12-03", "topic": "skill-for-agents" },
-    { "n": 10, "target": null, "topic": "submission-video" },
-    { "n": 11, "target": "2026-12-03", "topic": "daily-start" }
+    { "n": 1, "date": "2026-11-17", "topic": "start", "status": "skipped" },
+    { "n": 2, "date": "2026-11-19", "topic": "multiplier-facts", "status": "skipped" },
+    { "n": 3, "date": "2026-11-21", "topic": "read-only-site-live", "status": "skipped" },
+    { "n": 11, "date": "2026-12-03", "day": 19, "topic": "daily-start", "status": "sent" },
+    { "n": 4, "date": "2026-12-04", "day": 20, "topic": "contracts-or-ask", "media": { "onchain": "home", "offchain": "ask" }, "variants": { "onchain": "mint_ui" }, "otherwise": "offchain" },
+    { "n": 5, "date": "2026-12-05", "day": 21, "topic": "distribution-explained", "media": "feed" },
+    { "n": 6, "date": "2026-12-06", "day": 22, "topic": "skill-for-agents", "media": "docs" },
+    { "n": 7, "date": "2026-12-07", "day": 23, "topic": "weekly-report", "media": "weekly" },
+    { "n": 8, "date": "2026-12-08", "day": 24, "topic": "what-pegang-does-not-do", "media": "home" },
+    { "n": 9, "date": "2026-12-09", "day": 25, "topic": "how-it-is-built", "media": "token" },
+    { "n": 10, "date": "2026-12-10", "day": 26, "topic": "numbers-today", "media": "feed" },
+    { "n": 12, "date": "2026-12-11", "day": 27, "topic": "wallet-page", "media": "wallet" },
+    { "n": 13, "date": "2026-12-12", "day": 28, "topic": "last-day", "media": "home" },
+    { "n": 14, "date": null, "topic": "first-onchain-notice", "media": "notice", "when": "notices_onchain" },
+    { "n": 15, "date": null, "topic": "holder-passes", "media": "pass", "when": "mint_ui" }
   ]
 }

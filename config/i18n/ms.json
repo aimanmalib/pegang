@@ -39,7 +39,9 @@
     "optional": "Pilihan",
     "bankr": "Kumpulan Telegram Bankr (pautan dari laman Quest)",
     "generated": "Dijana {time}",
-    "closes": "Acara tutup {date} (waktu Malaysia), {utc} UTC."
+    "closes": "Acara tutup {date} (waktu Malaysia), {utc} UTC.",
+    "today": "Pos hari ini, {date} (Hari {day})",
+    "todayHeld": "Ditahan hari ini: satu angka tidak dapat diukur atau satu peraturan gagal. Jangan kepos teks gantian."
   },
   "position": {
     "notCounted": "Token yang didepositkan dalam protokol lain tidak dikira.",

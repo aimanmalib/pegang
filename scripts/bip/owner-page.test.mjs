@@ -62,3 +62,16 @@ test('holder args: default file, dated file, and no path outside evidence/bip', 
   assert.throws(() => parseArgs(['NVDAc', '--out', '../x.json']));
   assert.throws(() => parseArgs(['NVDAc', '--out']));
 });
+
+test("today's post sits above the list; a held day shows the reasons and no copy box", () => {
+  const tt = { ...t, today: 'Today {date} Day {day}', todayHeld: 'HELD-TODAY' };
+  const ready = { date: '2026-12-04', day: 20, ready: true, text: 'Day 20. ready text', errors: [], mediaFile: 'pegang-pos-20261204.png' };
+  const html = render({ ...base, t: tt, released: true, today: ready });
+  assert.match(html, /Today 2026-12-04 Day 20/);
+  assert.ok(html.indexOf('Day 20. ready text') < html.indexOf('Day 1. '));
+  assert.match(html, /pegang-pos-20261204\.png/);
+  const held = render({ ...base, t: tt, released: true, today: { ...ready, ready: false, errors: ['not measured: notices'] } });
+  assert.match(held, /HELD-TODAY/);
+  assert.match(held, /not measured: notices/);
+  assert.doesNotMatch(held, /id="today"/);
+});

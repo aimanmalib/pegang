@@ -1,6 +1,8 @@
 // Builds the owner's single-page post kit from docs/bip/ (post drafts + Apply answers), config/bip.json and the owner-page
 // strings in config/i18n/<lang>.json. The page has copy buttons (execCommand, no localStorage) and is written to the path given.
-// Usage: node scripts/bip/owner-page.mjs <out.html> [--lang ms|en] [--released]
+// Usage: node scripts/bip/owner-page.mjs <out.html> [--lang ms|en] [--released] [--today <post.json>]
+// --today takes the JSON printed by scripts/bip/daily.mjs (plus an optional mediaFile) and puts that filled post at the top.
+// Templates with unfilled {placeholders} are not listed: the owner only ever sees text that is ready to copy.
 // Without --released the page carries the HELD banner: nothing may be posted before the owner releases the project.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -39,7 +41,7 @@ export function closeTime(iso, timeZone, lang) {
   });
 }
 
-export function render({ posts, apply, bip, t, released, now }) {
+export function render({ posts, apply, bip, t, released, now, today = null }) {
   const copyBlock = (text, id) =>
     `<div class="copy"><textarea id="${id}" readonly rows="${Math.min(10, Math.ceil(text.length / 32) + 1)}">${esc(text)}</textarea>` +
     `<button type="button" data-copy="${id}">${esc(t.copy)}</button> <small>${esc(fill(t.chars, { count: text.length }))}</small></div>`;
@@ -47,12 +49,18 @@ export function render({ posts, apply, bip, t, released, now }) {
     .sort((a, b) => b.n - a.n) // newest first: the post for today sits at the top
     .map((p) => {
       const plan = bip.posts.find((x) => x.n === p.n);
-      const target = plan?.target ? fill(t.target, { date: plan.target }) : t.noTarget;
+      const date = plan?.date ?? plan?.target;
+      const target = date ? fill(t.target, { date }) : t.noTarget;
       const texts = p.texts.map((tx, i) => copyBlock(tx, `p${p.n}-${i}`)).join('');
       return `<section><h2>${esc(fill(t.post, { n: p.n, topic: plan?.topic ?? '' }))}</h2><p>${esc(target)}</p>${texts}` +
         `<p><b>${esc(t.media)}:</b> ${esc(p.media)}</p></section>`;
     })
     .join('\n');
+  const todayHtml = !today ? '' : `<section class="today"><h2>${esc(fill(t.today, { date: today.date, day: today.day }))}</h2>` +
+    (today.ready
+      ? copyBlock(today.text, 'today') + (today.mediaFile ? `<p><b>${esc(t.media)}:</b> ${esc(today.mediaFile)}</p>` : '')
+      : `<p class="held">${esc(t.todayHeld)}</p><ul>${today.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`) +
+    '</section>';
   const applyHtml = Object.entries(apply)
     .map(([field, answer], i) => `<h3>${esc(field)}</h3>${copyBlock(answer, `a${i}`)}`)
     .join('\n');
@@ -65,6 +73,7 @@ export function render({ posts, apply, bip, t, released, now }) {
 html{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 body{max-width:46rem;margin:0 auto;padding:1rem}
 .held{border:2px solid var(--warn);color:var(--warn);padding:.75rem;font-weight:700}
+.today{border-top:3px solid var(--ink)}
 section{border-top:1px solid var(--line);padding-top:.5rem;margin-top:1.5rem}
 textarea{box-sizing:border-box;width:100%;max-width:100%;font:inherit;padding:.5rem;border:1px solid var(--line)}
 button{min-height:44px;min-width:44px;padding:0 1rem;font:inherit}
@@ -72,6 +81,7 @@ button{min-height:44px;min-width:44px;padding:0 1rem;font:inherit}
 <h1>${esc(t.title)}</h1>
 ${released ? '' : `<p class="held">${esc(t.held)}</p>`}
 ${bip.closesAt ? `<p><b>${esc(fill(t.closes, { date: closeTime(bip.closesAt, bip.timezone, t.lang), utc: bip.closesAt.slice(0, 16).replace('T', ' ') }))}</b></p>` : ''}
+${todayHtml}
 ${postHtml}
 <section><h2>${esc(t.apply)}</h2><p>${esc(t.applyNote)}</p>
 ${applyHtml}</section>
@@ -86,7 +96,7 @@ var el=document.getElementById(id);el.focus();el.select();document.execCommand('
 }
 
 function main(argv) {
-  const out = argv.find((a) => !a.startsWith('--'));
+  const out = argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--lang' && argv[i - 1] !== '--today');
   if (!out) throw new Error('usage: node scripts/bip/owner-page.mjs <out.html> [--lang ms|en] [--released]');
   const li = argv.indexOf('--lang');
   const lang = li >= 0 ? argv[li + 1] : 'ms';
@@ -98,10 +108,13 @@ function main(argv) {
     .map((f) => {
       const md = read(`docs/bip/${f}`);
       return { n: Number(f.slice(0, 2)), texts: postTexts(md), media: sections(md).Media ?? '' };
-    });
+    })
+    .filter((p) => p.texts.length > 0 && !p.texts.some((tx) => /\{\w+\}/.test(tx)));
   const apply = sections(read('docs/bip/apply.md'));
+  const ti = argv.indexOf('--today');
+  const today = ti >= 0 ? JSON.parse(readFileSync(argv[ti + 1], 'utf8')) : null;
   const now = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-  writeFileSync(out, render({ posts, apply, bip, t, released: argv.includes('--released'), now }));
+  writeFileSync(out, render({ posts, apply, bip, t, released: argv.includes('--released'), now, today }));
   console.log(`wrote ${out}: ${posts.length} post(s), ${Object.keys(apply).length} answers, ${argv.includes('--released') ? 'released' : 'HELD'}`);
 }
 
