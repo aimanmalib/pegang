@@ -73,7 +73,10 @@
     "multiplier": "multiplier() pada kontrak token",
     "balance": "balanceOf(dompet) pada kontrak token",
     "archive": "balanceOf(dompet) satu blok sebelum setiap agihan",
-    "notLive": "Kontrak Holder Pass dan notis di rantaian belum dipasang."
+    "notLive": "Kontrak Holder Pass dan notis di rantaian belum dipasang.",
+    "agent": "Rekod ejen Pegang, notis sejak {date}",
+    "agentOnchain": "Dihantar ke rantaian setakat ini: {n}",
+    "noticeTimes": "Masa yang disimpan bersama notis {id}; jurangnya dikira daripadanya"
   },
   "home": {
     "title": "Pegang: ejen untuk orang yang sudah memegang",
@@ -84,14 +87,21 @@
     "invalid": "Itu bukan alamat dompet Base. Ia bermula dengan 0x dan diikuti 40 aksara.",
     "factTokens": "token dipantau",
     "factPasses": "dompet dengan Holder Pass",
-    "factNotices": "notis diterbitkan",
+    "factNotices": "notis diterbitkan di luar rantaian",
     "notLive": "Belum hidup",
     "exampleLabel": "Contoh",
     "exampleTitle": "Apa yang halaman dompet tunjukkan",
     "howTitle": "Cara ia berfungsi",
     "step1": "Tampal dompet. Pegang membaca baki dan multiplier terus dari Base.",
     "step2": "Lihat unit setara saham, peristiwa dividen yang dipegang, dan harga kolam berbanding harga rujukan.",
-    "step3": "Setiap angka membuka sumbernya: blok, kontrak dan suapan."
+    "step3": "Setiap angka membuka sumbernya: blok, kontrak dan suapan.",
+    "factDistributions": "agihan direkod",
+    "proofTitle": "Direkod sebelum ia berkuat kuasa",
+    "proofBody": "Ejen Pegang merekodkan bahawa multiplier {symbol} dijadualkan berubah daripada {before} kepada {after}. Perubahan itu berkuat kuasa {lead} kemudian. Dokumen notis dan cincangannya terbuka kepada umum.",
+    "proofRecorded": "Direkod oleh Pegang",
+    "proofEffective": "Berkuat kuasa",
+    "proofLead": "{h} j {m} min",
+    "proofLink": "Buka notis {id}"
   },
   "wallet": {
     "title": "Dompet {address}",
@@ -170,7 +180,8 @@
     "ratios": "Perubahan nisbah direkod",
     "block": "Blok terkini dibaca",
     "passes": "Holder Pass dikeluarkan",
-    "notices": "Notis diterbitkan"
+    "notices": "Notis diterbitkan di luar rantaian",
+    "noticesOnchain": "Notis dihantar ke rantaian"
   },
   "about": {
     "title": "Tentang Pegang",

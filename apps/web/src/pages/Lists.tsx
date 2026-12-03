@@ -3,7 +3,7 @@ import { useApi, type ChainStats, type FeedItem, type Stats as StatsData, type T
 import { Status } from "../components/Shell";
 import { Figure } from "../components/Source";
 import { fill } from "../i18n";
-import { fromWad, num, pct } from "../format";
+import { date, fromWad, num, pct } from "../format";
 import { Link } from "../router";
 import { useUi } from "../ui";
 import { NoticeList } from "./Notice";
@@ -92,7 +92,7 @@ export function Feed() {
 }
 
 export function Stats() {
-  const { t, lang } = useUi();
+  const { t, lang, meta } = useUi();
   const load = useApi<StatsData>("/api/stats");
   const chain = useApi<ChainStats>("/v1/stats");
   const live = chain.state === "ok" && chain.data?.live ? chain.data : null;
@@ -104,9 +104,15 @@ export function Stats() {
     [t.stats.history, s.tokensWithHistory, [t.source.multiplier, block]],
     [t.stats.distributions, s.distributions, [t.source.multiplier, block]],
     [t.stats.ratios, s.ratioChanges, [t.source.multiplier, block]],
-    [t.stats.passes, live?.passes ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" }), fill(t.chain.internal, { n: live.internalPasses ?? 0 })] : [t.source.notLive]],
-    [t.stats.notices, live?.notices ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" })] : [t.source.notLive]],
+    [t.stats.notices, s.notices, [fill(t.source.agent, { date: s.noticesSince ? date(lang, s.noticesSince) : "…" }), fill(t.source.agentOnchain, { n: s.noticesOnchain })]],
   ];
+  // Pass and onchain notice counts stay hidden until the pass flow is switched on (flags.json mint_ui).
+  if (meta?.mintUi) {
+    rows.push(
+      [t.stats.passes, live?.passes ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" }), fill(t.chain.internal, { n: live.internalPasses ?? 0 })] : [t.source.notLive]],
+      [t.stats.noticesOnchain, live?.noticesOnchain ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" })] : [t.source.notLive]],
+    );
+  }
   return (
     <>
       <h1>{t.stats.title}</h1>

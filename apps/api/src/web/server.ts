@@ -23,6 +23,7 @@ import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
 import { registerWeeklyRoutes, type WeeklyDeps } from "../weekly/routes.js";
+import { recordedCounts } from "./record.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
 export interface WebDeps {
@@ -31,6 +32,8 @@ export interface WebDeps {
   trust: TrustConfig;
   flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean };
   feedLimit: number;
+  /** Notice id shown as agent proof on the home page (limits.json web.proof_notice_id); none = no proof block. */
+  proofNotice?: number | null;
   explorer: string;
   /** Built web app (apps/web/dist); null serves the API only. */
   webDist: string | null;
@@ -83,7 +86,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return { status: "ok", tokens: row.n };
   });
 
-  app.get("/api/stats", async () => stats(d.db));
+  app.get("/api/stats", async () => stats(d.db, d.proofNotice));
   app.get("/api/tokens", async () => tokenList(d.db));
   app.get("/api/feed", async () => feed(d.db, d.feedLimit));
 
@@ -122,7 +125,10 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   if (d.club) registerClubRoutes(app, d.club);
   if (d.weekly) registerWeeklyRoutes(app, d.weekly);
-  if (d.pass) registerPassRoutes(app, d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint)));
+  if (d.pass) {
+    const pass = d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint));
+    registerPassRoutes(app, { ...pass, recorded: pass.recorded ?? (() => recordedCounts(d.db)) });
+  }
 
   if (d.flags.inbox && d.inbox) {
     const ip = (req: FastifyRequest) => who(req).ip;

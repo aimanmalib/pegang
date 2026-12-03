@@ -38,15 +38,8 @@ export interface FeedItem extends ChangeView {
   symbol: string;
   address: string;
 }
-export interface Stats {
-  tokensMonitored: number;
-  tokensWithHistory: number;
-  distributions: number;
-  ratioChanges: number;
-  latestBlock: string | null;
-  passHolders: number | null;
-  notices: number | null;
-}
+export type { ProofNotice, Stats } from "../../api/src/web/stats-types";
+
 export interface WalletView {
   wallet: string;
   block: string;
@@ -72,6 +65,7 @@ export interface ChainStats {
   passes?: number;
   internalPasses?: number;
   notices?: number;
+  noticesOnchain?: number;
   clubs?: { address: string; symbol: string; size: number }[];
   internal?: string[];
 }

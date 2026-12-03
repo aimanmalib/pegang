@@ -7,6 +7,7 @@ import type { Hex } from "../engine/types.js";
 import type { PassReader } from "./chain.js";
 import { memo } from "./chain.js";
 import { renderCard, renderPreview, type CardPalette, type CardText } from "./card.js";
+import type { RecordedCounts } from "../web/record.js";
 import { builderSuffix, chainStats, eligibility, passView, type Candidate, type PassView } from "./view.js";
 
 export interface PassLimits {
@@ -29,6 +30,8 @@ export interface PassDeps {
   limits: PassLimits;
   publicUrl: string;
   cardText: Record<"en" | "ms", CardText & { dateLocale: string }>;
+  /** Agent record counts (web/record.ts) served at /v1/stats in both modes; the onchain notice count is noticesOnchain. */
+  recorded?: () => RecordedCounts;
   mintAllowed: (req: { socket: { remoteAddress?: string | undefined }; headers: Record<string, string | string[] | undefined> }) => boolean;
 }
 
@@ -111,8 +114,9 @@ export function registerPassRoutes(app: FastifyInstance, d: PassDeps): void {
 
   app.get("/v1/stats", async (_req, reply) => {
     noStore(reply);
-    if (!d.reader) return { live: false };
-    return { live: true, ...(await chainStats(d.reader, d.candidates(), d.internal)) };
+    const recorded = d.recorded ? d.recorded() : {};
+    if (!d.reader) return { live: false, ...recorded };
+    return { live: true, ...recorded, ...(await chainStats(d.reader, d.candidates(), d.internal)) };
   });
 }
 

@@ -69,7 +69,7 @@
     "/v1/stats": {
       "get": {
         "operationId": "getStats",
-        "summary": "Chain counts from the Pegang contracts (passes, clubs, notices); internal wallets excluded. live is false until the contracts are deployed",
+        "summary": "Notices the agent recorded and distributions, plus chain counts from the Pegang contracts (passes, clubs, onchain notices) once live; internal wallets excluded. live is false until the contracts are deployed",
         "responses": {
           "200": { "description": "Chain counts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChainStats" } } } },
           "429": { "$ref": "#/components/responses/Limited" }
@@ -209,8 +209,14 @@
       },
       "ChainStats": {
         "type": "object",
-        "required": ["live"],
-        "properties": { "live": { "type": "boolean" } }
+        "required": ["live", "notices", "noticesOnchain", "distributions"],
+        "properties": {
+          "live": { "type": "boolean" },
+          "notices": { "type": "integer", "minimum": 0, "description": "Every notice the Pegang agent recorded (off chain until posted)" },
+          "noticesOnchain": { "type": "integer", "minimum": 0, "description": "Notices posted on chain" },
+          "noticesSince": { "type": ["string", "null"], "format": "date-time", "description": "Time of the oldest recorded notice" },
+          "distributions": { "type": "integer", "minimum": 0, "description": "Multiplier changes recorded as distributions" }
+        }
       }
     }
   },

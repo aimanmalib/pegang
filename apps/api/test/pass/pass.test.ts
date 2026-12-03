@@ -63,7 +63,7 @@ describe("pass views", () => {
 
   it("takes internal wallets out of every chain count", async () => {
     const s = await chainStats(fakeReader(holders), candidates, [INTERNAL]);
-    expect(s).toMatchObject({ passes: 1, internalPasses: 1, notices: 4, clubs: [{ symbol: "NVDAc", size: 1 }, { symbol: "AAPLc", size: 1 }] });
+    expect(s).toMatchObject({ passes: 1, internalPasses: 1, noticesOnchain: 4, clubs: [{ symbol: "NVDAc", size: 1 }, { symbol: "AAPLc", size: 1 }] });
   });
 
   it("encodes the builder code as an ERC-8021 data suffix", () => {

@@ -103,8 +103,9 @@
     ]
   },
   "web": {
-    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database. csp: Content-Security-Policy directives for HTML pages; the pass RPC origin is added to connect-src at start.",
+    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database. csp: Content-Security-Policy directives for HTML pages; the pass RPC origin is added to connect-src at start. proof_notice_id: the notice the home page shows as agent proof (a scheduled multiplier change recorded before it took effect); null hides the block.",
     "feed_limit": 50,
+    "proof_notice_id": 21,
     "source_explorer": "https://basescan.org",
     "engine_wait_s": 120,
     "public_url": "https://pegang.sasateguh.com",

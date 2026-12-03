@@ -24,7 +24,8 @@ export interface ChainStats {
   block: string;
   passes: number;
   internalPasses: number;
-  notices: number;
+  /** Notices posted on chain by the notice contract (the agent's full record count is `notices`, web/record.ts). */
+  noticesOnchain: number;
   clubs: { address: Hex; symbol: string; size: number }[];
   internal: Hex[];
 }
@@ -73,7 +74,7 @@ export async function chainStats(reader: PassReader, candidates: Candidate[], in
     block: totals.block.toString(),
     passes: Number(totals.passes) - withPass.length,
     internalPasses: withPass.length,
-    notices: Number(totals.notices),
+    noticesOnchain: Number(totals.notices),
     clubs: candidates
       .map((c, i) => ({ address: c.address, symbol: c.symbol, size: Number(totals.clubSizes[i] ?? 0n) - internalIn(lower(c.address)) }))
       .filter((c) => c.size > 0),

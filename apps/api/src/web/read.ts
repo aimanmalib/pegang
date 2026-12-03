@@ -2,6 +2,10 @@
 import { changesFor, type Db } from "../engine/db.js";
 import { priceView, type PriceView } from "../engine/prices.js";
 import type { Hex } from "../engine/types.js";
+import { proofNotice, recordedCounts } from "./record.js";
+import type { Stats } from "./stats-types.js";
+
+export type { Stats };
 
 export interface TokenSummary {
   address: Hex;
@@ -133,24 +137,14 @@ export function feed(db: Db, limit: number): FeedItem[] {
   }));
 }
 
-export interface Stats {
-  tokensMonitored: number;
-  tokensWithHistory: number;
-  distributions: number;
-  ratioChanges: number;
-  latestBlock: string | null;
-  /** Holder Passes and notices come from the contract and agent (later slices); null until they exist. */
-  passHolders: number | null;
-  notices: number | null;
-}
-
 /** Monitored tokens whose one-time history is not read yet: a wallet lookup cannot show them until it is. */
 export function pendingHistory(db: Db): number {
   const sql = "SELECT count(*) AS n FROM tokens t WHERE t.monitored = 1 AND NOT EXISTS (SELECT 1 FROM token_state s WHERE s.address = t.address)";
   return (db.prepare(sql).get() as { n: number }).n;
 }
 
-export function stats(db: Db): Stats {
+export function stats(db: Db, proofId?: number | null): Stats {
+  const rec = recordedCounts(db);
   const one = <T>(sql: string) => db.prepare(sql).get() as T;
   const kinds = db.prepare("SELECT kind, count(*) AS n FROM multiplier_changes GROUP BY kind").all() as { kind: string; n: number }[];
   const n = (k: string) => kinds.find((x) => x.kind === k)?.n ?? 0;
@@ -161,6 +155,9 @@ export function stats(db: Db): Stats {
     ratioChanges: n("ratio"),
     latestBlock: one<{ b: string | null }>("SELECT max(CAST(read_block AS INTEGER)) AS b FROM token_state").b?.toString() ?? null,
     passHolders: null,
-    notices: null,
+    notices: rec.notices,
+    noticesOnchain: rec.noticesOnchain,
+    noticesSince: rec.noticesSince,
+    proof: proofNotice(db, proofId),
   };
 }

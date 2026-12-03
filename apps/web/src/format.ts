@@ -48,3 +48,9 @@ export const isWallet = (v: string) => /^0x[0-9a-fA-F]{40}$/.test(v.trim());
 export function shortTime(lang: Lang, v: number): string {
   return new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date(v * 1000));
 }
+
+/** Whole hours and the remaining minutes of a span in seconds, rounded to the nearest minute. */
+export function span(seconds: number): { h: number; m: number } {
+  const minutes = Math.round(Math.max(0, seconds) / 60);
+  return { h: Math.floor(minutes / 60), m: minutes % 60 };
+}

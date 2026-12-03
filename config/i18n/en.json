@@ -73,7 +73,10 @@
     "multiplier": "multiplier() on the token contract",
     "balance": "balanceOf(wallet) on the token contract",
     "archive": "balanceOf(wallet) one block before each distribution",
-    "notLive": "The Holder Pass contract and the onchain notices are not deployed yet."
+    "notLive": "The Holder Pass contract and the onchain notices are not deployed yet.",
+    "agent": "Pegang agent record, notices since {date}",
+    "agentOnchain": "Posted on chain so far: {n}",
+    "noticeTimes": "Times stored with notice {id}; the gap is computed from them"
   },
   "home": {
     "title": "Pegang: the agent for people who already hold",
@@ -84,14 +87,21 @@
     "invalid": "That is not a Base wallet address. It starts with 0x and has 40 characters after it.",
     "factTokens": "tokens monitored",
     "factPasses": "wallets with a Holder Pass",
-    "factNotices": "notices published",
+    "factNotices": "notices published off chain",
     "notLive": "Not live yet",
     "exampleLabel": "Example",
     "exampleTitle": "What a wallet page shows",
     "howTitle": "How it works",
     "step1": "Paste a wallet. Pegang reads balances and multipliers straight from Base.",
     "step2": "See share-equivalent units, dividend events held, and the pool against the reference price.",
-    "step3": "Every number opens its source: the block, the contract and the feed."
+    "step3": "Every number opens its source: the block, the contract and the feed.",
+    "factDistributions": "distributions recorded",
+    "proofTitle": "Recorded before it took effect",
+    "proofBody": "The Pegang agent recorded that the {symbol} multiplier was scheduled to go from {before} to {after}. The change took effect {lead} later. The notice document and its hash are public.",
+    "proofRecorded": "Recorded by Pegang",
+    "proofEffective": "Took effect",
+    "proofLead": "{h} h {m} min",
+    "proofLink": "Open notice {id}"
   },
   "wallet": {
     "title": "Wallet {address}",
@@ -170,7 +180,8 @@
     "ratios": "Ratio changes recorded",
     "block": "Latest block read",
     "passes": "Holder Passes issued",
-    "notices": "Notices published"
+    "notices": "Notices published off chain",
+    "noticesOnchain": "Notices posted on chain"
   },
   "about": {
     "title": "About Pegang",

@@ -27,7 +27,7 @@ import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
 import { legacyApiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { feed_limit: number; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { feed_limit: number; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
@@ -62,6 +62,7 @@ const app = await buildServer({
   trust: limits.trust,
   flags,
   feedLimit: limits.web.feed_limit,
+  proofNotice: limits.web.proof_notice_id ?? null,
   explorer: limits.web.source_explorer,
   webDist: process.env.PEGANG_WEB_DIST ? resolve(process.env.PEGANG_WEB_DIST) : null,
   pass: (mintAllowed) => passDeps(db, mintAllowed),

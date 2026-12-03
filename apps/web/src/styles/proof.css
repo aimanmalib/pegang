@@ -1,0 +1,62 @@
+/* Agent proof (components/Proof.tsx): recorded time, the computed gap, the effective time, read left to right. */
+.proof {
+  margin-block: var(--space-6);
+  max-width: var(--measure);
+}
+.proof h2 {
+  margin-bottom: var(--space-2);
+}
+.proof-body {
+  margin: 0 0 var(--space-4);
+}
+.proof-line {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--rule);
+  display: grid;
+  gap: var(--space-3);
+  align-items: center;
+}
+.proof-line > li {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.proof-label {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.proof-time {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.proof-gap .fig-value {
+  font-family: var(--serif);
+  font-size: var(--step-3);
+  font-weight: 600;
+  color: var(--green-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.1;
+}
+.proof-link {
+  margin: var(--space-3) 0 0;
+}
+@media (min-width: 40rem) {
+  .proof-line {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+  }
+  .proof-line > li:last-child {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .proof-gap {
+    align-items: center;
+    padding-inline: var(--space-4);
+    border-inline: 1px solid var(--rule);
+  }
+}
