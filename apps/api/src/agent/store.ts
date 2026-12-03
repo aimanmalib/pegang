@@ -151,6 +151,13 @@ export function latestNotices(db: Db, limit: number): NoticeRow[] {
   return (db.prepare("SELECT * FROM notices ORDER BY id DESC LIMIT ?").all(limit) as RawRow[]).map(toRow);
 }
 
+/** The latest notices whose kind is (inside = true) or is not (inside = false) in `kinds`, newest first (/feed grouping). */
+export function noticesByKinds(db: Db, kinds: number[], inside: boolean, limit: number): NoticeRow[] {
+  const list = kinds.length ? kinds : [-1];
+  const sql = `SELECT * FROM notices WHERE kind ${inside ? "IN" : "NOT IN"} (${list.map(() => "?").join(", ")}) ORDER BY id DESC LIMIT ?`;
+  return (db.prepare(sql).all(...list, limit) as RawRow[]).map(toRow);
+}
+
 /** Notices with id greater than `since`, oldest first, at most `limit` (GET /v1/notices?since=<id>). */
 export function noticesSince(db: Db, since: number, limit: number): NoticeRow[] {
   return (db.prepare("SELECT * FROM notices WHERE id > ? ORDER BY id LIMIT ?").all(since, limit) as RawRow[]).map(toRow);

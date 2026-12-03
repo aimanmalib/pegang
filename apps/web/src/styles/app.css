@@ -596,6 +596,36 @@ th[aria-sort="descending"] .sort::after {
   font-size: var(--step-1);
   overflow-wrap: anywhere;
 }
+/* A day of new-token notices folded into one row; it opens to the token list (H3). */
+.feed-group summary {
+  cursor: pointer;
+  min-height: var(--tap);
+  display: list-item;
+  padding-block: var(--space-1);
+}
+.feed-group summary:hover {
+  color: var(--ink-soft);
+}
+.feed .feed-tokens {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font: 400 var(--step--1) / 1.4 var(--mono);
+}
+.feed .feed-tokens li {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.feed .feed-tokens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  max-width: 100%;
+}
 .stat-list {
   display: grid;
   margin: 0;

@@ -1,6 +1,7 @@
 // Offline preview server for browser tests and screenshots. Seeds an in-memory store from recorded fixtures (Coinbase token
 // list, recorded multiplier changes and holder balances, one recorded GeckoTerminal response) and serves the built web app.
 // No network access. Usage: tsx src/web/preview.ts <port> [webDist]
+import type { FeedGrouping } from "./feed-groups.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,7 +46,7 @@ interface Holder {
 const positions = fixture<{ measuredAt: string; holders: Holder[]; geckoTerminalMulti: { body: unknown } }>("positions.json");
 const tokens = fixture<{ tokens: ApiToken[] }>("coinbase-tokens.json");
 const tokenInfo = fixture<{ measuredAt: string; tokens: Record<string, { body: unknown }> }>("token-info.json");
-const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; proof_notice_id?: number | null; source_explorer: string; share_intent: string; public_url: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: { per_ip_per_minute: number; cache_s: number }; web: { feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; share_intent: string; public_url: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
 
 /** Base produces one block every 2 s from genesis; used only to date recorded fixture blocks. */
@@ -105,6 +106,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     trust: limits.trust,
     flags: local ? { ...flags, mint_ui: true, inbox: true, receipts: true } : flags,
     feedLimit: limits.web.feed_limit,
+    feedGroups: limits.web.feed_groups,
     proofNotice: limits.web.proof_notice_id ?? null,
     explorer: limits.web.source_explorer,
     webDist,

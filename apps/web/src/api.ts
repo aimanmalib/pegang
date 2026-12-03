@@ -110,6 +110,11 @@ export interface NoticeItem {
   doc?: Record<string, string | null>;
 }
 
+/** /feed notice entries (GET /api/feed/notices): multiplier notices first, routine notices folded per UTC day. */
+export type NoticeFeedEntry =
+  | ({ type: "notice" } & NoticeItem)
+  | { type: "group"; kind: number; day: string; count: number; notices: NoticeItem[] };
+
 /** Club page data (GET /api/c/<symbol>). */
 export interface ClubData {
   symbol: string;

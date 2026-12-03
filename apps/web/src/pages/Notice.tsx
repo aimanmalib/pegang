@@ -1,10 +1,10 @@
 // Agent notices (PRD 4.6.2): the list on /feed and one notice on /n/<id>. Every notice links to its document, whose
 // keccak256 is the dataHash; onchain notices also link to their transaction.
 import type { ReactNode } from "react";
-import { useApi, type NoticeItem } from "../api";
+import { useApi, type NoticeFeedEntry, type NoticeItem } from "../api";
 import { Status } from "../components/Shell";
 import { Ext } from "../components/Source";
-import { dateTime, fromWad } from "../format";
+import { date, dateTime, fromWad } from "../format";
 import { fill } from "../i18n";
 import { Link } from "../router";
 import { useExplorer, useUi } from "../ui";
@@ -23,34 +23,76 @@ function useNoticeText() {
 
 export function NoticeList() {
   const { t } = useUi();
-  const load = useApi<NoticeItem[]>("/api/notices");
+  const load = useApi<NoticeFeedEntry[]>("/api/feed/notices");
   if (load.state !== "ok") return <Status text={load.state === "loading" ? t.meta.loading : t.meta.error} />;
   return (
     <>
       <p className="small subscribe">
         {t.notices.subscribe} <a href="/feed.xml">{t.notices.rss}</a> · <a href="/feed.json">{t.notices.jsonFeed}</a>
       </p>
-      {load.data.length ? <NoticeRows items={load.data} /> : <p>{t.notices.empty}</p>}
+      {load.data.length ? <NoticeFeedRows entries={load.data} /> : <p>{t.notices.empty}</p>}
     </>
+  );
+}
+
+/** /feed rows: single notices as usual; a day group is one row that opens to list its tokens. */
+function NoticeFeedRows({ entries }: { entries: NoticeFeedEntry[] }) {
+  const { t, lang } = useUi();
+  const text = useNoticeText();
+  const groups = t.notices.groups as Record<string, string>;
+  const kinds = t.notices.kinds as Record<string, string>;
+  return (
+    <ol className="feed">
+      {entries.map((e) => {
+        if (e.type === "notice") return <NoticeRow key={e.id} n={e} />;
+        const anchor = `day-${e.kind}-${e.day}`;
+        const day = date(lang, `${e.day}T00:00:00Z`);
+        const title = fill(groups[String(e.kind)] ?? kinds[String(e.kind)] ?? "", { count: e.count, date: day });
+        const first = e.notices[0]!;
+        const sameStatus = first.status !== "posted" && e.notices.every((n) => n.status === first.status);
+        return (
+          <li key={anchor} id={anchor} className="feed-group">
+            <span className="feed-date">{day}</span>
+            <details className="feed-text">
+              <summary>{title}</summary>
+              <ul className="feed-tokens">
+                {e.notices.map((n) => (
+                  <li key={n.id}>
+                    <Link to={`/n/${n.id}`}>{n.symbol}</Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <span className="feed-meta">{sameStatus ? text.status(first) : null}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function NoticeRow({ n }: { n: NoticeItem }) {
+  const { t, lang } = useUi();
+  const text = useNoticeText();
+  return (
+    <li>
+      <span className="feed-date">{dateTime(lang, n.createdAt)}</span>
+      <span className="feed-text">
+        <Link to={`/n/${n.id}`}>{text.title(n)}</Link>
+      </span>
+      <span className="feed-meta">
+        {n.tx ? <Ext href={n.tx}>{text.status(n)}</Ext> : text.status(n)} · <a href={`/n/${n.id}.json`}>{t.notices.document}</a>
+      </span>
+    </li>
   );
 }
 
 /** Notice rows with date, title, status and document link (/feed and /c/<symbol>). */
 export function NoticeRows({ items }: { items: NoticeItem[] }) {
-  const { t, lang } = useUi();
-  const text = useNoticeText();
   return (
     <ol className="feed">
       {items.map((n) => (
-        <li key={n.id}>
-          <span className="feed-date">{dateTime(lang, n.createdAt)}</span>
-          <span className="feed-text">
-            <Link to={`/n/${n.id}`}>{text.title(n)}</Link>
-          </span>
-          <span className="feed-meta">
-            {n.tx ? <Ext href={n.tx}>{text.status(n)}</Ext> : text.status(n)} · <a href={`/n/${n.id}.json`}>{t.notices.document}</a>
-          </span>
-        </li>
+        <NoticeRow key={n.id} n={n} />
       ))}
     </ol>
   );

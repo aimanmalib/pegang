@@ -292,6 +292,9 @@
       "5": "paused features changed",
       "6": "weekly report"
     },
+    "groups": {
+      "1": "{count} new tokens listed on {date}"
+    },
     "title": "Notices",
     "pageTitle": "Notice {id}",
     "lead": "What the Pegang agent recorded, newest first. Each notice has a document; keccak256 of its bytes is the dataHash that will go on chain.",

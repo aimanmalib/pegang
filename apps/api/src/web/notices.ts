@@ -1,8 +1,11 @@
 // Public notice routes (PRD 4.6.2): /n/<id>.json serves the exact hashed bytes; /feed.json (JSON Feed 1.1) and
 // /feed.xml (RSS 2.0) list the latest notices. Text comes from config/i18n (notices.*), not from code.
+// With web.feed_groups set, /feed.json and /api/feed/notices put multiplier notices first and fold routine notices into
+// one entry per UTC day (feed-groups.ts); /feed.xml, /api/notices and /n/<id> keep the flat list so old links still work.
 import type { FastifyInstance } from "fastify";
 import type { Db } from "../engine/db.js";
 import { hasNoticeTables, latestNotices, noticeById, type NoticeRow } from "../agent/store.js";
+import { groupedFeed, type FeedEntry, type FeedGrouping } from "./feed-groups.js";
 
 export interface NoticeText {
   feedTitle: string;
@@ -10,6 +13,8 @@ export interface NoticeText {
   /** Item title template with {symbol} and {kind}. */
   item: string;
   kinds: Record<string, string>;
+  /** Day group title per folded kind, with {count} and {date}. */
+  groups?: Record<string, string>;
 }
 
 export interface NoticeRouteDeps {
@@ -18,6 +23,8 @@ export interface NoticeRouteDeps {
   publicUrl: string;
   explorer: string;
   text: NoticeText;
+  /** limits.json web.feed_groups; absent = flat newest-first list everywhere. */
+  grouping?: FeedGrouping | undefined;
 }
 
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -41,6 +48,13 @@ export function noticeView(n: NoticeRow, d: Pick<NoticeRouteDeps, "publicUrl" | 
   };
 }
 
+const dayLabel = (day: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+
+export function groupTitle(e: Extract<FeedEntry, { type: "group" }>, text: NoticeText): string {
+  const tpl = text.groups?.[String(e.kind)] ?? text.kinds[String(e.kind)] ?? String(e.kind);
+  return tpl.replace("{count}", String(e.notices.length)).replace("{date}", dayLabel(e.day));
+}
+
 export function registerNoticeRoutes(app: FastifyInstance, d: NoticeRouteDeps): void {
   const latest = () => (hasNoticeTables(d.db) ? latestNotices(d.db, d.limit) : []);
 
@@ -52,6 +66,17 @@ export function registerNoticeRoutes(app: FastifyInstance, d: NoticeRouteDeps): 
     return reply.header("content-type", "application/json; charset=utf-8").header("x-data-hash", n.dataHash).send(n.body);
   });
 
+  const entries = (): FeedEntry[] =>
+    d.grouping ? groupedFeed(d.db, d.grouping, d.limit) : latest().map((notice) => ({ type: "notice", notice }));
+
+  app.get("/api/feed/notices", async () =>
+    entries().map((e) =>
+      e.type === "notice"
+        ? { type: "notice", ...noticeView(e.notice, d) }
+        : { type: "group", kind: e.kind, day: e.day, count: e.notices.length, notices: e.notices.map((n) => noticeView(n, d)) },
+    ),
+  );
+
   app.get("/api/notices", async () => latest().map((n) => ({ ...noticeView(n, d), title: noticeTitle(n, d.text) })));
 
   app.get<{ Params: { id: string } }>("/api/notices/:id", async (req, reply) => {
@@ -61,14 +86,21 @@ export function registerNoticeRoutes(app: FastifyInstance, d: NoticeRouteDeps): 
   });
 
   app.get("/feed.json", async (_req, reply) => {
-    const items = latest().map((n) => ({
-      id: String(n.id),
-      url: `${d.publicUrl}/n/${n.id}.json`,
-      title: noticeTitle(n, d.text),
-      content_text: noticeTitle(n, d.text),
-      date_published: n.createdAt,
-      _pegang: noticeView(n, d),
-    }));
+    const items = entries().map((e) => {
+      if (e.type === "notice") {
+        const n = e.notice;
+        return { id: String(n.id), url: `${d.publicUrl}/n/${n.id}.json`, title: noticeTitle(n, d.text), content_text: noticeTitle(n, d.text), date_published: n.createdAt, _pegang: noticeView(n, d) };
+      }
+      const anchor = `day-${e.kind}-${e.day}`;
+      return {
+        id: anchor,
+        url: `${d.publicUrl}/feed#${anchor}`,
+        title: groupTitle(e, d.text),
+        content_text: e.notices.map((n) => n.symbol).join(", "),
+        date_published: e.notices[0]!.createdAt,
+        _pegang: { group: { kind: e.kind, day: e.day, count: e.notices.length, notices: e.notices.map((n) => noticeView(n, d)) } },
+      };
+    });
     return reply.header("content-type", "application/feed+json; charset=utf-8").send({
       version: "https://jsonfeed.org/version/1.1",
       title: d.text.feedTitle,

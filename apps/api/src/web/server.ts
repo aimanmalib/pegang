@@ -18,6 +18,7 @@ import { registerReceiptRoutes } from "../receipt/routes.js";
 import { receiptLimits } from "../receipt/setup.js";
 import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
+import type { FeedGrouping } from "./feed-groups.js";
 import { registerSiteCard, siteCardDeps, type SiteCardDeps } from "./site-card.js";
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
@@ -32,6 +33,8 @@ export interface WebDeps {
   trust: TrustConfig;
   flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean };
   feedLimit: number;
+  /** limits.json web.feed_groups: multiplier notices first, routine notices one entry per day on /feed. */
+  feedGroups?: FeedGrouping | undefined;
   /** Notice id shown as agent proof on the home page (limits.json web.proof_notice_id); none = no proof block. */
   proofNotice?: number | null;
   explorer: string;
@@ -121,7 +124,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   const site = d.og ? (d.og.site ?? siteCardDeps(d.og.publicUrl)) : null;
   if (site) registerSiteCard(app, site);
-  if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText() });
+  if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText(), grouping: d.feedGroups });
 
   if (d.club) registerClubRoutes(app, d.club);
   if (d.weekly) registerWeeklyRoutes(app, d.weekly);

@@ -292,6 +292,9 @@
       "5": "ciri dijeda berubah",
       "6": "laporan mingguan"
     },
+    "groups": {
+      "1": "{count} token baharu disenaraikan pada {date}"
+    },
     "title": "Notis",
     "pageTitle": "Notis {id}",
     "lead": "Apa yang ejen Pegang rekodkan, terbaharu dahulu. Setiap notis ada dokumen; keccak256 baitnya ialah dataHash yang akan dihantar ke rantaian.",
