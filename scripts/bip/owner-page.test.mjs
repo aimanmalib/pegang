@@ -1,13 +1,13 @@
 // Offline checks for the owner post-kit page and the holder-count parser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, fill, postTexts, render, sections } from './owner-page.mjs';
-import { addressFor, parseHolders } from './holders.mjs';
+import { closeTime, esc, fill, postTexts, render, sections } from './owner-page.mjs';
+import { addressFor, parseArgs, parseHolders } from './holders.mjs';
 
 const t = {
   lang: 'en', title: 'T', held: 'HELD-BANNER', post: 'Post {n}: {topic}', target: 'Target {date}', noTarget: 'none',
   copy: 'Copy', copied: 'Copied', chars: '{count} chars', media: 'Media', status: 'Status', apply: 'Apply',
-  applyNote: 'note', optional: 'Optional', bankr: 'Group', generated: 'Gen {time}',
+  applyNote: 'note', optional: 'Optional', bankr: 'Group', generated: 'Gen {time}', closes: 'Closes {date} / {utc} UTC',
 };
 const bip = { communities: { bankr: 'https://t.me/+x' }, posts: [{ n: 1, target: '2026-11-17', topic: 'start' }] };
 const base = { posts: [{ n: 1, texts: ['Day 1. <b>x</b> & y'], media: 'None yet.' }], apply: { 'Project name': 'Pegang' }, bip, t, now: 'now' };
@@ -42,4 +42,23 @@ test('holder parser reads holders.count and refuses other shapes', () => {
   assert.throws(() => parseHolders({ data: { attributes: {} } }));
   assert.equal(addressFor('A', { vectors: [{ symbol: 'A', address: '0x1' }] }), '0x1');
   assert.throws(() => addressFor('B', { vectors: [] }));
+});
+
+test('page lists the newest post first and states the close time when the schedule has one', () => {
+  const posts = [{ n: 1, texts: ['Day 1. old'], media: '' }, { n: 11, texts: ['Day 19. new'], media: '' }];
+  const sched = { ...bip, timezone: 'Asia/Kuala_Lumpur', closesAt: '2026-12-12T23:59:00Z' };
+  const html = render({ ...base, posts, bip: sched, released: true });
+  assert.ok(html.indexOf('Day 19. new') < html.indexOf('Day 1. old'));
+  assert.match(html, /Closes Sun,? 13 Dec,? 07:59 \/ 2026-12-12 23:59 UTC/); // ICU versions differ on commas
+  assert.doesNotMatch(render({ ...base, released: true }), /Closes/);
+  assert.match(closeTime('2026-12-12T23:59:00Z', 'UTC', 'en'), /^Sat,? 12 Dec,? 23:59$/);
+});
+
+test('holder args: default file, dated file, and no path outside evidence/bip', () => {
+  assert.deepEqual(parseArgs(['NVDAc']), { symbols: ['NVDAc'], out: 'evidence/bip/holders.json' });
+  assert.deepEqual(parseArgs(['NVDAc', '--out', 'evidence/bip/holders-2026-12-03.json', 'AAPLc']), {
+    symbols: ['NVDAc', 'AAPLc'], out: 'evidence/bip/holders-2026-12-03.json',
+  });
+  assert.throws(() => parseArgs(['NVDAc', '--out', '../x.json']));
+  assert.throws(() => parseArgs(['NVDAc', '--out']));
 });

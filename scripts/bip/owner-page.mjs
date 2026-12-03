@@ -32,11 +32,19 @@ export function postTexts(md) {
   return [...md.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1].trim());
 }
 
+/** Writes the event close time in the post schedule's time zone, e.g. "Sun, 13 Dec, 07:59". */
+export function closeTime(iso, timeZone, lang) {
+  return new Date(iso).toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-GB', {
+    timeZone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+}
+
 export function render({ posts, apply, bip, t, released, now }) {
   const copyBlock = (text, id) =>
     `<div class="copy"><textarea id="${id}" readonly rows="${Math.min(10, Math.ceil(text.length / 32) + 1)}">${esc(text)}</textarea>` +
     `<button type="button" data-copy="${id}">${esc(t.copy)}</button> <small>${esc(fill(t.chars, { count: text.length }))}</small></div>`;
-  const postHtml = posts
+  const postHtml = [...posts]
+    .sort((a, b) => b.n - a.n) // newest first: the post for today sits at the top
     .map((p) => {
       const plan = bip.posts.find((x) => x.n === p.n);
       const target = plan?.target ? fill(t.target, { date: plan.target }) : t.noTarget;
@@ -63,6 +71,7 @@ button{min-height:44px;min-width:44px;padding:0 1rem;font:inherit}
 </style></head><body>
 <h1>${esc(t.title)}</h1>
 ${released ? '' : `<p class="held">${esc(t.held)}</p>`}
+${bip.closesAt ? `<p><b>${esc(fill(t.closes, { date: closeTime(bip.closesAt, bip.timezone, t.lang), utc: bip.closesAt.slice(0, 16).replace('T', ' ') }))}</b></p>` : ''}
 ${postHtml}
 <section><h2>${esc(t.apply)}</h2><p>${esc(t.applyNote)}</p>
 ${applyHtml}</section>

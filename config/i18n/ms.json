@@ -38,7 +38,8 @@
     "applyNote": "Nama penuh, e-mel dan X handle: isi sendiri.",
     "optional": "Pilihan",
     "bankr": "Kumpulan Telegram Bankr (pautan dari laman Quest)",
-    "generated": "Dijana {time}"
+    "generated": "Dijana {time}",
+    "closes": "Acara tutup {date} (waktu Malaysia), {utc} UTC."
   },
   "position": {
     "notCounted": "Token yang didepositkan dalam protokol lain tidak dikira.",

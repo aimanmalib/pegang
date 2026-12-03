@@ -1,0 +1,11 @@
+{
+  "measuredAt": "2026-12-03T01:00:14.657Z",
+  "source": "https://api.geckoterminal.com/api/v2/networks/base/tokens/{address}/info",
+  "tokens": {
+    "NVDAc": {
+      "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "holders": 18705,
+      "lastUpdated": "2026-12-03T00:58:38Z"
+    }
+  }
+}

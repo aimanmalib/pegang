@@ -38,7 +38,8 @@
     "applyNote": "Full name, email and X handle: fill these in yourself.",
     "optional": "Optional",
     "bankr": "Bankr Telegram group (link from the Quest page)",
-    "generated": "Generated {time}"
+    "generated": "Generated {time}",
+    "closes": "Event closes {date} (Malaysia time), {utc} UTC."
   },
   "position": {
     "notCounted": "Tokens deposited in other protocols are not counted.",

@@ -1,6 +1,7 @@
 {
   "$comment": "Build-in-public post schedule. Target dates are MYT and move with what is actually live. Post text lives in docs/bip/.",
   "timezone": "Asia/Kuala_Lumpur",
+  "closesAt": "2026-12-12T23:59:00Z",
   "rules": {
     "maxChars": 270,
     "maxThread": 3,
@@ -21,6 +22,7 @@
     { "n": 7, "target": "2026-11-30", "topic": "weekend-report" },
     { "n": 8, "target": "2026-12-01", "topic": "first-week-numbers" },
     { "n": 9, "target": "2026-12-03", "topic": "skill-for-agents" },
-    { "n": 10, "target": null, "topic": "submission-video" }
+    { "n": 10, "target": null, "topic": "submission-video" },
+    { "n": 11, "target": "2026-12-03", "topic": "daily-start" }
   ]
 }

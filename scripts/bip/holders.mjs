@@ -1,5 +1,6 @@
 // Measures holder counts for build-in-public posts from the public GeckoTerminal token info API (no key).
-// Usage: node scripts/bip/holders.mjs NVDAc [AAPLc ...]  -> writes evidence/bip/holders.json
+// Usage: node scripts/bip/holders.mjs NVDAc [AAPLc ...] [--out evidence/bip/<file>.json]  (default evidence/bip/holders.json)
+// A dated post keeps its own file so re-measuring for a later post never changes the facts of an earlier one.
 // Token addresses come from evidence/vectors.json; one request per token, no retries (403/429 = stop).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +9,16 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readJson = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 
-const OUT = 'evidence/bip/holders.json';
+const DEFAULT_OUT = 'evidence/bip/holders.json';
+
+/** Splits argv into symbols and the output path. */
+export function parseArgs(argv) {
+  const i = argv.indexOf('--out');
+  const out = i >= 0 ? argv[i + 1] : DEFAULT_OUT;
+  if (!out || !/^evidence\/bip\/[\w.-]+\.json$/.test(out)) throw new Error('holders: --out must be evidence/bip/<name>.json');
+  const symbols = argv.filter((a, k) => a !== '--out' && (i < 0 || k !== i + 1));
+  return { symbols, out };
+}
 
 export function addressFor(symbol, vectors) {
   const hit = vectors.vectors.find((v) => v.symbol === symbol);
@@ -23,7 +33,8 @@ export function parseHolders(body) {
   return { holders: h.count, lastUpdated: h.last_updated ?? null };
 }
 
-async function main(symbols) {
+async function main(argv) {
+  const { symbols, out: OUT } = parseArgs(argv);
   if (symbols.length === 0) throw new Error('usage: node scripts/bip/holders.mjs <SYMBOL> [...]');
   const api = readJson('config/mainnet.json').geckoTerminalApi;
   const vectors = readJson('evidence/vectors.json');
