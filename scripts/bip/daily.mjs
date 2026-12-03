@@ -74,7 +74,7 @@ export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {
   const lower = text.toLowerCase();
   for (const p of forbidden) if (lower.includes(p.toLowerCase())) errors.push(`forbidden phrase: ${p}`);
   for (const p of rules.claimPatterns) if (new RegExp(p, 'i').test(text)) errors.push(`claim pattern: ${p}`);
-  for (const s of rules.staleLiterals) if (text.includes(s)) errors.push(`stale number: ${s}`);
+  for (const p of rules.stalePatterns) { const m = new RegExp(p).exec(text); if (m) errors.push(`stale number: ${m[0]}`); }
   for (const [k, at] of Object.entries(measuredAt)) {
     const age = (now - Date.parse(at)) / 3_600_000;
     if (!(age <= rules.measureMaxAgeHours)) errors.push(`stale measurement: ${k} measured ${at}`);

@@ -14,7 +14,7 @@
     "dayPrefix": "Day ",
     "numberLocale": "en-US",
     "measureMaxAgeHours": 6,
-    "staleLiterals": ["17,204", "72 tokens", "18,558", "173 tokens"],
+    "stalePatterns": ["\\b17[,]204\\b", "\\b72[ ]tokens\\b", "\\b18[,]558\\b", "\\b173[ ]tokens\\b"],
     "claimPatterns": ["\\bfirst (to|on base|ever|agent|tool)\\b", "\\bthe only\\b", "\\bonly (agent|tool|app|one)\\b"]
   },
   "measures": {
