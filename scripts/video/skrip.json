@@ -1,24 +1,61 @@
 {
  "baris": [
-  {"id": "hook", "sari": "17,204 wallets hold NVDAc on Base. On October 1, each token became 1.000538 share-equivalents. No notice reached their wallets.",
-   "baca": "Seventeen thousand, two hundred and four wallets hold N.V.D.A.c on Base. On October first, each token became one point zero zero zero five three eight share-equivalents. No notice reached their wallets."},
-  {"id": "reveal", "sari": "Pegang is an agent for people who already hold. It reads the chain, and tells you what changed."},
-  {"id": "wallet", "sari": "Paste any Base wallet. No connection, no sign-in. Pegang lists every tokenized stock it holds, in tokens and in share-equivalents after the multiplier."},
-  {"id": "sumber", "sari": "Every figure names the block, contract or feed it came from."},
-  {"id": "token", "sari": "Each token page shows its multiplier history, and the pool price next to the reference price, with the gap between them.",
-   "baca": "Each token page shows its multiplier history... and the pool price next to the reference price, with the gap between them."},
-  {"id": "agent", "sari": "Behind it, an agent checks all 72 tokens on a fixed cycle and writes a notice when something changes.",
-   "baca": "Behind it, an agent checks all seventy-two tokens on a fixed cycle, and writes a notice when something changes."},
-  {"id": "api", "sari": "Other agents get the same data: a public API, an OpenAPI file, and a skill file they can read."},
-  {"id": "tutup", "sari": "Pegang never trades. No swaps, no custody, no advice. In English and Malay, at pegang.sasateguh.com",
-   "baca": "Pegang never trades. No swaps, no custody, no advice. In English and Malay, at pegang dot sasateguh dot com."}
+  {
+   "id": "notis",
+   "sari": "19 Nov, 21:56 UTC. SNDKc, a tokenized stock on Base, scheduled an 8x multiplier change. Pegang posted a notice 7 hours before it took effect.",
+   "baca": "November nineteenth, twenty-one fifty-six U.T.C. S.N.D.K.c, a tokenized stock on Base, scheduled an eight-times multiplier change. Pegang posted a notice seven hours before it took effect."
+  },
+  {
+   "id": "hook2",
+   "sari": "Most changes pass in silence. 18,819 wallets hold NVDAc. On 1 Oct, each token became 1.000538 share-equivalents. No notice reached them.",
+   "baca": "Most changes pass in silence. Eighteen thousand, eight hundred and nineteen wallets hold N.V.D.A.c. On October first, each token became one point zero zero zero five three eight share-equivalents. No notice reached them."
+  },
+  {
+   "id": "reveal",
+   "sari": "Pegang is an agent for people who already hold. It reads the chain, and tells you what changed."
+  },
+  {
+   "id": "wallet",
+   "sari": "Paste any Base wallet. No connection, no sign-in. Pegang lists every tokenized stock it holds, in tokens and in share-equivalents after the multiplier."
+  },
+  {
+   "id": "sumber",
+   "sari": "Every figure names the block, contract or feed it came from."
+  },
+  {
+   "id": "agent2",
+   "sari": "Every five minutes, the agent reads Base for multiplier changes across 236 tokens. Each change becomes a notice in the Feed, and every Monday it writes a weekly report.",
+   "baca": "Every five minutes, the agent reads Base for multiplier changes across two hundred and thirty-six tokens. Each change becomes a notice in the Feed... and every Monday it writes a weekly report."
+  },
+  {
+   "id": "ask",
+   "sari": "Ask Pegang answers from the same records and names its sources. Ask it what to buy, and it declines.",
+   "baca": "Ask Pegang answers from the same records, and names its sources. Ask it what to buy... and it declines."
+  },
+  {
+   "id": "api",
+   "sari": "Other agents get the same data: a public API, an OpenAPI file, and a skill file they can read."
+  },
+  {
+   "id": "tutup2",
+   "sari": "Pegang never trades. No swaps, no custody, no advice. Built for the Agentic Stock Finance track, at pegang.sasateguh.com",
+   "baca": "Pegang never trades. No swaps, no custody, no advice. Built for the Agentic Stock, Finance track... at pegang dot sasateguh dot com."
+  }
  ],
  "peta": {
-  "17,204": "Seventeen thousand, two hundred and four",
-  "NVDAc": "N.V.D.A.c",
-  "1,": "first,",
+  "19": "November",
+  "Nov,": "nineteenth,",
+  "21:56": "twenty-one fifty-six",
+  "UTC.": "U.T.C.",
+  "SNDKc,": "S.N.D.K.c,",
+  "8x": "eight-times",
+  "7": "seven",
+  "18,819": "Eighteen thousand, eight hundred and nineteen",
+  "NVDAc.": "N.V.D.A.c.",
+  "1": "October",
+  "Oct,": "first,",
   "1.000538": "one point zero zero zero five three eight",
-  "72": "seventy-two",
+  "236": "two hundred and thirty-six",
   "pegang.sasateguh.com": "pegang dot sasateguh dot com."
  }
 }

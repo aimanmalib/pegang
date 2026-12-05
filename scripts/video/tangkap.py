@@ -1,11 +1,14 @@
-"""Capture the REAL live app into work/aset/*.png + kotak.json (CSS px boxes used by the stage for typing and cursor targets).
+"""Capture the REAL live app into work/aset/*.png + kotak.json (CSS px boxes the stage uses for typing, cursor and highlight targets).
 
-GET requests only: every other method is aborted, so recording cannot write to production. The wallet is the public holder address
-already used by e2e/web_shots.py; the app shows it shortened. Desktop = Chromium 1440x810 at 2x pixels (punch-in stays sharp).
+GET requests only, with one listed exception: POST /v1/ask for the two Ask Pegang questions in ASK (the same call the Ask page makes;
+it writes nothing and is not counted in /api/stats). Every other method is aborted, so recording cannot write to production.
+The wallet is the public holder address already used by e2e/web_shots.py; the app shows it shortened.
+Desktop = Chromium 1440x810 at 2x pixels (punch-in stays sharp). Live numbers read at capture time go to aset/data.json.
 Usage (host): ujian-pelayar.sh python3 scripts/video/tangkap.py [base-url]
 """
 import json
 import sys
+import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -14,16 +17,28 @@ ASET = Path(__file__).parent / "work" / "aset"
 ASET.mkdir(parents=True, exist_ok=True)
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://pegang.sasateguh.com").rstrip("/")
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
+NOTICE = 21  # the SNDKc 8x multiplier notice (web.proof_notice_id)
+WEEKLY = "2026-11-30"
 PAGES = {
+    "notice": f"/n/{NOTICE}",
     "home": "/",
     "wallet": f"/w/{WALLET}",
-    "token": "/t/NVDAc",
+    "feed": "/feed",
+    "weekly": f"/weekly/{WEEKLY}",
     "docs": "/docs",
 }
 BOXES = {
+    "notice": {"h1": "main h1", "facts": "main .stat-list"},
     "home": {"input": "form.lookup input", "button": "form.lookup button"},
+    "wallet": {"card": "main .cert", "foot": "main .cert-foot"},
+    "feed": {"list": "main .feed"},
+    "weekly": {"table": "main .ledger"},
 }
-kotak: dict = {"addr": WALLET}
+ASK = {
+    "ask_a": "What changed for SNDKc holders on 20 November 2026?",
+    "ask_b": "Should I buy NVDAc?",
+}
+kotak: dict = {"addr": WALLET, "notice_id": NOTICE, "weekly_date": WEEKLY, "ask_q": ASK}
 
 
 def box(pg, sel):
@@ -31,26 +46,58 @@ def box(pg, sel):
     return None if b is None else {"x": b["x"], "y": b["y"], "w": b["width"], "h": b["height"]}
 
 
+def allow(route):
+    req = route.request
+    ok = req.method in ("GET", "HEAD") or (req.method == "POST" and req.url == BASE + "/v1/ask")
+    route.continue_() if ok else route.abort()
+
+
+def shoot(pg, name):
+    pg.evaluate("document.fonts.ready")
+    pg.screenshot(path=ASET / f"{name}.png", full_page=True)
+    kotak[name] = {"h": pg.evaluate("document.documentElement.scrollHeight")}
+    for key, sel in BOXES.get(name, {}).items():
+        kotak[name][key] = box(pg, sel)
+    print(name, kotak[name]["h"], pg.title())
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=2, locale="en-US")
-    ctx.route("**/*", lambda r: r.continue_() if r.request.method in ("GET", "HEAD") else r.abort())
+    ctx.route("**/*", allow)
     pg = ctx.new_page()
     errors: list[str] = []
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     for name, path in PAGES.items():
         pg.goto(BASE + path, wait_until="networkidle")
-        pg.evaluate("document.fonts.ready")
-        pg.screenshot(path=ASET / f"{name}.png", full_page=True)
-        kotak[name] = {"h": pg.evaluate("document.documentElement.scrollHeight")}
-        for key, sel in BOXES.get(name, {}).items():
-            kotak[name][key] = box(pg, sel)
-        print(name, kotak[name]["h"], pg.title())
+        shoot(pg, name)
+    for name, q in ASK.items():
+        pg.goto(BASE + "/ask", wait_until="networkidle")
+        pg.fill("form.ask-form textarea", q)
+        pg.click("form.ask-form button[type=submit]")
+        pg.wait_for_selector("main .ask-answer", timeout=90_000)
+        time.sleep(0.5)
+        BOXES[name] = {"form": "form.ask-form", "answer": "main .ask-answer"}
+        shoot(pg, name)
+        kotak[name]["text"] = pg.inner_text("main .ask-answer")
     sk = ctx.new_page()
     sk.goto(BASE + "/skill.md", wait_until="networkidle")
     skill = sk.inner_text("body")
     symbols = [t["symbol"] for t in json.loads(sk.request.get(BASE + "/v1/tokens").text())]
+    stats = json.loads(sk.request.get(BASE + "/api/stats").text())
+    club = json.loads(sk.request.get(BASE + "/api/c/NVDAc").text())
+    note = json.loads(sk.request.get(BASE + f"/api/notices/{NOTICE}").text())
     (ASET / "symbols.js").write_text(f"const SYMBOLS={json.dumps(symbols)};const SKILL={json.dumps(skill)};")
+    data = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "tokens": len(symbols),
+            "tokens_monitored": stats["tokensMonitored"], "notices": stats["notices"], "notices_onchain": stats["noticesOnchain"],
+            "nvdac_holders": club["holders"], "notice": {k: note[k] for k in ("id", "symbol", "createdAt", "status")} | {
+                "block": note["doc"]["block"], "effectiveAt": int(note["doc"]["effectiveAt"]), "before": note["doc"]["before"],
+                "after": note["doc"]["after"]}}
+    (ASET / "data.json").write_text(json.dumps(data, indent=1))
+    # The end card shows the fixed disclaimer from the language file (PRD 4.1), not a copy in the stage.
+    en = json.loads((Path(__file__).parents[2] / "config" / "i18n" / "en.json").read_text())
+    (ASET / "live.js").write_text(f"const LIVE={json.dumps(data)};const DISCLAIMER={json.dumps(en['disclaimer']['full'])};")
+    print(json.dumps(data))
     b.close()
 
 (ASET / "kotak.json").write_text(json.dumps(kotak, indent=1))

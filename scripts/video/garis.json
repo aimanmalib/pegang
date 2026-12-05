@@ -1,10 +1,10 @@
 {
  "video": {
-  "nama": "demo-v1",
+  "nama": "demo-v2",
   "awalan_filedrop": "pegang-",
   "fps": 30,
-  "panjang": 73.0,
-  "poster": 6.0,
+  "panjang": 92.0,
+  "poster": 3.0,
   "format": {
    "l": {
     "saiz": [
@@ -23,73 +23,115 @@
    "fail": "happy-beats-business-moves-vol-1-by-ende-dot-app.mp3",
    "db": -9,
    "kredit": "Music: Sascha Ende, ende.app (CC BY 4.0)"
-  }
+  },
+  "short": [
+   [
+    0,
+    12.9
+   ],
+   [
+    31.6,
+    41.6
+   ],
+   [
+    77.5,
+    82.0
+   ]
+  ],
+  "$short": "finish.sh cut for progress posts: [start, end] seconds of the master (notice hook, wallet lookup, URL card), under 30 s"
  },
  "babak": {
-  "hook": [
+  "notis": [
    0,
-   13.8
+   12.9
+  ],
+  "hook2": [
+   12.9,
+   25.7
   ],
   "reveal": [
-   13.8,
-   20.4
+   25.7,
+   31.6
   ],
   "wallet": [
-   20.4,
-   31.0
+   31.6,
+   41.6
   ],
   "sumber": [
-   31.0,
-   35.4
+   41.6,
+   45.4
   ],
-  "token": [
-   35.4,
-   44.8
+  "agent2": [
+   45.4,
+   57.0
   ],
-  "agent": [
-   44.8,
-   52.1
+  "ask": [
+   57.0,
+   65.0
   ],
   "api": [
-   52.1,
-   58.8
+   65.0,
+   71.0
   ],
-  "tutup": [
-   58.8,
-   73.0
+  "tutup2": [
+   71.0,
+   92.0
   ]
  },
  "suara": {
-  "hook": 0.4,
-  "reveal": 14.1,
-  "wallet": 20.7,
-  "sumber": 31.25,
-  "token": 35.7,
-  "agent": 45.1,
-  "api": 52.4,
-  "tutup": 59.1
+  "notis": 0.4,
+  "hook2": 13.2,
+  "reveal": 26.0,
+  "wallet": 31.85,
+  "sumber": 41.8,
+  "agent2": 45.7,
+  "ask": 57.4,
+  "api": 65.3,
+  "tutup2": 71.3
  },
  "sari_kata": [
-  "hook",
+  "notis",
+  "hook2",
   "reveal",
   "wallet",
   "sumber",
-  "token",
-  "agent",
+  "agent2",
+  "ask",
   "api",
-  "tutup"
+  "tutup2"
  ],
  "peristiwa": {
+  "n_8x": {
+   "kata": [
+    "notis",
+    "8x"
+   ],
+   "anjak": -0.1
+  },
+  "n_posted": {
+   "kata": [
+    "notis",
+    "posted"
+   ],
+   "anjak": -0.1
+  },
+  "n_hours": {
+   "kata": [
+    "notis",
+    "7"
+   ],
+   "anjak": -0.1
+  },
   "oct": {
    "kata": [
-    "hook",
-    "October"
+    "hook2",
+    "On"
    ],
    "anjak": -0.1
   },
   "nonotice": {
    "kata": [
-    "hook",
+    "hook2",
     "No"
    ],
    "anjak": -0.1
@@ -122,38 +164,39 @@
    ],
    "anjak": -0.1
   },
-  "hist": {
-   "kata": [
-    "token",
-    "multiplier"
-   ],
-   "anjak": -0.1
-  },
-  "pool": {
-   "kata": [
-    "token",
-    "pool"
-   ],
-   "anjak": -0.1
-  },
-  "gap": {
-   "kata": [
-    "token",
-    "gap"
-   ],
-   "anjak": -0.1
-  },
   "tick": {
    "kata": [
-    "agent",
-    "checks"
+    "agent2",
+    "reads"
    ],
    "anjak": 0
   },
-  "notice": {
+  "feed": {
    "kata": [
-    "agent",
-    "notice"
+    "agent2",
+    "Each"
+   ],
+   "anjak": -0.1
+  },
+  "weekly": {
+   "kata": [
+    "agent2",
+    "Monday"
+   ],
+   "anjak": -0.2
+  },
+  "srcs": {
+   "kata": [
+    "ask",
+    "sources"
+   ],
+   "anjak": -0.1
+  },
+  "buy": {
+   "kata": [
+    "ask",
+    "Ask",
+    1
    ],
    "anjak": -0.1
   },
@@ -166,24 +209,20 @@
   },
   "never": {
    "kata": [
-    "tutup",
+    "tutup2",
     "never"
    ],
    "anjak": -0.1
   },
   "url": {
    "kata": [
-    "tutup",
+    "tutup2",
     "at"
    ],
    "anjak": 0
   }
  },
  "bunyi": [
-  {
-   "taip_kata": "hook",
-   "db": -24
-  },
   {
    "t": "babak.reveal",
    "fail": "impact/impactSoft_medium_001.ogg",
@@ -195,7 +234,12 @@
    "db": -8
   },
   {
-   "t": "babak.tutup",
+   "t": "babak.ask",
+   "fail": "interface/click_002.ogg",
+   "db": -10
+  },
+  {
+   "t": "babak.tutup2",
    "fail": "impact/impactSoft_heavy_001.ogg",
    "db": -8
   }

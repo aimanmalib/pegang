@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Pegang demo v1 stage</title>
+<html lang="en"><head><meta charset="utf-8"><title>Pegang demo v2 stage</title>
 <!-- Every frame is a pure function of t (window.seek). Screens are real captures of the live app (tangkap.py). Colours and faces follow
      apps/web/src/styles/tokens.css. Fonts are copied into work/ (OFL), see scripts/video/README.md. -->
 <link rel="stylesheet" href="pentas.css">
@@ -25,63 +25,86 @@ html,body{background:var(--paper)}
 <script src="data.js"></script>
 <script src="pentas.js"></script>
 <script src="aset/symbols.js"></script>
+<script src="aset/live.js"></script>
 <script>
+// v2 (H6). Live numbers come from aset/live.js (written by tangkap.py at capture time); the end card disclaimer is the fixed text from
+// config/i18n/en.json. Highlight boxes and camera stops are in CSS px of the 1440-wide captures (kotak.json gives element boxes).
 const A = KO.addr.slice(0, 6) + '…' + KO.addr.slice(-4), CSSW = 1440; // PRD 8.4: the wallet is shown shortened
-// ---------- 1 HOOK: the problem, from live data ----------
-const bHook = el('div', 'b');
-const hk = el('div', '', {position: 'absolute', left: '170px', right: '170px', top: '210px'}, null, bHook);
-el('div', 'kick', {marginBottom: '34px'}, 'Base mainnet · NVIDIA Corporation token', hk);
-const h1 = el('div', 'big', {fontSize: '96px'}, null, hk); const h1k = kinetik(h1, '17,204 wallets hold NVDAc.');
-const h2 = el('div', '', {fontSize: '52px', marginTop: '46px', color: 'var(--ink-soft)'}, null, hk); const h2k = kinetik(h2, 'On 1 Oct 2026 each token became');
-const h2b = el('div', 'mono', {fontSize: '64px', marginTop: '14px', fontWeight: 500}, '1 &rarr; <span style="color:var(--green)">1.000538</span> share-equivalents', hk);
-const h3 = el('div', 'big', {fontSize: '64px', marginTop: '46px', color: 'var(--rust)'}, null, hk); const h3k = kinetik(h3, 'No notice reached their wallets.');
-const hSrc = el('div', 'mono', {position: 'absolute', left: '170px', bottom: '150px', fontSize: '19px', color: 'var(--ink-soft)'},
-  'Holders: GeckoTerminal, read 16 Nov 2026 · Multiplier change: Base block 52041960', bHook);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dmy = d => `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+const hm = d => `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+const N = LIVE.notice, nRec = new Date(N.createdAt), nEff = new Date(N.effectiveAt * 1000);
+const lead = Math.round((nEff - nRec) / 60000), leadT = `${Math.floor(lead / 60)} h ${lead % 60} min`;
+const nf = n => n.toLocaleString('en-US');
 
-// ---------- 2..5 the live app inside a browser ----------
+// ---------- the live app inside one browser (notice, wallet, feed, weekly, ask) ----------
 const bApp = el('div', 'b');
 const L = {x: 160, y: 76, w: 1600, h: 858};
 const dev = pelayar(bApp, L, X.url_bar);
 const urlSpan = dev.w.querySelector('.url span');
 const s = L.w / CSSW;
 const cam = el('div', '', {position: 'absolute', left: 0, top: 0, width: CSSW + 'px', transformOrigin: '0 0'}, null, dev.view);
-const shot = n => { const i = el('img', '', {position: 'absolute', left: 0, top: 0, width: CSSW + 'px'}, null, cam); i.src = `aset/${n}.png`; return i; };
-const iHome = shot('home'), iWal = shot('wallet'), iTok = shot('token');
+const SHOTS = ['notice', 'home', 'wallet', 'feed', 'weekly', 'ask_a', 'ask_b'];
+const img = {}; SHOTS.forEach(n => { const i = el('img', '', {position: 'absolute', left: 0, top: 0, width: CSSW + 'px'}, null, cam); i.src = `aset/${n}.png`; img[n] = i; });
 const IN = KO.home.input, BT = KO.home.button;
 const typed = el('div', 'mono', {position: 'absolute', left: px(IN.x + 16), top: px(IN.y + 13), fontSize: '15px', color: 'var(--ink)', background: '#fffdf8', paddingRight: '6px'}, '', cam);
 const hl = el('div', 'hl', {opacity: 0}, null, cam);
 const kursor = el('div', 'kursor', {width: '26px', height: '33px'}, PENUNJUK, cam);
 const rk = el('div', 'riak', {opacity: 0}, null, cam);
 const tag = el('div', 'kick', {position: 'absolute', left: '160px', top: '30px', color: 'var(--ink-soft)', fontSize: '18px', letterSpacing: '.12em'}, '', bApp);
+// lead-time card beside the notice page (right of the facts column, clear of the subtitles)
+const strip = el('div', '', {position: 'absolute', left: '1290px', top: '330px', width: '400px', padding: '28px 30px', background: '#fffdf8',
+  border: '1px solid var(--rule)', borderRadius: '10px', boxShadow: '0 18px 40px rgba(29,26,21,.16)', fontSize: '28px', lineHeight: '1.35', color: 'var(--ink-soft)'},
+  `<div class="mono" style="font-size:20px;color:var(--ink)">${N.symbol} · notice ${N.id}</div><div style="margin-top:14px">posted ${hm(nRec)}, ${dmy(nRec)}</div>` +
+  `<div style="font-size:64px;font-weight:600;color:var(--green);margin-top:14px;line-height:1.05">${leadT}</div><div style="margin-top:8px">before the change took effect</div>`, bApp);
+
+const W0 = B.wallet[0];
+const SW = T.klik + .5; // switch to the wallet page
+const SEEN = [[B.notis[0], 'notice'], [B.hook2[0], null], [B.reveal[0], 'home'], [SW, 'wallet'], [B.agent2[0], null], [T.feed - .35, 'feed'],
+  [T.weekly, 'weekly'], [B.ask[0], 'ask_a'], [T.buy, 'ask_b'], [B.api[0], null]];
+const pageAt = t => { let p = null; for (const [a, n] of SEEN) if (t >= a) p = n; return p; };
+const PATH = {notice: `n/${N.id}`, home: '', wallet: 'w/0x8e74…4f70', feed: 'feed', weekly: `weekly/${KO.weekly_date}`, ask_a: 'ask', ask_b: 'ask'};
 
 // camera keyframes [t, x, y, zoom] in CSS px of the 1440-wide capture
 function camAt(t, ks) { let p = ks[0]; for (let i = 1; i < ks.length; i++) { const a = ks[i - 1], b = ks[i];
   if (t >= b[0]) p = b; else if (t > a[0]) { const k = eio(pr(t, a[0], b[0])); p = [t, lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)]; break; } else break; }
   return p; }
-const W0 = B.wallet[0], TOK0 = B.token[0];
-const SW = T.klik + .5; // switch to wallet page
-const CAM = [[B.reveal[0], 0, 0, 1], [T.taip - .4, 0, 0, 1], [T.taip + .6, 60, 300, 1.45], [SW - .05, 60, 300, 1.45],
-  [SW, 0, 0, 1], [T.tokens - .2, 0, 0, 1], [T.tokens + .7, 140, 250, 1.75], [B.sumber[0], 140, 250, 1.75],
-  [B.sumber[0] + .9, 140, 560, 1.75], [B.token[0], 140, 560, 1.75],
-  [B.token[0] + .01, 0, 0, 1], [T.hist - .3, 0, 0, 1], [T.hist + .7, 120, 470, 1.6], [T.pool - .3, 120, 470, 1.6],
-  [T.pool + .6, 230, 230, 1.45], [B.token[1], 260, 230, 1.45]];
-// highlight boxes [from, to, x, y, w, h] in capture CSS px
-const HL = [[T.tokens + .6, T.share + 1.6, 168, 350, 344, 314], [B.sumber[0] + .9, B.sumber[1], 168, 700, 360, 90],
-  [T.hist + .7, T.pool - .2, 156, 560, 1124, 70], [T.pool + .6, B.token[1], 380, 265, 650, 80]];
+const WC = KO.wallet.card, WF = KO.wallet.foot, AA = KO.ask_a.answer, AB = KO.ask_b.answer;
+const CAM = [[0, 0, 0, 1], [T.n_8x - .5, 0, 0, 1], [T.n_8x + .4, 110, 380, 1.6], [T.n_hours - .4, 110, 380, 1.6], [T.n_hours + .4, 110, 620, 1.6],
+  [B.hook2[0], 110, 620, 1.6], [B.reveal[0], 0, 0, 1], [T.taip - .4, 0, 0, 1], [T.taip + .6, 60, 380, 1.45], [SW - .05, 60, 380, 1.45],
+  [SW, 0, 0, 1], [T.tokens - .2, 0, 0, 1], [T.tokens + .7, 100, 220, 1.6], [B.sumber[0], 100, 220, 1.6], [B.sumber[0] + .9, 100, 470, 1.6],
+  [B.agent2[0], 100, 470, 1.6], [T.feed - .35, 60, 330, 1.3], [T.weekly - .05, 60, 330, 1.3], [T.weekly, 60, 140, 1.15], [B.ask[0] - .05, 60, 200, 1.15],
+  [B.ask[0], 110, 340, 1.25], [T.srcs - .4, 110, 340, 1.25], [T.srcs + .5, 110, AA.y + AA.h - 560, 1.25], [T.buy - .05, 110, AA.y + AA.h - 560, 1.25],
+  [T.buy, 110, 340, 1.25], [B.api[0], 110, 340, 1.25]];
+// highlight boxes [from, to, x, y, w, h]
+const HL = [[T.n_8x + .4, T.n_hours - .2, 150, 455, 560, 160], [T.n_hours + .4, B.hook2[0], 150, 712, 560, 150],
+  [T.tokens + .6, B.sumber[0], WC.x + 6, WC.y + 70, WC.w - 12, 108], [B.sumber[0] + .9, B.sumber[1], WF.x - 9, WF.y - 8, WF.w + 18, WF.h + 16],
+  [T.feed + .2, T.weekly - .1, 150, 655, 1140, 56], [T.srcs + .4, T.buy - .1, AA.x - 10, AA.y + AA.h - 250, AA.w + 20, 190],
+  [T.buy + .4, B.ask[1], AB.x - 10, AB.y - 8, AB.w + 20, AB.h - 60]];
 
-// ---------- 6 AGENT: every monitored token, read on a cycle ----------
+// ---------- 2 PROBLEM: the silent change, from live data ----------
+const bHook = el('div', 'b');
+const hk = el('div', '', {position: 'absolute', left: '170px', right: '170px', top: '170px'}, null, bHook);
+const h0 = el('div', '', {fontSize: '52px', color: 'var(--ink-soft)', marginBottom: '40px'}, null, hk); const h0k = kinetik(h0, 'Most changes pass in silence.');
+const h1 = el('div', 'big', {fontSize: '96px'}, null, hk); const h1k = kinetik(h1, `${nf(LIVE.nvdac_holders.count)} wallets hold NVDAc.`);
+const h2 = el('div', '', {fontSize: '52px', marginTop: '46px', color: 'var(--ink-soft)'}, null, hk); const h2k = kinetik(h2, 'On 1 Oct 2026 each token became');
+const h2b = el('div', 'mono', {fontSize: '64px', marginTop: '14px', fontWeight: 500}, '1 &rarr; <span style="color:var(--green)">1.000538</span> share-equivalents', hk);
+const h3 = el('div', 'big', {fontSize: '64px', marginTop: '46px', color: 'var(--rust)'}, null, hk); const h3k = kinetik(h3, 'No notice reached them.');
+const hSrc = el('div', 'mono', {position: 'absolute', left: '170px', bottom: '150px', fontSize: '19px', color: 'var(--ink-soft)'},
+  `Holders: GeckoTerminal, read ${dmy(new Date(LIVE.nvdac_holders.updatedAt))} · Multiplier change: Base block 52041960`, bHook);
+
+// ---------- 6a AGENT: every monitored token, read on a cycle ----------
 const bAg = el('div', 'b');
-el('div', 'kick', {position: 'absolute', left: '170px', top: '120px'}, 'The Pegang agent', bAg);
-const agH = el('div', 'big', {position: 'absolute', left: '170px', top: '168px', fontSize: '68px'}, null, bAg);
-const agHk = kinetik(agH, `Checks all ${SYMBOLS.length} tokens, every cycle.`);
-const grid = el('div', '', {position: 'absolute', left: '170px', right: '170px', top: '310px', display: 'grid', gridTemplateColumns: 'repeat(12,1fr)', gap: '12px'}, null, bAg);
-const chips = SYMBOLS.map(sym => el('div', 'chip', null, sym, grid));
-const agN = el('div', '', {position: 'absolute', left: '170px', right: '170px', top: '760px', fontSize: '34px', borderTop: '2px solid var(--ink)', paddingTop: '22px'},
-  '<span class="kick" style="font-size:18px">Change on record</span><br>NVDAc · distribution · multiplier 1 &rarr; 1.000537939 · <span class="mono" style="font-size:28px">Base block 52041960</span>', bAg);
+const agH = el('div', 'big', {position: 'absolute', left: '170px', top: '120px', fontSize: '68px'}, null, bAg);
+const agHk = kinetik(agH, `Every 5 minutes: ${LIVE.tokens_monitored} tokens, read on Base.`);
+const grid = el('div', '', {position: 'absolute', left: '170px', right: '170px', top: '250px', display: 'grid', gridTemplateColumns: 'repeat(16,1fr)', gap: '8px'}, null, bAg);
+const chips = SYMBOLS.map(sym => el('div', 'chip', {fontSize: '15px', padding: '5px 0'}, sym, grid));
+const hot = SYMBOLS.indexOf(N.symbol);
+const agN = el('div', '', {position: 'absolute', left: '170px', right: '170px', top: '880px', fontSize: '34px', borderTop: '2px solid var(--ink)', paddingTop: '22px'},
+  `${N.symbol} · multiplier 1 &rarr; ${Number(BigInt(N.after) / 10n ** 18n)} · <span class="mono" style="font-size:28px">Base block ${N.block}</span> · notice ${N.id}`, bAg);
 
 // ---------- 7 API: the real skill.md ----------
 const bApi = el('div', 'b');
-el('div', 'kick', {position: 'absolute', left: '170px', top: '150px'}, 'For other agents', bApi);
 const apH = el('div', 'big', {position: 'absolute', left: '170px', top: '200px', width: '560px', fontSize: '72px'}, null, bApi);
 const apHk = kinetik(apH, 'Same data, read by machines.');
 const apL = el('div', 'mono', {position: 'absolute', left: '170px', top: '520px', width: '560px', fontSize: '26px', lineHeight: '1.9', color: 'var(--ink-soft)'},
@@ -91,33 +114,30 @@ const panel = el('div', 'mono', {position: 'absolute', left: '800px', top: '130p
 const panelIn = el('div', '', null, null, panel);
 panelIn.textContent = 'pegang.sasateguh.com/skill.md\n\n' + SKILL;
 
-// ---------- 8 CLOSE ----------
+// ---------- 8 CLOSE, then the fixed disclaimer held long enough to read ----------
 const bTut = el('div', 'b');
-const tt = el('div', '', {position: 'absolute', left: 0, right: 0, top: '230px', textAlign: 'center'}, null, bTut);
+const tt = el('div', '', {position: 'absolute', left: 0, right: 0, top: '200px', textAlign: 'center'}, null, bTut);
 const tH = el('div', 'big', {fontSize: '120px'}, null, tt); const tHk = kinetik(tH, 'Pegang never trades.');
 const tSub = el('div', 'mono', {fontSize: '34px', marginTop: '36px', color: 'var(--ink-soft)'}, 'No swaps · No custody · No advice · English and Malay', tt);
-const tUrl = el('div', 'big', {fontSize: '84px', marginTop: '70px', color: 'var(--green)'}, X.url, tt);
-const tAi = el('div', 'mono', {position: 'absolute', left: 0, right: 0, top: '880px', textAlign: 'center', fontSize: '22px', color: 'var(--ink-soft)', lineHeight: '1.6'},
-  'Narration: AI voice clone of the builder.<br>Independent tool. Not affiliated with or endorsed by Coinbase, Base or any listed company.', bTut);
+const tUrl = el('div', 'big', {fontSize: '84px', marginTop: '60px', color: 'var(--green)'}, X.url, tt);
+const tTrack = el('div', '', {fontSize: '30px', marginTop: '22px', color: 'var(--ink-soft)'}, 'Stocks Maxxing Season · Agentic Stock Finance track', tt);
+const tDis = el('div', '', {position: 'absolute', left: '360px', right: '360px', top: '640px', fontSize: '27px', lineHeight: '1.5', color: 'var(--ink)',
+  borderTop: '2px solid var(--ink)', paddingTop: '26px'}, null, bTut);
+tDis.textContent = DISCLAIMER;
+const tAi = el('div', 'mono', {position: 'absolute', left: '360px', right: '360px', top: '1000px', fontSize: '21px', color: 'var(--ink-soft)'},
+  'Narration: AI voice clone of the builder.', bTut);
 
 const sari = sariKata({semasa: '#a8dcbf', lepas: '#f6f1e6', belum: 'rgba(246,241,230,.5)'});
 
 function seek(t) {
-  // 1 hook
-  let k = babakK(t, B.hook, .3, .35); bHook.style.opacity = k.o;
-  kinetikMain(h1k, t, .25, .12);
-  kinetikMain(h2k, t, T.oct - .4, .06);
-  h2b.style.opacity = eo(pr(t, T.oct + 1.2, T.oct + 1.8));
-  kinetikMain(h3k, t, T.nonotice, .1);
-  hSrc.style.opacity = eo(pr(t, 1.2, 2));
-
-  // 2..5 app
-  const a0 = B.reveal[0], a1 = B.token[1];
-  bApp.style.opacity = t < a0 || t >= a1 ? 0 : Math.min(eo(pr(t, a0, a0 + .45)), 1 - pr(t, a1 - .3, a1));
-  dev.w.style.transform = `translateY(${(1 - eo(pr(t, a0, a0 + .7))) * 60}px)`;
-  const page = t < SW ? 'home' : t < TOK0 ? 'wallet' : 'token';
-  iHome.style.opacity = page === 'home' ? 1 : 0; iWal.style.opacity = page === 'wallet' ? 1 : 0; iTok.style.opacity = page === 'token' ? 1 : 0;
-  urlSpan.innerHTML = 'https://' + X.url_bar + (page === 'wallet' ? 'w/0x8e74…4f70' : page === 'token' ? 't/NVDAc' : '');
+  // browser scenes
+  const page = pageAt(t);
+  const on = page !== null;
+  const edges = SEEN.filter((e, i) => (e[1] === null) !== (i > 0 && SEEN[i - 1][1] === null)).map(e => e[0]);
+  const near = edges.reduce((m, e) => Math.min(m, Math.abs(t - e)), 9);
+  bApp.style.opacity = on ? Math.min(1, near < .35 ? .4 + near / .35 * .6 : 1) : 0;
+  SHOTS.forEach(n => img[n].style.opacity = n === page ? 1 : 0);
+  urlSpan.innerHTML = 'https://' + X.url_bar + (page ? PATH[page] : '');
   const c = camAt(t, CAM); cam.style.transform = `scale(${s * c[3]}) translate(${-c[1]}px,${-c[2]}px)`;
   const n = Math.round(A.length * pr(t, T.taip + .5, T.taip + 2.2));
   typed.textContent = A.slice(0, n); typed.style.opacity = page === 'home' && n > 0 ? 1 : 0;
@@ -127,17 +147,29 @@ function seek(t) {
   const h = HL.find(r => t >= r[0] && t < r[1]);
   hl.style.opacity = h ? eo(pr(t, h[0], h[0] + .3)) : 0;
   if (h) Object.assign(hl.style, {left: px(h[2]), top: px(h[3]), width: px(h[4]), height: px(h[5])});
-  tag.textContent = t < B.wallet[0] ? 'Live app · pegang.sasateguh.com' : page === 'home' ? 'Public holder wallet, shown shortened' :
-    page === 'wallet' ? 'Live read · Base mainnet · every figure links its source' : 'Live read · pool vs reference price';
-  tag.style.opacity = 1;
+  tag.textContent = page === 'notice' ? `Live app · notice ${N.id} · Base mainnet` : page === 'home' ? (t < W0 ? 'Live app · pegang.sasateguh.com' : 'Public holder wallet, shown shortened') :
+    page === 'wallet' ? 'Live read · Base mainnet · every figure links its source' : page === 'feed' ? 'Feed · notices from the agent, newest first' :
+    page === 'weekly' ? `Weekly report · week of ${KO.weekly_date}` : page ? 'Ask Pegang · live answers from recorded data' : '';
+  strip.style.opacity = page === 'notice' ? eo(pr(t, T.n_posted - .2, T.n_posted + .4)) : 0;
+  strip.style.transform = `translateY(${(1 - eo(pr(t, T.n_posted - .2, T.n_posted + .4))) * 20}px)`;
 
-  // 6 agent
-  k = babakK(t, B.agent); bAg.style.opacity = k.o;
-  kinetikMain(agHk, t, B.agent[0] + .15);
-  chips.forEach((e, i) => { const on = t >= T.tick + i * (2.6 / chips.length);
-    e.style.background = on ? 'var(--green-wash)' : 'var(--paper)'; e.style.borderColor = on ? 'var(--green)' : 'var(--rule)'; });
-  agN.style.opacity = eo(pr(t, T.notice - .2, T.notice + .4));
-  agN.style.transform = `translateY(${(1 - eo(pr(t, T.notice - .2, T.notice + .4))) * 30}px)`;
+  // 2 problem
+  let k = babakK(t, B.hook2, .35, .3); bHook.style.opacity = k.o;
+  kinetikMain(h0k, t, B.hook2[0] + .3, .08);
+  kinetikMain(h1k, t, B.hook2[0] + 1.6, .12);
+  kinetikMain(h2k, t, T.oct - .3, .06);
+  h2b.style.opacity = eo(pr(t, T.oct + 1.2, T.oct + 1.8));
+  kinetikMain(h3k, t, T.nonotice, .1);
+  hSrc.style.opacity = eo(pr(t, B.hook2[0] + 1.6, B.hook2[0] + 2.4));
+
+  // 6a agent cycle (until the Feed opens)
+  k = babakK(t, [B.agent2[0], T.feed - .35], .4, .3); bAg.style.opacity = k.o;
+  kinetikMain(agHk, t, B.agent2[0] + .15);
+  chips.forEach((e, i) => { const lit = t >= T.tick + i * (2.4 / chips.length); const hit = i === hot && t >= T.tick + 2.6;
+    e.style.background = hit ? 'var(--green)' : lit ? 'var(--green-wash)' : 'var(--paper)'; e.style.color = hit ? 'var(--paper)' : 'var(--ink)';
+    e.style.borderColor = lit ? 'var(--green)' : 'var(--rule)'; });
+  agN.style.opacity = eo(pr(t, T.tick + 2.6, T.tick + 3.1));
+  agN.style.transform = `translateY(${(1 - eo(pr(t, T.tick + 2.6, T.tick + 3.1))) * 30}px)`;
 
   // 7 api
   k = babakK(t, B.api); bApi.style.opacity = k.o;
@@ -146,11 +178,13 @@ function seek(t) {
   apL.style.opacity = eo(pr(t, B.api[0] + 1, B.api[0] + 1.6));
 
   // 8 close
-  bTut.style.opacity = t >= B.tutup[0] ? Math.min(eo(pr(t, B.tutup[0], B.tutup[0] + .4)), 1 - pr(t, G.video.panjang - .4, G.video.panjang)) : 0;
+  bTut.style.opacity = t >= B.tutup2[0] ? Math.min(eo(pr(t, B.tutup2[0], B.tutup2[0] + .4)), 1 - pr(t, G.video.panjang - .4, G.video.panjang)) : 0;
   kinetikMain(tHk, t, T.never - .3, .1);
   tSub.style.opacity = eo(pr(t, T.never + 1.4, T.never + 2));
   tUrl.style.opacity = eo(pr(t, T.url, T.url + .4)); tUrl.style.transform = `scale(${.9 + .1 * eb(pr(t, T.url, T.url + .7))})`;
-  tAi.style.opacity = eo(pr(t, T.url + .8, T.url + 1.4));
+  tTrack.style.opacity = eo(pr(t, T.url + .4, T.url + 1));
+  const up = eio(pr(t, T.url + 2.2, T.url + 3.2)); tt.style.transform = `translateY(${-110 * up}px)`;
+  tDis.style.opacity = eo(pr(t, T.url + 2.6, T.url + 3.4)); tAi.style.opacity = tDis.style.opacity;
   sari(t);
 }
 mula(seek);
