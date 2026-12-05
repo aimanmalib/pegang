@@ -23,7 +23,8 @@ http:
     pegang-compress:
       compress:
         minResponseBodyBytes: 256
-        excludedContentTypes: [image/png, image/jpeg, image/webp, font/woff2]
+        # Already-compressed media stays as is: a gzipped video loses its byte ranges, and Safari plays video only from ranges.
+        excludedContentTypes: [image/png, image/jpeg, image/webp, font/woff2, video/mp4]
     pegang-https:
       redirectScheme:
         scheme: https
