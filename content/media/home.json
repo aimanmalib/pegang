@@ -1,8 +1,12 @@
 {
-  "$comment": "Home page media (ADR 0026). wallet = the public holder whose wallet page is captured for the phone frame (a recorded NVDAc holder, also used by the browser test). scripts/media/home-media.py rewrites captured, base_url and the files under apps/web/src/media/; clip stays null until the v2 demo clip exists (the video slot is hidden while it is null). max_kb = byte budget per image.",
+  "$comment": "Home page media (ADR 0026). wallet = the public holder whose wallet page is captured for the phone frame (a recorded NVDAc holder, also used by the browser test). scripts/media/home-media.py rewrites captured, base_url and the files under apps/web/src/media/; clip = the 28 s cut of the v2 demo (no music, 1280x720) served same-origin from apps/web/public/media, and its poster; null hides the slot (ADR 0026, 0028). max_kb = byte budget per image. clip_max_kb = byte budget for the clip file.",
   "wallet": "0x8e740d5fa742b763cd82159894b9919ed57e4f70",
   "max_kb": 300,
   "captured": "2026-12-03T07:12:08Z",
   "base_url": "https://pegang.sasateguh.com",
-  "clip": null
+  "clip": {
+    "src": "/media/pegang-demo-v2-28s.mp4",
+    "poster": "/media/pegang-demo-v2-28s.jpg"
+  },
+  "clip_max_kb": 1500
 }
