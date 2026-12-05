@@ -1,7 +1,7 @@
 # Demo video v2: measurements (2026-12-05)
 
 Built from `scripts/video/` (ADR 0028). The MP4s live in the owner file drop, not in the repo, except the 28 s web cut served on the
-home page (`apps/web/public/media/pegang-demo-v2-28s.mp4`).
+home page (`apps/web/public/media/pegang-demo-v2-28s-720p.mp4`).
 
 | File | Video | Audio | Integrated | True peak | sha256 (first 12) |
 |---|---|---|---|---|---|
@@ -9,7 +9,7 @@ home page (`apps/web/public/media/pegang-demo-v2-28s.mp4`).
 | `pegang-demo-v2-final-tanpa-muzik.mp4` (no music) | 1920x1080, 92.0 s | 92.0 s | -16.5 LUFS | -3.2 dBFS | d60ceca62901 |
 | `pegang-demo-v2-short.mp4` (music) | 1920x1080, 27.4 s | 27.4 s | -16.7 LUFS | -3.0 dBFS | 4c2a8c5dff20 |
 | `pegang-demo-v2-short-tanpa-muzik.mp4` (no music) | 1920x1080, 27.4 s | 27.4 s | -16.6 LUFS | -3.1 dBFS | 4ad23c01d364 |
-| `apps/web/public/media/pegang-demo-v2-28s.mp4` (web cut, no music) | 1280x720, 27.4 s | 27.4 s | (from the row above) | | ede251113f63 |
+| `apps/web/public/media/pegang-demo-v2-28s-720p.mp4` (web cut, no music) | 1280x720, 27.4 s | 27.4 s | (from the row above) | | ede251113f63 |
 
 Measured with `ffprobe` (stream durations) and `ffmpeg -af ebur128=peak=true` by `scripts/video/finish.sh`, which ran on a pool machine
 through `berat`. Standard for this entry: at most 140 s, -16 ± 1 LUFS, true peak at most -1 dBFS, audio length equal to video length.
