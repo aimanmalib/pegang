@@ -12,7 +12,7 @@ const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".jpg": "image/jpeg
 function excluded(): string[] {
   const m = TMPL.match(/excludedContentTypes:\s*\[([^\]]*)\]/);
   expect(m, "compress middleware lists excludedContentTypes").not.toBeNull();
-  return m![1].split(",").map((s) => s.trim()).filter(Boolean);
+  return (m?.[1] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 }
 
 describe("traefik route template", () => {
