@@ -158,7 +158,9 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
       index: false,
       cacheControl: false,
       setHeaders: (res, path) => {
-        if (path.includes("/assets/")) res.setHeader("cache-control", "public, max-age=31536000, immutable");
+        // Hashed build assets and versioned media (a new clip gets a new file name) are cached for a year. A cacheable video also
+        // lets Cloudflare answer Range requests with 206, which Safari needs to play it; a revalidated one comes back as 200.
+        if (path.includes("/assets/") || path.includes("/media/")) res.setHeader("cache-control", "public, max-age=31536000, immutable, no-transform");
         else {
           res.setHeader("cache-control", HTML_HEADERS["cache-control"]);
           if (d.csp && path.endsWith(".html")) res.setHeader("content-security-policy", d.csp);

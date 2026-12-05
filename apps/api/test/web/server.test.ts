@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -34,6 +34,8 @@ const position = (w: Hex): WalletPosition => ({ wallet: w, block: "130", tokens:
 
 const dist = mkdtempSync(join(tmpdir(), "pegang-web-"));
 writeFileSync(join(dist, "index.html"), "<!doctype html><head><title>t</title></head>");
+mkdirSync(join(dist, "media"));
+writeFileSync(join(dist, "media", "clip-v2.mp4"), Buffer.alloc(1000, 7));
 afterAll(() => rmSync(dist, { recursive: true, force: true }));
 
 async function server(over: Partial<Parameters<typeof buildServer>[0]> = {}) {
@@ -148,6 +150,15 @@ describe("web server", () => {
     for (const url of ["/", "/t/NVDAc", "/tokens", "/feed", "/about"]) expect((await app.inject(url)).headers["x-robots-tag"]).toBeUndefined();
     expect((await app.inject("/api/nothing")).statusCode).toBe(404);
     expect((await app.inject("/assets/missing.js")).statusCode).toBe(404);
+  });
+
+  it("serves versioned media as cacheable with byte ranges, so a cached clip still answers Range with 206 (Safari plays only that)", async () => {
+    const app = await server();
+    const r = await app.inject({ url: "/media/clip-v2.mp4", headers: { range: "bytes=0-99" } });
+    expect(r.statusCode).toBe(206);
+    expect(r.headers["content-range"]).toBe("bytes 0-99/1000");
+    expect(r.headers["cache-control"]).toBe("public, max-age=31536000, immutable, no-transform");
+    expect(r.rawPayload.length).toBe(100);
   });
 
   it("keeps the app shell indexable: only wallet pages carry noindex (PRD 4.5), so the shell has no robots meta", () => {
