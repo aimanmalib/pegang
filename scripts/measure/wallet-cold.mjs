@@ -121,8 +121,8 @@ async function main() {
     stale: runs.filter((r) => r.stale).length,
     script: 'scripts/measure/wallet-cold.mjs',
   };
-  recordRun(ROOT, out);
   console.log(JSON.stringify(out));
+  recordRun(ROOT, out);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

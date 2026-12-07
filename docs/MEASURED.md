@@ -24,3 +24,12 @@ Target: at least 98% answered with a fresh read and p95 under 4 s. No address is
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-07T17:44:00.849Z | https://pegang.sasateguh.com | 67374157 | 50 | 50 | 1.85 s | 4.24 s | base-rpc.publicnode.com, base.drpc.org, 1rpc.io, mainnet.base.org | not met |
 | 2026-12-07T17:52:31.814Z | https://pegang.sasateguh.com | 67376803 | 50 | 50 | 1.91 s | 2.46 s | base-rpc.publicnode.com, base.drpc.org, 1rpc.io, mainnet.base.org | met |
+
+## Live counts
+
+One read of `/api/stats` on the live site per row, with `x-pegang-measure: 1`. Base block = the latest block the engine had read.
+Notices are agent notices the engine wrote; the onchain column counts those the agent also posted on chain.
+
+| Measured | Site | Base block | Tokens read | Agent notices | Notices onchain |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-07T18:26:18.157Z | https://pegang.sasateguh.com | 67387184 | 236 | 170 | 0 |

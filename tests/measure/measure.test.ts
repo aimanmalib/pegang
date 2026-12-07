@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ES module script without types
 import { describeBase, percentile, rankRecipients } from "../../scripts/measure/wallet-lookup.mjs";
 // @ts-expect-error plain ES module script without types
-import { coldSection, walletSection } from "../../scripts/measure/render.mjs";
+import { coldSection, statsSection, walletSection } from "../../scripts/measure/render.mjs";
+// @ts-expect-error plain ES module script without types
+import { pickStats, recordStats, statsFile } from "../../scripts/measure/stats.mjs";
 // @ts-expect-error plain ES module script without types
 import { dayIndex, isOk, projectWallets, recordRun, runFile } from "../../scripts/measure/wallet-cold.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -99,6 +101,35 @@ describe("measure helpers", () => {
       expect(md.indexOf("17:44:00")).toBeLessThan(md.indexOf("17:52:31"));
       expect(() => recordRun(root, { ...later, p95_ms: 1000 })).toThrow();
       expect(JSON.parse(readFileSync(join(root, "evidence/wallet-cold-20261207-1752.json"), "utf8")).p95_ms).toBe(2460);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("live counts: one row per read with its Base block; a missing field is an error, not a number (frozen input)", () => {
+    const body = { tokensMonitored: 9, latestBlock: "555", notices: 4, noticesOnchain: 0, other: 1 };
+    const r = pickStats(body, "2026-12-07T18:30:05.123Z", "https://site.example/x");
+    expect(r).toEqual({ at: "2026-12-07T18:30:05.123Z", base: "https://site.example", latestBlock: "555", tokensMonitored: 9, notices: 4, noticesOnchain: 0, script: "scripts/measure/stats.mjs" });
+    expect(() => pickStats({ ...body, notices: undefined }, r.at, "https://site.example")).toThrow(/notices/);
+    expect(statsSection([r])).toContain("| 2026-12-07T18:30:05.123Z | https://site.example | 555 | 9 | 4 | 0 |");
+    expect(statsSection([])).toBe("");
+  });
+
+  it("live counts: two reads in the same minute both stay and both render (fixture reads)", () => {
+    const root = mkdtempSync(join(tmpdir(), "pegang-stats-"));
+    try {
+      mkdirSync(join(root, "evidence/measured"), { recursive: true });
+      mkdirSync(join(root, "docs"));
+      const a = { at: "2026-12-07T18:30:05.000Z", base: "https://site.example", latestBlock: "100", tokensMonitored: 9, notices: 4, noticesOnchain: 0 };
+      const b = { ...a, at: "2026-12-07T18:30:41.000Z", latestBlock: "118", notices: 5 };
+      expect(statsFile(a.at)).toBe("stats-20261207-183005.json");
+      recordStats(root, a);
+      recordStats(root, b);
+      expect(readdirSync(join(root, "evidence/measured")).sort()).toEqual(["stats-20261207-183005.json", "stats-20261207-183041.json"]);
+      expect(() => recordStats(root, { ...b, notices: 99 })).toThrow();
+      const md = readFileSync(join(root, "docs/MEASURED.md"), "utf8");
+      expect(md).toContain("| 2026-12-07T18:30:05.000Z | https://site.example | 100 | 9 | 4 | 0 |");
+      expect(md).toContain("| 2026-12-07T18:30:41.000Z | https://site.example | 118 | 9 | 5 | 0 |");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -44,6 +44,22 @@ export function coldSection(runs) {
   ].join('\n');
 }
 
+/** One row per read file evidence/measured/stats-<YYYYMMDD>-<HHMMSS>.json, oldest first, every read kept. */
+export function statsSection(reads) {
+  if (reads.length === 0) return '';
+  return [
+    '## Live counts',
+    '',
+    'One read of `/api/stats` on the live site per row, with `x-pegang-measure: 1`. Base block = the latest block the engine had read.',
+    'Notices are agent notices the engine wrote; the onchain column counts those the agent also posted on chain.',
+    '',
+    '| Measured | Site | Base block | Tokens read | Agent notices | Notices onchain |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...reads.map((r) => `| ${r.at} | ${r.base} | ${r.latestBlock} | ${r.tokensMonitored} | ${r.notices} | ${r.noticesOnchain} |`),
+    '',
+  ].join('\n');
+}
+
 export function renderMeasured(root) {
   const parts = ['# Measured', '', 'Generated from `evidence/measured/*.json` by `scripts/measure/`. Do not edit by hand.', ''];
   const wallet = join(root, 'evidence/measured/wallet-lookup.json');
@@ -53,5 +69,11 @@ export function renderMeasured(root) {
     .map((f) => JSON.parse(readFileSync(join(root, 'evidence', f), 'utf8')))
     .sort((a, b) => a.at.localeCompare(b.at));
   if (cold.length > 0) parts.push(coldSection(cold));
+  const statsDir = join(root, 'evidence/measured');
+  const stats = (existsSync(statsDir) ? readdirSync(statsDir) : [])
+    .filter((f) => /^stats-\d{8}-\d{6}\.json$/.test(f))
+    .map((f) => JSON.parse(readFileSync(join(statsDir, f), 'utf8')))
+    .sort((a, b) => a.at.localeCompare(b.at));
+  if (stats.length > 0) parts.push(statsSection(stats));
   return parts.join('\n');
 }
