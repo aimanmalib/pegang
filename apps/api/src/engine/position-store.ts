@@ -83,23 +83,26 @@ export async function walletPosition(
   const head = await headBlock(readers.head);
   const live = tokens.filter((t) => tokenState(db, t) !== null);
   const states = (await readWalletStates(readers.head, cfg, wallet, live, head)).filter((s) => s.raw > 0n && s.multiplier !== null);
-  const out: TokenPosition[] = [];
-  for (const s of states) {
-    const changes = changesFor(db, s.token);
-    const rawBefore = new Map<bigint, bigint>();
-    for (const c of changes.filter((x) => x.kind === "distribution")) {
-      try {
-        rawBefore.set(c.block, await archivedBalance(cache, readers.archive, cfg, wallet, s.token, c.block - 1n));
-      } catch (e) {
-        if (!(e instanceof HistoryUnavailableError)) throw e;
-      }
-    }
-    out.push(
-      tokenPosition(
-        { ...s, multiplier: s.multiplier as bigint, changes, rawBefore, price: priceView(db, s.token) },
-        nowS,
-      ),
-    );
-  }
+  // Archive reads for every held token and distribution start together (ADR 0031); the shared queue still caps how many are in
+  // flight, so a wallet with several distributions waits for the slowest read instead of the sum of all of them.
+  const out: TokenPosition[] = await Promise.all(
+    states.map(async (s) => {
+      const changes = changesFor(db, s.token);
+      const reads = await Promise.all(
+        changes
+          .filter((x) => x.kind === "distribution")
+          .map(async (c) => {
+            try {
+              return [c.block, await archivedBalance(cache, readers.archive, cfg, wallet, s.token, c.block - 1n)] as const;
+            } catch (e) {
+              if (!(e instanceof HistoryUnavailableError)) throw e;
+              return null;
+            }
+          }),
+      );
+      const rawBefore = new Map<bigint, bigint>(reads.filter((r): r is readonly [bigint, bigint] => r !== null));
+      return tokenPosition({ ...s, multiplier: s.multiplier as bigint, changes, rawBefore, price: priceView(db, s.token) }, nowS);
+    }),
+  );
   return { wallet: wallet.toLowerCase() as Hex, block: head.toString(), tokens: out, noteKey: "position.notCounted" };
 }

@@ -15,6 +15,9 @@ from playwright.sync_api import sync_playwright
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
 REPO = Path(__file__).resolve().parent.parent
 EN = json.loads((REPO / "config/i18n/en.json").read_text())["wallet"]
+RETRIES = {k: v for k, v in json.loads((REPO / "config/limits.json").read_text())["web"]["wallet_retries"].items() if not k.startswith("$")}
+# The body the API sends when no host answers and no last good read exists (apps/api/src/web/server.ts).
+UNAVAILABLE = json.dumps({"error": "unavailable", "retryAfterS": 1, "retries": RETRIES})
 
 
 def overflow(page) -> bool:
@@ -38,7 +41,7 @@ def main(out: Path) -> int:
             page = ctx.new_page()
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
-            page.route("**/api/w/*", lambda r: r.fulfill(status=503, headers={"retry-after": "1", "content-type": "application/json"}, body='{"error":"unavailable","retryAfterS":1}'))
+            page.route("**/api/w/*", lambda r: r.fulfill(status=503, headers={"retry-after": "1", "content-type": "application/json"}, body=UNAVAILABLE))
             page.goto(f"{base}/w/{WALLET}")
             page.get_by_text(EN["retrying"].split(".")[0]).first.wait_for(timeout=15000)
             page.screenshot(path=str(out / f"wallet-retrying-{name}.png"), full_page=True)

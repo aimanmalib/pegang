@@ -14,3 +14,12 @@ Engine had read 72 tokens. Sample: recipients of Transfer logs over the last 300
 
 Target: p95 cold /api/w, wallets holding >= 3 tokens at most 4.00 s. Result: met.
 Failed lookups: 0.
+
+## Wallet page, 50 cold lookups (ADR 0031)
+
+Distinct recent holders from Transfer logs (project wallets left out), each looked up once on the live site with `x-pegang-measure: 1`.
+Target: at least 98% answered with a fresh read and p95 under 4 s. No address is stored.
+
+| Measured | Site | Lookups | Fresh reads | p50 | p95 | RPC order | Target |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07T17:44:00.849Z | https://pegang.sasateguh.com | 50 | 50 | 1.85 s | 4.24 s | base-rpc.publicnode.com, base.drpc.org, 1rpc.io, mainnet.base.org | not met |

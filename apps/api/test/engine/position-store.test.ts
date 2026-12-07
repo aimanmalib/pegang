@@ -105,4 +105,27 @@ describe("position messages", () => {
       }
     }
   });
+
+  it("starts the archive reads of every held token together, capped by the queue (ADR 0031)", async () => {
+    const d = db();
+    insertChanges(d, [{ token: B, block: CHANGE, timestamp: 1, before: WAD, after: M, kind: "distribution", logVerified: true }]);
+    const c = chain({ [A.toLowerCase() as Hex]: 10n ** 8n, [B.toLowerCase() as Hex]: 10n ** 8n });
+    let active = 0;
+    let peak = 0;
+    const slow: Rpc = {
+      async request<T>(method: string, params: unknown[]): Promise<T> {
+        active += 1;
+        peak = Math.max(peak, active);
+        await new Promise((r) => setTimeout(r, 20));
+        active -= 1;
+        return c.rpc.request<T>(method, params);
+      },
+    };
+    const head = queuedReaders(c.rpc, [], limits, noSleep).head;
+    const archive = queuedReaders(slow, [], limits, noSleep).archive;
+    const p = await walletPosition(d, { head, archive }, cfg, WALLET, [A, B], 0, memCache());
+    expect(p.tokens).toHaveLength(2);
+    expect(c.archiveReads()).toBe(2);
+    expect(peak).toBe(2);
+  });
 });
