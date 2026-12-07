@@ -8,7 +8,7 @@
 <a href="https://pegang.sasateguh.com">Aplikasi</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#mula-pantas">Mula pantas</a> · <a href="https://pegang.sasateguh.com/skill.md">Kemahiran ejen</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Seni bina</a> · <a href="docs/SECURITY.md">Keselamatan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-Diukur pada 7 Dis 2026: Pegang membaca 236 token saham bertoken di Base, telah menulis 170 notis ejen, dan menjawab 50 daripada 50 carian dompet sejuk di laman hidup dengan p95 2.46 s.
+Diukur pada 7 Dis 2026: Pegang membaca 236 token saham bertoken di Base, telah menulis 170 notis ejen, dan memberi bacaan segar kepada 100 daripada 100 carian dompet sejuk (dua larian 50, p95 4.24 s dan 2.46 s).
 
 <p align="center"><img src="evidence/submission/01-home.png" alt="Halaman utama Pegang di laman hidup, desktop"></p>
 

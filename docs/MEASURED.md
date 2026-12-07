@@ -18,8 +18,9 @@ Failed lookups: 0.
 ## Wallet page, 50 cold lookups (ADR 0031)
 
 Distinct recent holders from Transfer logs (project wallets left out), each looked up once on the live site with `x-pegang-measure: 1`.
-Target: at least 98% answered with a fresh read and p95 under 4 s. No address is stored.
+Target: at least 98% answered with a fresh read and p95 under 4 s. No address is stored. Every run is kept, including runs that missed the target.
 
-| Measured | Site | Lookups | Fresh reads | p50 | p95 | RPC order | Target |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-07T17:52:31.814Z | https://pegang.sasateguh.com | 50 | 50 | 1.91 s | 2.46 s | base-rpc.publicnode.com, base.drpc.org, 1rpc.io, mainnet.base.org | met |
+| Measured | Site | Base block | Lookups | Fresh reads | p50 | p95 | RPC order | Target |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07T17:44:00.849Z | https://pegang.sasateguh.com | 67374157 | 50 | 50 | 1.85 s | 4.24 s | base-rpc.publicnode.com, base.drpc.org, 1rpc.io, mainnet.base.org | not met |
+| 2026-12-07T17:52:31.814Z | https://pegang.sasateguh.com | 67376803 | 50 | 50 | 1.91 s | 2.46 s | base-rpc.publicnode.com, base.drpc.org, 1rpc.io, mainnet.base.org | met |

@@ -24,21 +24,21 @@ export function walletSection(m) {
   ].join('\n');
 }
 
-/** One dated row per evidence/wallet-cold-<YYYYMMDD>.json (ADR 0031; pass = ok/n >= 0.98 and p95 < 4 s). */
+/** One row per run file evidence/wallet-cold-<YYYYMMDD>-<HHMM>.json, oldest first, every run kept (ADR 0031; pass = ok/n >= 0.98 and p95 < 4 s). */
 export function coldSection(runs) {
   if (runs.length === 0) return '';
   const rows = runs.map((m) => {
     const pass = m.n > 0 && m.ok / m.n >= 0.98 && m.p95_ms !== null && m.p95_ms < 4000;
-    return `| ${m.at} | ${m.base} | ${m.n} | ${m.ok} | ${fmt(m.p50_ms)} | ${fmt(m.p95_ms)} | ${m.node_order.join(', ')} | ${pass ? 'met' : 'not met'} |`;
+    return `| ${m.at} | ${m.base} | ${m.headBlock ?? 'n/a'} | ${m.n} | ${m.ok} | ${fmt(m.p50_ms)} | ${fmt(m.p95_ms)} | ${m.node_order.join(', ')} | ${pass ? 'met' : 'not met'} |`;
   });
   return [
     '## Wallet page, 50 cold lookups (ADR 0031)',
     '',
     'Distinct recent holders from Transfer logs (project wallets left out), each looked up once on the live site with `x-pegang-measure: 1`.',
-    'Target: at least 98% answered with a fresh read and p95 under 4 s. No address is stored.',
+    'Target: at least 98% answered with a fresh read and p95 under 4 s. No address is stored. Every run is kept, including runs that missed the target.',
     '',
-    '| Measured | Site | Lookups | Fresh reads | p50 | p95 | RPC order | Target |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Measured | Site | Base block | Lookups | Fresh reads | p50 | p95 | RPC order | Target |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
     '',
   ].join('\n');
@@ -49,9 +49,9 @@ export function renderMeasured(root) {
   const wallet = join(root, 'evidence/measured/wallet-lookup.json');
   if (existsSync(wallet)) parts.push(walletSection(JSON.parse(readFileSync(wallet, 'utf8'))));
   const cold = readdirSync(join(root, 'evidence'))
-    .filter((f) => /^wallet-cold-\d{8}\.json$/.test(f))
-    .sort()
-    .map((f) => JSON.parse(readFileSync(join(root, 'evidence', f), 'utf8')));
+    .filter((f) => /^wallet-cold-\d{8}-\d{4}\.json$/.test(f))
+    .map((f) => JSON.parse(readFileSync(join(root, 'evidence', f), 'utf8')))
+    .sort((a, b) => a.at.localeCompare(b.at));
   if (cold.length > 0) parts.push(coldSection(cold));
   return parts.join('\n');
 }

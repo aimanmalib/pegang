@@ -4,7 +4,7 @@
 // the header `x-pegang-measure: 1` (usage counts leave it out), paced under limits.json lookup.per_ip_per_minute.
 // No address is written: the result holds counts and timings only.
 // Usage: node scripts/measure/wallet-cold.mjs <base-url> [wallets=50] [maxBlocks=20000] [range=50]
-//   -> evidence/wallet-cold-<YYYYMMDD>.json and docs/MEASURED.md
+//   -> a NEW evidence/wallet-cold-<YYYYMMDD>-<HHMM>.json per run (never overwrites an earlier run) and docs/MEASURED.md
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,17 @@ export function projectWallets(mainnet) {
 
 /** Passes the measure: answered 200 with a fresh read (not the stale last good read). */
 export const isOk = (r) => r.status === 200 && r.stale !== true;
+
+/** Evidence file name for one run, from its UTC timestamp: wallet-cold-<YYYYMMDD>-<HHMM>.json. */
+export const runFile = (at) => `wallet-cold-${at.slice(0, 10).replaceAll('-', '')}-${at.slice(11, 16).replace(':', '')}.json`;
+
+/** Adds one run to evidence/ and re-renders docs/MEASURED.md. Fails rather than replace an earlier run (flag wx). */
+export function recordRun(root, out) {
+  const file = join(root, 'evidence', runFile(out.at));
+  writeFileSync(file, JSON.stringify(out, null, 1) + '\n', { flag: 'wx' });
+  writeFileSync(join(root, 'docs/MEASURED.md'), renderMeasured(root));
+  return file;
+}
 
 async function main() {
   const [base, nArg, maxArg, rangeArg] = process.argv.slice(2);
@@ -89,8 +100,7 @@ async function main() {
     stale: runs.filter((r) => r.stale).length,
     script: 'scripts/measure/wallet-cold.mjs',
   };
-  writeFileSync(join(ROOT, `evidence/wallet-cold-${at.slice(0, 10).replaceAll('-', '')}.json`), JSON.stringify(out, null, 1) + '\n');
-  writeFileSync(join(ROOT, 'docs/MEASURED.md'), renderMeasured(ROOT));
+  recordRun(ROOT, out);
   console.log(JSON.stringify(out));
 }
 

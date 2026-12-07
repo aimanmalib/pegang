@@ -5,7 +5,10 @@ import { describeBase, percentile, rankRecipients } from "../../scripts/measure/
 // @ts-expect-error plain ES module script without types
 import { coldSection, walletSection } from "../../scripts/measure/render.mjs";
 // @ts-expect-error plain ES module script without types
-import { isOk, projectWallets } from "../../scripts/measure/wallet-cold.mjs";
+import { isOk, projectWallets, recordRun, runFile } from "../../scripts/measure/wallet-cold.mjs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const pad = (a: string) => "0x" + "0".repeat(24) + a.slice(2);
 const log = (token: string, to: string) => ({ address: token, topics: ["0xddf2", pad("0x" + "1".repeat(40)), pad(to)] });
@@ -67,10 +70,32 @@ describe("measure helpers", () => {
   });
 
   it("cold lookups: one dated row per file with the 98% / 4 s target (frozen input)", () => {
-    const row = { at: "2026-12-07T18:00:00.000Z", base: "https://site.example", n: 50, ok: 49, p50_ms: 900, p95_ms: 3100, node_order: ["a.example", "b.example"] };
+    const row = { at: "2026-12-07T18:00:00.000Z", base: "https://site.example", headBlock: "123", n: 50, ok: 49, p50_ms: 900, p95_ms: 3100, node_order: ["a.example", "b.example"] };
     const out = coldSection([row, { ...row, ok: 48 }]);
-    expect(out).toContain("| 2026-12-07T18:00:00.000Z | https://site.example | 50 | 49 | 0.90 s | 3.10 s | a.example, b.example | met |");
-    expect(out).toContain("| 50 | 48 | 0.90 s | 3.10 s | a.example, b.example | not met |");
+    expect(out).toContain("| 2026-12-07T18:00:00.000Z | https://site.example | 123 | 50 | 49 | 0.90 s | 3.10 s | a.example, b.example | met |");
+    expect(out).toContain("| 123 | 50 | 48 | 0.90 s | 3.10 s | a.example, b.example | not met |");
     expect(coldSection([])).toBe("");
+  });
+
+  it("cold lookups: each run adds its own file and row; a later run never replaces an earlier one (fixture runs)", () => {
+    const root = mkdtempSync(join(tmpdir(), "pegang-measure-"));
+    try {
+      mkdirSync(join(root, "evidence"));
+      mkdirSync(join(root, "docs"));
+      const run = { n: 50, ok: 50, p50_ms: 1800, p95_ms: 4240, at: "2026-12-07T17:44:00.849Z", node_order: ["a.example"], headBlock: "100", base: "https://site.example" };
+      const later = { ...run, p95_ms: 2460, at: "2026-12-07T17:52:31.814Z", headBlock: "200" };
+      expect(runFile(run.at)).toBe("wallet-cold-20261207-1744.json");
+      recordRun(root, run);
+      recordRun(root, later);
+      expect(readdirSync(join(root, "evidence")).sort()).toEqual(["wallet-cold-20261207-1744.json", "wallet-cold-20261207-1752.json"]);
+      const md = readFileSync(join(root, "docs/MEASURED.md"), "utf8");
+      expect(md).toContain("| 2026-12-07T17:44:00.849Z | https://site.example | 100 | 50 | 50 | 1.80 s | 4.24 s | a.example | not met |");
+      expect(md).toContain("| 2026-12-07T17:52:31.814Z | https://site.example | 200 | 50 | 50 | 1.80 s | 2.46 s | a.example | met |");
+      expect(md.indexOf("17:44:00")).toBeLessThan(md.indexOf("17:52:31"));
+      expect(() => recordRun(root, { ...later, p95_ms: 1000 })).toThrow();
+      expect(JSON.parse(readFileSync(join(root, "evidence/wallet-cold-20261207-1752.json"), "utf8")).p95_ms).toBe(2460);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
