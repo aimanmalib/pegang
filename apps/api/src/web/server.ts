@@ -91,7 +91,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), walletRetries: d.walletRetries ?? null };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), walletRetries: d.walletRetries ? { count: d.walletRetries.count, base_ms: d.walletRetries.base_ms, max_ms: d.walletRetries.max_ms } : null };
   });
 
   app.get("/api/health", async (_req, reply) => {

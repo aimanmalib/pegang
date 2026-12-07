@@ -131,6 +131,12 @@ describe("web server", () => {
     expect((await app.inject(`/api/w/${WALLET}`)).statusCode).toBe(503);
   });
 
+  it("reports the wallet retry policy in /api/meta without config comments", async () => {
+    const app = await server({ walletRetries: { $comment: "x", count: 2, base_ms: 10, max_ms: 20 } as never });
+    expect((await app.inject("/api/meta")).json().walletRetries).toEqual({ count: 2, base_ms: 10, max_ms: 20 });
+    expect((await (await server()).inject("/api/meta")).json().walletRetries).toBeNull();
+  });
+
   it("answers 503 with Retry-After when every host fails and no good read exists (ADR 0031)", async () => {
     const app = await server({ lookup: walletLookup(lookupLimits, async () => Promise.reject(new Error("every host failed"))) });
     const res = await app.inject(`/api/w/${WALLET}`);
