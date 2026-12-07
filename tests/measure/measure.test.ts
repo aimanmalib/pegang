@@ -5,7 +5,7 @@ import { describeBase, percentile, rankRecipients } from "../../scripts/measure/
 // @ts-expect-error plain ES module script without types
 import { coldSection, walletSection } from "../../scripts/measure/render.mjs";
 // @ts-expect-error plain ES module script without types
-import { isOk, projectWallets, recordRun, runFile } from "../../scripts/measure/wallet-cold.mjs";
+import { dayIndex, isOk, projectWallets, recordRun, runFile } from "../../scripts/measure/wallet-cold.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -87,7 +87,12 @@ describe("measure helpers", () => {
       expect(runFile(run.at)).toBe("wallet-cold-20261207-1744.json");
       recordRun(root, run);
       recordRun(root, later);
-      expect(readdirSync(join(root, "evidence")).sort()).toEqual(["wallet-cold-20261207-1744.json", "wallet-cold-20261207-1752.json"]);
+      expect(readdirSync(join(root, "evidence")).sort()).toEqual(["wallet-cold-20261207-1744.json", "wallet-cold-20261207-1752.json", "wallet-cold-20261207.json"]);
+      const day = JSON.parse(readFileSync(join(root, "evidence/wallet-cold-20261207.json"), "utf8"));
+      expect(day).toEqual(dayIndex(root, "20261207"));
+      expect(day.p95_ms).toBe(2460);
+      expect(day.latest_file).toBe("evidence/wallet-cold-20261207-1752.json");
+      expect(day.runs.map((r: { p95_ms: number; met: boolean }) => [r.p95_ms, r.met])).toEqual([[4240, false], [2460, true]]);
       const md = readFileSync(join(root, "docs/MEASURED.md"), "utf8");
       expect(md).toContain("| 2026-12-07T17:44:00.849Z | https://site.example | 100 | 50 | 50 | 1.80 s | 4.24 s | a.example | not met |");
       expect(md).toContain("| 2026-12-07T17:52:31.814Z | https://site.example | 200 | 50 | 50 | 1.80 s | 2.46 s | a.example | met |");

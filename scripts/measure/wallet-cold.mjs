@@ -4,8 +4,9 @@
 // the header `x-pegang-measure: 1` (usage counts leave it out), paced under limits.json lookup.per_ip_per_minute.
 // No address is written: the result holds counts and timings only.
 // Usage: node scripts/measure/wallet-cold.mjs <base-url> [wallets=50] [maxBlocks=20000] [range=50]
-//   -> a NEW evidence/wallet-cold-<YYYYMMDD>-<HHMM>.json per run (never overwrites an earlier run) and docs/MEASURED.md
-import { readFileSync, writeFileSync } from 'node:fs';
+//   -> a NEW evidence/wallet-cold-<YYYYMMDD>-<HHMM>.json per run (never overwrites an earlier run), the day index
+//      evidence/wallet-cold-<YYYYMMDD>.json (derived: every run of the day, top-level fields = latest run) and docs/MEASURED.md
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderMeasured } from './render.mjs';
@@ -27,10 +28,30 @@ export const isOk = (r) => r.status === 200 && r.stale !== true;
 /** Evidence file name for one run, from its UTC timestamp: wallet-cold-<YYYYMMDD>-<HHMM>.json. */
 export const runFile = (at) => `wallet-cold-${at.slice(0, 10).replaceAll('-', '')}-${at.slice(11, 16).replace(':', '')}.json`;
 
-/** Adds one run to evidence/ and re-renders docs/MEASURED.md. Fails rather than replace an earlier run (flag wx). */
+const met = (m) => m.n > 0 && m.ok / m.n >= 0.98 && m.p95_ms !== null && m.p95_ms < 4000;
+
+/** Day index, rebuilt from the run files of that day: lists every run (met or not); top-level numbers are the latest run, named as such. */
+export function dayIndex(root, day) {
+  const runs = readdirSync(join(root, 'evidence'))
+    .filter((f) => f.startsWith(`wallet-cold-${day}-`) && /^wallet-cold-\d{8}-\d{4}\.json$/.test(f))
+    .map((f) => ({ file: `evidence/${f}`, ...JSON.parse(readFileSync(join(root, 'evidence', f), 'utf8')) }))
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const last = runs[runs.length - 1];
+  const { file, ...latest } = last;
+  return {
+    ...latest,
+    selection: `top-level fields are the latest of ${runs.length} run(s) on ${day}; every run is listed in runs`,
+    latest_file: file,
+    runs: runs.map((r) => ({ file: r.file, at: r.at, headBlock: r.headBlock, n: r.n, ok: r.ok, p50_ms: r.p50_ms, p95_ms: r.p95_ms, met: met(r) })),
+  };
+}
+
+/** Adds one run to evidence/ and re-renders the day index and docs/MEASURED.md. Fails rather than replace an earlier run (flag wx). */
 export function recordRun(root, out) {
   const file = join(root, 'evidence', runFile(out.at));
   writeFileSync(file, JSON.stringify(out, null, 1) + '\n', { flag: 'wx' });
+  const day = out.at.slice(0, 10).replaceAll('-', '');
+  writeFileSync(join(root, 'evidence', `wallet-cold-${day}.json`), JSON.stringify(dayIndex(root, day), null, 1) + '\n');
   writeFileSync(join(root, 'docs/MEASURED.md'), renderMeasured(root));
   return file;
 }

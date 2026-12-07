@@ -1,0 +1,44 @@
+{
+ "n": 50,
+ "ok": 50,
+ "p95_ms": 2459,
+ "p50_ms": 1906,
+ "at": "2026-12-07T17:52:31.814Z",
+ "node_order": [
+  "base-rpc.publicnode.com",
+  "base.drpc.org",
+  "1rpc.io",
+  "mainnet.base.org"
+ ],
+ "headBlock": "67376803",
+ "base": "https://pegang.sasateguh.com",
+ "statuses": {
+  "200": 50
+ },
+ "stale": 0,
+ "script": "scripts/measure/wallet-cold.mjs",
+ "selection": "top-level fields are the latest of 2 run(s) on 20261207; every run is listed in runs",
+ "latest_file": "evidence/wallet-cold-20261207-1752.json",
+ "runs": [
+  {
+   "file": "evidence/wallet-cold-20261207-1744.json",
+   "at": "2026-12-07T17:44:00.849Z",
+   "headBlock": "67374157",
+   "n": 50,
+   "ok": 50,
+   "p50_ms": 1846,
+   "p95_ms": 4241,
+   "met": false
+  },
+  {
+   "file": "evidence/wallet-cold-20261207-1752.json",
+   "at": "2026-12-07T17:52:31.814Z",
+   "headBlock": "67376803",
+   "n": 50,
+   "ok": 50,
+   "p50_ms": 1906,
+   "p95_ms": 2459,
+   "met": true
+  }
+ ]
+}
