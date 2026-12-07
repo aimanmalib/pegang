@@ -8,6 +8,10 @@
 <a href="https://pegang.sasateguh.com">Aplikasi</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#mula-pantas">Mula pantas</a> · <a href="https://pegang.sasateguh.com/skill.md">Kemahiran ejen</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Seni bina</a> · <a href="docs/SECURITY.md">Keselamatan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
+Diukur pada 7 Dis 2026: Pegang membaca 236 token saham bertoken di Base, telah menulis 170 notis ejen, dan menjawab 50 daripada 50 carian dompet sejuk di laman hidup dengan p95 2.46 s.
+
+<p align="center"><img src="evidence/submission/01-home.png" alt="Halaman utama Pegang di laman hidup, desktop"></p>
+
 Dompet di Base memegang saham bertoken Coinbase seperti NVDAc, AAPLc dan TSLAc. Bila syarikat membayar dividen, token
 itu tidak menghantar wang tunai: pengganda (multiplier) naik, jadi setiap token mewakili sedikit lebih banyak saham. Tiada apa-apa
 sampai ke dompet untuk memberitahu. Harga kolam di bursa terdesentralisasi juga boleh menyimpang daripada harga rujukan, dan
@@ -19,7 +23,6 @@ sampai melalui pengganda, dan harga kolam di sebelah harga rujukan. Setiap angka
 
 Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Finance.
 
-![Halaman utama Pegang di laman hidup, desktop](evidence/submission/01-home.png)
 
 ## Juri dalam 2 minit
 

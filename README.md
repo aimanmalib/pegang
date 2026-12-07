@@ -8,6 +8,10 @@
 <a href="https://pegang.sasateguh.com">Live app</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#quick-start">Quick start</a> · <a href="https://pegang.sasateguh.com/skill.md">Agent skill</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY.md">Security</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
+Measured on 7 Dec 2026: Pegang reads 236 tokenized stock tokens on Base, has written 170 agent notices, and answered 50 of 50 cold wallet lookups on the live site with a p95 of 2.46 s.
+
+<p align="center"><img src="evidence/submission/01-home.png" alt="Pegang home page on the live site, desktop"></p>
+
 Wallets on Base hold Coinbase tokenized stocks such as NVDAc, AAPLc and TSLAc. When a company pays a dividend, the
 token does not send cash: its multiplier goes up, so each token stands for a little more of a share. Nothing arrives in the wallet
 to say so. The pool price on a decentralized exchange can also drift away from the reference price, and a wallet app does not show
@@ -20,7 +24,6 @@ from.
 
 Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance track.
 
-![Pegang home page on the live site, desktop](evidence/submission/01-home.png)
 
 ## Judges in 2 minutes
 
