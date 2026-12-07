@@ -1,16 +1,16 @@
 {
  "n": 50,
  "ok": 50,
- "p95_ms": 4241,
- "p50_ms": 1846,
- "at": "2026-12-07T17:44:00.849Z",
+ "p95_ms": 2459,
+ "p50_ms": 1906,
+ "at": "2026-12-07T17:52:31.814Z",
  "node_order": [
   "base-rpc.publicnode.com",
   "base.drpc.org",
   "1rpc.io",
   "mainnet.base.org"
  ],
- "headBlock": "67374157",
+ "headBlock": "67376803",
  "base": "https://pegang.sasateguh.com",
  "statuses": {
   "200": 50
