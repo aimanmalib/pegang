@@ -1,0 +1,77 @@
+{
+  "chainId": 84532,
+  "agent": "0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7",
+  "pass": "0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C",
+  "deployBlock": 68822058,
+  "constructorArgs": {
+    "agent": "0x000000000000000000000000167824453d13170eae2a8cb0fd74f8e7af8e5371",
+    "pass": "0x000000000000000000000000a9af5ab10d477503b047b9ec63a2fe0a4ffb8fa7000000000000000000000000167824453d13170eae2a8cb0fd74f8e7af8e53710000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002e68747470733a2f2f706567616e672e7361736174656775682e636f6d2f6170692f706173732f7365706f6c69612f000000000000000000000000000000000000"
+  },
+  "listed": 236,
+  "tokensFrom": "https://pegang.sasateguh.com/v1/tokens",
+  "txs": [
+    {
+      "step": "deploy PegangAgentMirror",
+      "hash": "0x7169a5e59ea83b265033c7447aff8b892059dfdc48307a563d87a6f5d381e440",
+      "block": 68822058,
+      "gasUsed": 736161,
+      "suffix": true
+    },
+    {
+      "step": "deploy PegangPassMirror",
+      "hash": "0x43d1d8108e093c23725ca518762a7ac58d8b785263237ba6522bb93068e0dfbc",
+      "block": 68822069,
+      "gasUsed": 3236366,
+      "suffix": true
+    },
+    {
+      "step": "setAttester",
+      "hash": "0x60e23b3f0d6d673a4c1873e14fb60a709fced23f52f74ef910a43bb1d1ee0d39",
+      "block": 68822080,
+      "gasUsed": 48191,
+      "suffix": true
+    },
+    {
+      "step": "listMany 1",
+      "hash": "0x0cb1f98c440166548b1e98c9ef8b4315960828fcc291d28b6d3b3032d9b60a75",
+      "block": 68822155,
+      "gasUsed": 1060774,
+      "suffix": true
+    },
+    {
+      "step": "listMany 2",
+      "hash": "0x4a5ac9897f3bd068ea52ec35e150c83f87864b225e276998a8ffb6cab9a46042",
+      "block": 68822166,
+      "gasUsed": 1060798,
+      "suffix": true
+    },
+    {
+      "step": "listMany 3",
+      "hash": "0x067cd8bf4039d95fbba4ccf6a8bcb5eb57695122bde308517c9b8253cca515e7",
+      "block": 68822177,
+      "gasUsed": 1060750,
+      "suffix": true
+    },
+    {
+      "step": "listMany 4",
+      "hash": "0xf0c4111708d70cfbd39422f80e19c7249f7ac9125cb37e86ecc4d7d517787af4",
+      "block": 68822187,
+      "gasUsed": 1060714,
+      "suffix": true
+    },
+    {
+      "step": "listMany 5",
+      "hash": "0xccc57ed05bea6948bad4a7fa4b92f17db245ca5b99a675f92f792dc3b10f049a",
+      "block": 68822197,
+      "gasUsed": 1060750,
+      "suffix": true
+    },
+    {
+      "step": "listMany 6",
+      "hash": "0x9a1d39fd5e86dcd8ded0770ab2c99d3e2ace5395fb9cff6810f7dc9a2a91db73",
+      "block": 68822207,
+      "gasUsed": 957262,
+      "suffix": true
+    }
+  ]
+}

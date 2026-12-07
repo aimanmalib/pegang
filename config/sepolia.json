@@ -1,0 +1,49 @@
+{
+  "$comment": "Base Sepolia (testnet) mirror deployment (ADR 0029, 0030, 0035). Inputs: chainId, rpc, explorer, site, baseURI. scripts/chain/deploy-sepolia.mjs adds the deployment fields. projectWallets are internal and never counted as users.",
+  "chainId": 84532,
+  "network": "base-sepolia",
+  "rpc": "https://sepolia.base.org",
+  "explorer": "https://base-sepolia.blockscout.com",
+  "site": "https://pegang.sasateguh.com",
+  "baseURI": "https://pegang.sasateguh.com/api/pass/sepolia/",
+  "agent": "0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7",
+  "pass": "0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C",
+  "deployBlock": 68822058,
+  "attester": "0xBC98b8E65a8E95C4d3cc7d95f250e341Be0bf490",
+  "deployer": "0x167824453d13170eAE2A8cB0fD74f8E7Af8E5371",
+  "listed": 236,
+  "noticesOnchainFromId": 171,
+  "builderSuffix": "0x62635f6f646e39697079360b0080218021802180218021802180218021",
+  "projectWallets": [
+    {
+      "role": "deployer",
+      "chainId": 8453,
+      "address": "0xFaCbE4B460931876bdab31D19E610a2242a19BfD"
+    },
+    {
+      "role": "attester",
+      "chainId": 8453,
+      "address": "0x6A15f27c0cDf494115C1747aCDCc01cD07775e8E"
+    },
+    {
+      "role": "deployer",
+      "chainId": 84532,
+      "address": "0x167824453d13170eAE2A8cB0fD74f8E7Af8E5371"
+    },
+    {
+      "role": "attester",
+      "chainId": 84532,
+      "address": "0xBC98b8E65a8E95C4d3cc7d95f250e341Be0bf490"
+    },
+    {
+      "role": "faucet-1",
+      "chainId": 11155111,
+      "address": "0x530B27ee38C3cdAE829b2b0A68b834567e015e63"
+    },
+    {
+      "role": "faucet-2",
+      "chainId": 11155111,
+      "address": "0x8C998Da66597b6D161793a6e0a8A03a869Fa0596"
+    }
+  ]
+}

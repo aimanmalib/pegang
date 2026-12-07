@@ -1,9 +1,9 @@
 # Base Sepolia (testnet) funding
 
-Draft record for the Base Sepolia mirror deployment (ADR on mirror mode, PRD scope unchanged).
+Record of the Base Sepolia mirror deployment (ADR 0029, 0035; PRD scope unchanged).
 Every value below is testnet ETH with no monetary value. All four wallets are project wallets:
-they are internal, never counted as users, and listed in `config/limits.json` project wallets
-once the contracts are deployed.
+they are internal, never counted as users, and listed in `config/sepolia.json` `projectWallets`
+together with the two Base mainnet project wallets.
 
 ## Project wallets (Base Sepolia, chain 84532)
 
@@ -37,3 +37,36 @@ once the contracts are deployed.
 | attester | 16330000000000000 |
 
 Explorer: https://base-sepolia.blockscout.com/address/0x167824453d13170eAE2A8cB0fD74f8E7Af8E5371
+
+## Mirror contracts, 7 Dec 2026 (UTC)
+
+Deployed by `scripts/chain/deploy-sepolia.mjs` from the deployer above (ADR 0035). Every transaction below is project setup:
+no pass, notice or receipt was created, and none of these transactions counts as usage. Each one carries the ERC-8021
+builder-code suffix `0x62635f6f646e39697079360b0080218021802180218021802180218021` (`bc_odn9ipy6`) at the end of its calldata; the script read each
+transaction back and checked the suffix before going on.
+
+| Contract | Address | Sourcify |
+| --- | --- | --- |
+| PegangAgentMirror | [`0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) | [runtime exact match](https://sourcify.dev/server/v2/contract/84532/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) |
+| PegangPassMirror | [`0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) | [runtime exact match](https://sourcify.dev/server/v2/contract/84532/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) |
+
+Deploy block 68822058. Attester (relayer) `0xBC98b8E65a8E95C4d3cc7d95f250e341Be0bf490`. Listed tokens: 236 (the monitored
+Base mainnet addresses from `/v1/tokens`, mirrored without a code check). Pass metadata base URI:
+`https://pegang.sasateguh.com/api/pass/sepolia/`. On-chain notices start at notice id 171 (`noticesOnchainFromId`).
+
+| Step | Transaction | Block | Gas used |
+| --- | --- | --- | --- |
+| deploy PegangAgentMirror | [`0x7169a5e59ea83b26…`](https://base-sepolia.blockscout.com/tx/0x7169a5e59ea83b265033c7447aff8b892059dfdc48307a563d87a6f5d381e440) | 68822058 | 736161 |
+| deploy PegangPassMirror | [`0x43d1d8108e093c23…`](https://base-sepolia.blockscout.com/tx/0x43d1d8108e093c23725ca518762a7ac58d8b785263237ba6522bb93068e0dfbc) | 68822069 | 3236366 |
+| setAttester | [`0x60e23b3f0d6d673a…`](https://base-sepolia.blockscout.com/tx/0x60e23b3f0d6d673a4c1873e14fb60a709fced23f52f74ef910a43bb1d1ee0d39) | 68822080 | 48191 |
+| listMany 1 | [`0x0cb1f98c44016654…`](https://base-sepolia.blockscout.com/tx/0x0cb1f98c440166548b1e98c9ef8b4315960828fcc291d28b6d3b3032d9b60a75) | 68822155 | 1060774 |
+| listMany 2 | [`0x4a5ac9897f3bd068…`](https://base-sepolia.blockscout.com/tx/0x4a5ac9897f3bd068ea52ec35e150c83f87864b225e276998a8ffb6cab9a46042) | 68822166 | 1060798 |
+| listMany 3 | [`0x067cd8bf4039d95f…`](https://base-sepolia.blockscout.com/tx/0x067cd8bf4039d95fbba4ccf6a8bcb5eb57695122bde308517c9b8253cca515e7) | 68822177 | 1060750 |
+| listMany 4 | [`0xf0c4111708d70cfb…`](https://base-sepolia.blockscout.com/tx/0xf0c4111708d70cfbd39422f80e19c7249f7ac9125cb37e86ecc4d7d517787af4) | 68822187 | 1060714 |
+| listMany 5 | [`0xccc57ed05bea6948…`](https://base-sepolia.blockscout.com/tx/0xccc57ed05bea6948bad4a7fa4b92f17db245ca5b99a675f92f792dc3b10f049a) | 68822197 | 1060750 |
+| listMany 6 | [`0x9a1d39fd5e86dcd8…`](https://base-sepolia.blockscout.com/tx/0x9a1d39fd5e86dcd8ded0770ab2c99d3e2ace5395fb9cff6810f7dc9a2a91db73) | 68822207 | 957262 |
+
+Checks: `eth_getCode` is non-empty for both addresses; the input of the first transaction ends with the suffix;
+`listed(token)` is true for all listed tokens (one multicall after the last batch). Sourcify reports a runtime exact match
+for both contracts; the creation match is empty because the creation input carries the builder-code suffix after the
+constructor arguments.
