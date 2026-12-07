@@ -245,15 +245,35 @@ describe("POST /v1/ask", () => {
     const now = { s: 1_800_000_000 };
     const many = () => scripted(Array.from({ length: 50 }, () => say("A fact."))).chat;
     const a = await app(many(), false, now);
+    // JR2: without a pass the free tier allows ten questions a day; the eleventh gets 429.
+    expect(cfg.per_ip_day_no_pass).toBeGreaterThanOrEqual(10);
     for (let i = 0; i < cfg.per_ip_day_no_pass; i += 1) expect((await post(a, "What is NVDAc?")).statusCode).toBe(200);
     const r = await post(a, "What is NVDAc?");
     expect(r.statusCode).toBe(429);
+    expect(r.json()).toEqual({ error: "limited" });
     expect(r.headers["cache-control"]).toBe("no-store");
     now.s += 86400;
     expect((await post(a, "What is NVDAc?")).statusCode).toBe(200);
     const b = await app(many(), true);
     for (let i = 0; i < cfg.per_ip_day_pass; i += 1) expect((await post(b, "What is NVDAc?")).statusCode).toBe(200);
     expect((await post(b, "What is NVDAc?")).statusCode).toBe(429);
+  });
+
+  it("shows the 429 text from the language files, with the same key in EN and MS", () => {
+    const i18n = (lang: string) => JSON.parse(readFileSync(join(contentDir(), "..", "config", "i18n", `${lang}.json`), "utf8")) as { askPage: { limited: string } };
+    for (const lang of ["en", "ms"]) expect(i18n(lang).askPage.limited.trim().length).toBeGreaterThan(0);
+  });
+
+  it("still refuses everyone once the global day cap is spent, whatever the per-IP allowance", async () => {
+    const chat = scripted(Array.from({ length: 10 }, () => say("A fact."))).chat;
+    const a = Fastify();
+    let ip = 0;
+    registerAskRoutes(a, { answer: deps(chat), limits: { ...cfg, global_day: 3 }, origin: ORIGIN, ip: () => `198.51.100.${(ip += 1)}`, hasPass: async () => false, nowS: () => 1_800_000_000 });
+    await a.ready();
+    for (let i = 0; i < 3; i += 1) expect((await post(a, "What is NVDAc?")).statusCode).toBe(200);
+    const r = await post(a, "What is NVDAc?");
+    expect(r.statusCode).toBe(429);
+    expect(r.json()).toEqual({ error: "limited" });
   });
 
   const ask = (a: Awaited<ReturnType<typeof app>>, payload: Record<string, unknown>) =>

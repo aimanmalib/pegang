@@ -230,7 +230,7 @@
     "kb_top": 3,
     "tool_result_chars": 4000,
     "events_notices": 10,
-    "per_ip_day_no_pass": 3,
+    "per_ip_day_no_pass": 10,
     "per_ip_day_pass": 20,
     "global_day": 500,
     "guard": {
