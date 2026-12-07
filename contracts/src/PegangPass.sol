@@ -13,8 +13,8 @@ import {PegangAgent} from "./PegangAgent.sol";
 /// @notice Free, non-transferable holder pass. The contract checks the caller's token balance itself.
 /// @dev Accepts no ether, has no proxy and never takes custody of tokens. Deployed as is on Base mainnet, or as
 /// `PegangPassMirror` on Base Sepolia. In mirror mode the tokens live on another chain, so the holder's
-/// balance is checked off chain on Base mainnet and the agent attester issues the pass on the holder's behalf,
-/// recording the mainnet block and the hash of the holder's signed consent document. See ADR 0029.
+/// balance is checked off chain on Base mainnet and the agent attester signs an EIP-712 grant that anyone can submit,
+/// recording the mainnet block and the hash of the holder's signed consent document. See ADR 0029 and ADR 0030.
 contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     /// @notice Maximum tokens per `mint` or `join` call.
     uint256 public constant MAX_TOKENS_PER_CALL = 32;
@@ -23,10 +23,18 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
 
     bytes32 public constant RECEIPT_TYPEHASH =
         keccak256("Receipt(address holder,address token,uint256 updateBlock,uint256 shareDeltaE18,uint64 deadline)");
+    /// @notice Mirror mode grant for `mintFor` and `joinFor`. `tokensHash` is keccak256 of the token addresses, each
+    /// left-padded to 32 bytes and concatenated in call order (the EIP-712 encoding of `address[]`).
+    bytes32 public constant PASS_GRANT_TYPEHASH = keccak256(
+        "PassGrant(address holder,bytes32 tokensHash,uint256 mainnetBlock,bytes32 consentHash,uint64 deadline)"
+    );
+    /// @notice Mirror mode grant for `followFor`.
+    bytes32 public constant FOLLOW_GRANT_TYPEHASH =
+        keccak256("FollowGrant(address follower,address token,bool on,bytes32 consentHash,uint64 deadline)");
 
     /// @notice The agent registry. Fixed at deploy.
     PegangAgent public immutable agent;
-    /// @notice Mirror mode (Base Sepolia): only the attester issues passes, joins clubs and records receipts.
+    /// @notice Mirror mode (Base Sepolia): passes, clubs and follows need an attester grant; receipts are attester only.
     bool public immutable mirror;
 
     /// @notice Number of passes ever minted; also the latest token id.
@@ -44,12 +52,20 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     mapping(address holder => address[]) private _clubs;
     mapping(address holder => mapping(address token => uint256)) private _clubIndex; // index + 1
 
+    /// @notice Grant digests already used (mirror mode).
+    mapping(bytes32 digest => bool) public usedGrant;
+    /// @notice On-chain notice subscriptions (mirror mode). Open to anyone; no balance is checked.
+    mapping(address follower => mapping(address token => bool)) public isFollowing;
+    mapping(address token => uint256) public followerCount;
+
     event ClubJoined(address indexed holder, address indexed token);
     event ClubLeft(address indexed holder, address indexed token);
     event DividendCollected(address indexed holder, address indexed token, uint256 updateBlock, uint256 shareDeltaE18);
     event BaseURIChanged(string baseURI);
     event PassIssued(address indexed holder, uint256 indexed tokenId, uint256 mainnetBlock, bytes32 consentHash);
     event ClubsJoinedFor(address indexed holder, uint256 mainnetBlock, bytes32 consentHash);
+    event Followed(address indexed follower, address indexed token, bytes32 consentHash);
+    event Unfollowed(address indexed follower, address indexed token);
 
     error RenounceDisabled();
     error AlreadyHasPass();
@@ -69,6 +85,11 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     error NotMirror();
     error NotAttester();
     error ZeroHolder();
+    error BadGrant();
+    error GrantExpired();
+    error GrantUsed();
+    error AlreadyFollowing();
+    error NotFollowing();
 
     constructor(PegangAgent agent_, address initialOwner, string memory baseURI_)
         ERC721("Pegang Holder Pass", "PEGANG")
@@ -82,6 +103,11 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
 
     modifier notMirror() {
         if (mirror) revert MirrorMode();
+        _;
+    }
+
+    modifier onlyMirror() {
+        if (!mirror) revert NotMirror();
         _;
     }
 
@@ -103,25 +129,62 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
         _joinAll(msg.sender, tokens, true);
     }
 
-    /// @notice Mirror mode only, attester only: issue a pass to `holder` whose Base mainnet balance of each token
-    /// was nonzero at `mainnetBlock`. `consentHash` is keccak256 of the public consent document the holder signed.
-    function mintFor(address holder, address[] calldata tokens, uint256 mainnetBlock, bytes32 consentHash)
-        external
-        onlyMirrorAttester
-        returns (uint256 tokenId)
-    {
+    /// @notice Mirror mode only: issue a pass to `holder` whose Base mainnet balance of each token was nonzero at
+    /// `mainnetBlock`, on an attester `PassGrant`. Anyone can submit the grant. `consentHash` is keccak256 of the
+    /// public consent document the holder signed.
+    function mintFor(
+        address holder,
+        address[] calldata tokens,
+        uint256 mainnetBlock,
+        bytes32 consentHash,
+        uint64 deadline,
+        bytes calldata sig
+    ) external onlyMirror returns (uint256 tokenId) {
         if (holder == address(0)) revert ZeroHolder();
+        _useGrant(hashPassGrant(holder, tokens, mainnetBlock, consentHash, deadline), deadline, sig);
         tokenId = _issue(holder, tokens, false);
         emit PassIssued(holder, tokenId, mainnetBlock, consentHash);
     }
 
-    /// @notice Mirror mode only, attester only: add clubs to `holder`'s pass, same proof as `mintFor`.
-    function joinFor(address holder, address[] calldata tokens, uint256 mainnetBlock, bytes32 consentHash)
-        external
-        onlyMirrorAttester
-    {
+    /// @notice Mirror mode only: add clubs to `holder`'s pass, on the same kind of grant as `mintFor`.
+    function joinFor(
+        address holder,
+        address[] calldata tokens,
+        uint256 mainnetBlock,
+        bytes32 consentHash,
+        uint64 deadline,
+        bytes calldata sig
+    ) external onlyMirror {
+        _useGrant(hashPassGrant(holder, tokens, mainnetBlock, consentHash, deadline), deadline, sig);
         _joinAll(holder, tokens, false);
         emit ClubsJoinedFor(holder, mainnetBlock, consentHash);
+    }
+
+    /// @notice Mirror mode only: follow (`on`) or stop following a listed token's on-chain notices, on an attester
+    /// `FollowGrant`. Anyone can submit the grant. Following needs no pass and no balance.
+    function followFor(
+        address follower,
+        address token,
+        bool on,
+        bytes32 consentHash,
+        uint64 deadline,
+        bytes calldata sig
+    ) external onlyMirror {
+        if (follower == address(0)) revert ZeroHolder();
+        _useGrant(hashFollowGrant(follower, token, on, consentHash, deadline), deadline, sig);
+        if (on) {
+            if (!agent.listed(token)) revert TokenNotListed(token);
+            if (isFollowing[follower][token]) revert AlreadyFollowing();
+            isFollowing[follower][token] = true;
+            ++followerCount[token];
+            emit Followed(follower, token, consentHash);
+        } else {
+            // A token delisted later can still be unfollowed.
+            if (!isFollowing[follower][token]) revert NotFollowing();
+            isFollowing[follower][token] = false;
+            --followerCount[token];
+            emit Unfollowed(follower, token);
+        }
     }
 
     /// @notice Leave one club.
@@ -197,7 +260,31 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
         return string.concat(_base, "contract.json");
     }
 
-    /// @notice EIP-712 domain separator used for receipts.
+    /// @notice EIP-712 digest of a `PassGrant`.
+    function hashPassGrant(
+        address holder,
+        address[] calldata tokens,
+        uint256 mainnetBlock,
+        bytes32 consentHash,
+        uint64 deadline
+    ) public view returns (bytes32) {
+        bytes32 tokensHash = keccak256(abi.encodePacked(tokens));
+        return _hashTypedDataV4(
+            keccak256(abi.encode(PASS_GRANT_TYPEHASH, holder, tokensHash, mainnetBlock, consentHash, deadline))
+        );
+    }
+
+    /// @notice EIP-712 digest of a `FollowGrant`.
+    function hashFollowGrant(address follower, address token, bool on, bytes32 consentHash, uint64 deadline)
+        public
+        view
+        returns (bytes32)
+    {
+        return
+            _hashTypedDataV4(keccak256(abi.encode(FOLLOW_GRANT_TYPEHASH, follower, token, on, consentHash, deadline)));
+    }
+
+    /// @notice EIP-712 domain separator used for receipts and grants.
     function domainSeparator() external view returns (bytes32) {
         return _domainSeparatorV4();
     }
@@ -231,6 +318,15 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     /// @dev Fixed at construction. Overridden only by `PegangPassMirror`.
     function _mirrorMode() internal pure virtual returns (bool) {
         return false;
+    }
+
+    /// @dev Grant order: expiry, reuse, then signer, so each failure has its own error.
+    function _useGrant(bytes32 digest, uint64 deadline, bytes calldata sig) private {
+        if (deadline < block.timestamp) revert GrantExpired();
+        if (usedGrant[digest]) revert GrantUsed();
+        (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(digest, sig);
+        if (err != ECDSA.RecoverError.NoError || signer != agent.attester()) revert BadGrant();
+        usedGrant[digest] = true;
     }
 
     function _checkCount(uint256 n) private pure {
@@ -316,8 +412,8 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
 }
 
 /// @title PegangPassMirror
-/// @notice Base Sepolia holder pass: the agent attester relays passes, clubs and receipts for holders whose
-/// balances were checked on Base mainnet. Holders need no testnet ether.
+/// @notice Base Sepolia holder pass: passes, clubs and follows are issued on attester grants for holders whose
+/// balances were checked on Base mainnet; the attester relays receipts. Holders need no testnet ether.
 contract PegangPassMirror is PegangPass {
     constructor(PegangAgent agent_, address initialOwner, string memory baseURI_)
         PegangPass(agent_, initialOwner, baseURI_)

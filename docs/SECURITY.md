@@ -23,7 +23,7 @@ This is a written self-review by the builder. It is not an external audit, and P
 |---|---|---|---|
 | `PegangAgent` | `contracts/src/PegangAgent.sol` | `setAttester`, `unlist`, `list`/`listMany`, two-step ownership transfer | `list`/`listMany`, `post` |
 | `PegangPass` | `contracts/src/PegangPass.sol` | `setBaseURI`, two-step ownership transfer | signs receipts checked by `collect` (no transaction) |
-| `PegangAgentMirror`, `PegangPassMirror` (Base Sepolia only) | same files | as above | as above, plus `mintFor`, `joinFor`, `collectFor` (see below) |
+| `PegangAgentMirror`, `PegangPassMirror` (Base Sepolia only) | same files | as above | as above, plus `mintFor`, `joinFor`, `followFor`, `collectFor` (see below) |
 
 Ownership uses OpenZeppelin `Ownable2Step`. `renounceOwnership` is disabled in both contracts (it reverts with
 `RenounceDisabled`), because a contract without an owner could never replace a leaked attester key
@@ -67,17 +67,22 @@ also deployed as `PegangAgentMirror` and `PegangPassMirror` (`docs/decisions/002
 fixed at construction and cannot be switched later. In mirror mode:
 
 - `list` accepts addresses without code (attester or owner only, as on mainnet).
-- `mint`, `join` and `collect` revert with `MirrorMode`. Passes, clubs and receipts are written only by the attester
-  through `mintFor`, `joinFor` and `collectFor`, for a holder whose Base mainnet balance the API checked at a numbered
-  block after the holder signed a sign-in message. `mintFor` and `joinFor` record that block and `consentHash`, the
-  keccak256 of the public consent document, so anyone can check the relay against the holder's own signature.
-- `collectFor` still requires a receipt signature by the attester for that exact holder, token and update block.
+- `mint`, `join` and `collect` revert with `MirrorMode`. Passes and clubs are written through `mintFor` and `joinFor`, and
+  token follows through `followFor`, each on an EIP-712 grant signed by the attester (`docs/decisions/0030-signed-grants.md`).
+  The API signs a pass grant only for a holder whose Base mainnet balance it checked at a numbered block after the holder signed
+  a sign-in message. `mintFor` and `joinFor` record that block and `consentHash`, the keccak256 of the public consent document,
+  so anyone can check the grant against the holder's own signature.
+- Any account can submit a grant (the project relayer is the Sepolia attester key; no other key exists). A grant expires at its
+  `deadline` (`GrantExpired`), works once (`usedGrant`, `GrantUsed`) and fails for any signer but the current attester
+  (`BadGrant`). Changing the attester invalidates every unused grant signed by the old key.
+- `collectFor` is still attester only and still requires a receipt signature by the attester for that exact holder, token and
+  update block.
 
-This gives the attester more power on the testnet than on mainnet: a leaked Sepolia attester key could issue passes,
-add clubs and record receipts for any address. Testnet passes carry no value and the holder can still `leave` or
+This gives the attester more power on the testnet than on mainnet: a leaked Sepolia attester key could sign grants that
+issue passes, add clubs and set follows for any address, and record receipts. Testnet passes carry no value and the holder can still `leave` or
 `burn`. The response is the same as above (`setAttester` by the Sepolia owner), and passes issued after the leak are
 told apart because their `consentHash` matches no consent document Pegang serves. The mainnet contracts refuse
-`mintFor`, `joinFor` and `collectFor` with `NotMirror`, even from the attester, and the deploy script refuses to
+`mintFor`, `joinFor`, `followFor` and `collectFor` with `NotMirror`, even with a valid attester signature, and the deploy script refuses to
 deploy the mirror contracts on chain id 8453.
 
 ## Wallet sessions and the inbox

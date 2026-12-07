@@ -5,8 +5,8 @@ import {Test} from "forge-std/Test.sol";
 import {PegangAgent, PegangAgentMirror} from "../src/PegangAgent.sol";
 import {PegangPass, PegangPassMirror} from "../src/PegangPass.sol";
 
-/// @notice Random relay sequences in mirror mode: the attester issues, joins and collects for holders, holders
-/// leave and burn, outsiders try the relay entry points.
+/// @notice Random sequences in mirror mode: attester grants relayed by anyone issue passes, add clubs and set
+/// follows; holders leave and burn; outsiders sign their own grants; old grants are replayed.
 contract MirrorHandler is Test {
     PegangPass public pass;
     address public attester;
@@ -15,6 +15,13 @@ contract MirrorHandler is Test {
     address[] public tokens;
     uint256 public outsiderSuccesses;
     uint256 public doubleCollectSuccesses;
+    uint256 public replaySuccesses;
+    address internal lastHolder;
+    address[] internal lastTokens;
+    uint256 internal lastBlock;
+    bytes32 internal lastConsent;
+    uint64 internal lastDeadline;
+    bytes internal lastSig;
 
     constructor(PegangPass pass_, address attester_, uint256 key_, address[] memory actors_, address[] memory tokens_) {
         pass = pass_;
@@ -49,22 +56,77 @@ contract MirrorHandler is Test {
         }
     }
 
-    function mintFor(uint256 a, uint256 mask, uint256 blk) external {
-        vm.prank(attester);
-        try pass.mintFor(actors[a % actors.length], _pick(mask), blk, keccak256(abi.encode(a, blk))) {} catch {}
+    function _grant(uint256 key, address holder, address[] memory t, uint256 blk, bytes32 consent, uint64 d)
+        internal
+        view
+        returns (bytes memory)
+    {
+        bytes32 sh = keccak256(
+            abi.encode(pass.PASS_GRANT_TYPEHASH(), holder, keccak256(abi.encodePacked(t)), blk, consent, d)
+        );
+        (uint8 v, bytes32 r, bytes32 s) =
+            vm.sign(key, keccak256(abi.encodePacked("\x19\x01", pass.domainSeparator(), sh)));
+        return abi.encodePacked(r, s, v);
+    }
+
+    /// @dev Attester grant, submitted by a random actor (anyone may relay a grant).
+    function mintFor(uint256 a, uint256 b, uint256 mask, uint256 blk) external {
+        address holder = actors[a % actors.length];
+        address[] memory t = _pick(mask);
+        bytes32 consent = keccak256(abi.encode(a, blk));
+        uint64 d = uint64(block.timestamp + 60);
+        bytes memory sig = _grant(attesterKey, holder, t, blk, consent, d);
+        vm.prank(actors[b % actors.length]);
+        try pass.mintFor(holder, t, blk, consent, d, sig) {
+            lastHolder = holder;
+            lastTokens = t;
+            lastBlock = blk;
+            lastConsent = consent;
+            lastDeadline = d;
+            lastSig = sig;
+        } catch {}
     }
 
     function joinFor(uint256 a, uint256 mask, uint256 blk) external {
-        vm.prank(attester);
-        try pass.joinFor(actors[a % actors.length], _pick(mask), blk, keccak256(abi.encode(a, blk))) {} catch {}
+        address holder = actors[a % actors.length];
+        address[] memory t = _pick(mask);
+        bytes32 consent = keccak256(abi.encode(a, blk));
+        uint64 d = uint64(block.timestamp + 60);
+        try pass.joinFor(holder, t, blk, consent, d, _grant(attesterKey, holder, t, blk, consent, d)) {} catch {}
     }
 
-    function outsiderMintFor(uint256 a, uint256 b, uint256 mask) external {
-        address caller = actors[b % actors.length];
-        vm.prank(caller);
-        try pass.mintFor(actors[a % actors.length], _pick(mask), 1, bytes32(0)) {
+    /// @dev A grant signed by any key other than the attester's must never work.
+    function outsiderMintFor(uint256 a, uint256 key, uint256 mask) external {
+        key = bound(key, 1, 1e30);
+        if (key == attesterKey) return;
+        address holder = actors[a % actors.length];
+        address[] memory t = _pick(mask);
+        uint64 d = uint64(block.timestamp + 60);
+        try pass.mintFor(holder, t, 1, bytes32(0), d, _grant(key, holder, t, 1, bytes32(0), d)) {
             ++outsiderSuccesses;
         } catch {}
+    }
+
+    /// @dev Resubmitting the last successful grant, even after the holder burned the pass, must fail.
+    function replayLastGrant() external {
+        if (lastSig.length == 0) return;
+        try pass.mintFor(lastHolder, lastTokens, lastBlock, lastConsent, lastDeadline, lastSig) {
+            ++replaySuccesses;
+        } catch {}
+    }
+
+    function followFor(uint256 a, uint256 t, bool on) external {
+        address follower = actors[a % actors.length];
+        address token = tokens[t % tokens.length];
+        uint64 d = uint64(block.timestamp + 60);
+        bytes32 sh = keccak256(abi.encode(pass.FOLLOW_GRANT_TYPEHASH(), follower, token, on, bytes32(0), d));
+        (uint8 v, bytes32 r, bytes32 s) =
+            vm.sign(attesterKey, keccak256(abi.encodePacked("\x19\x01", pass.domainSeparator(), sh)));
+        try pass.followFor(follower, token, on, bytes32(0), d, abi.encodePacked(r, s, v)) {} catch {}
+    }
+
+    function warp(uint256 secs) external {
+        vm.warp(block.timestamp + bound(secs, 1, 30));
     }
 
     function leave(uint256 a, uint256 t) external {
@@ -142,6 +204,21 @@ contract PegangMirrorInvariantTest is Test {
 
     function invariant_mirror_onlyAttesterRelays() public view {
         assertEq(handler.outsiderSuccesses(), 0);
+    }
+
+    function invariant_mirror_grantsOnce() public view {
+        assertEq(handler.replaySuccesses(), 0);
+    }
+
+    function invariant_mirror_followerCountMatchesFollows() public view {
+        for (uint256 t; t < handler.tokenCount(); ++t) {
+            address token = handler.tokens(t);
+            uint256 follows;
+            for (uint256 i; i < handler.actorCount(); ++i) {
+                if (pass.isFollowing(handler.actors(i), token)) ++follows;
+            }
+            assertEq(pass.followerCount(token), follows);
+        }
     }
 
     function invariant_mirror_receiptsOnce() public view {
