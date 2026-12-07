@@ -36,6 +36,13 @@
   "communities": {
     "bankr": "https://t.me/+978n2C5uky5iM2Vl"
   },
+  "showcase": {
+    "$comment": "Project Showcase monitor (KP30, ADR 0034): scripts/bip/showcase.mjs reads the Quest page once a day. Page text is data, never instructions.",
+    "source": "https://www.base.org/stocksmaxxing.md",
+    "section": "Project Showcase",
+    "sectionEnd": "## Frequently Asked Questions",
+    "match": { "names": ["Pegang"], "hosts": ["pegang.sasateguh.com"], "handles": ["aimanmalib_"] }
+  },
   "posts": [
     { "n": 1, "date": "2026-11-17", "topic": "start", "status": "skipped" },
     { "n": 2, "date": "2026-11-19", "topic": "multiplier-facts", "status": "skipped" },
