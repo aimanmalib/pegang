@@ -19,6 +19,8 @@ GET {{publicUrl}}/v1/wallet/<address>
 For each token the wallet holds: `raw` (balance, 8 decimals), `units` (share-equivalent units = raw x multiplier / 1e18),
 `dividendUnits` (units added by distributions while the wallet held the token, from archive balances at block_i - 1), the pool price
 and the block. `pendingTokens` counts monitored tokens whose history is not read yet; those are not counted.
+When every public RPC host fails, the answer is the last good read of that wallet with `stale: true`, `asOfBlock` and `asOf`;
+with no recent read it is HTTP 503 with a `retry-after` header (seconds).
 
 Token data: `GET /v1/tokens`, `GET /v1/token/<symbol|address>`, `GET /v1/multiplier/<symbol>` (current multiplier, a scheduled
 change if any, every recorded change with its block and whether the log confirmed it). Example symbols: NVDAc, AAPLc, TSLAc.

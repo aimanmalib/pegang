@@ -11,7 +11,7 @@ const wallet = (i: number) => `0x${i.toString(16).padStart(40, "0")}` as Hex;
 function setup() {
   let now = 1_000_000;
   let computed = 0;
-  const lookup = walletLookup(limits, async (w) => ({ w, n: ++computed }), () => now);
+  const lookup = walletLookup(limits, async (w) => ({ w, block: "1", n: ++computed }), () => now);
   return { lookup, advance: (ms: number) => (now += ms), computed: () => computed };
 }
 
@@ -39,9 +39,38 @@ describe("walletLookup", () => {
     let n = 0;
     const lookup = walletLookup(limits, async () => {
       if (++n === 1) throw new Error("rpc down");
-      return n;
+      return { block: String(n) };
     });
-    await expect(lookup("a", W)).rejects.toThrow("rpc down");
-    expect(await lookup("a", W)).toMatchObject({ status: "ok", value: 2, cached: false });
+    expect(await lookup("a", W)).toEqual({ status: "unavailable", retryAfterS: limits.retry_after_s });
+    expect(await lookup("a", W)).toMatchObject({ status: "ok", value: { block: "2" }, cached: false });
+  });
+
+  it("serves the last good read marked stale when the chain cannot be read, until last_good_ttl_s (ADR 0031)", async () => {
+    let now = 5_000_000;
+    let down = false;
+    const lookup = walletLookup(limits, async () => (down ? Promise.reject(new Error("every host failed")) : { block: "42" }), () => now);
+    await lookup("a", W);
+    down = true;
+    now += limits.cache_s * 1000;
+    expect(await lookup("a", W)).toEqual({
+      status: "ok",
+      value: { block: "42" },
+      cached: true,
+      stale: { stale: true, asOfBlock: "42", asOf: new Date(5_000_000).toISOString() },
+    });
+    now = 5_000_000 + limits.last_good_ttl_s * 1000;
+    expect(await lookup("a", W)).toEqual({ status: "unavailable", retryAfterS: limits.retry_after_s });
+  });
+
+  it("keeps at most last_good_entries wallets, oldest dropped first", async () => {
+    let down = false;
+    const small = { ...limits, last_good_entries: 2 };
+    let now = 0;
+    const lookup = walletLookup(small, async () => (down ? Promise.reject(new Error("down")) : { block: "7" }), () => now);
+    for (const i of [1, 2, 3]) await lookup("a", wallet(i));
+    down = true;
+    now += limits.cache_s * 1000;
+    expect((await lookup("a", wallet(1))).status).toBe("unavailable");
+    expect((await lookup("a", wallet(3))).status).toBe("ok");
   });
 });

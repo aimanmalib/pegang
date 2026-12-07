@@ -11,7 +11,7 @@ export interface MainnetConfig {
   history_start_block: number;
   multicall3: Hex;
   coinbaseApi: string;
-  rpc: { primary: string; logs: string; headFallbacks: string[] };
+  rpc: { primary: string; fallbacks: string[]; archive: string[]; logs: string };
   selectors: Record<"multiplier" | "newUIMultiplier" | "effectiveAt" | "balanceOf", Hex>;
   geckoTerminalApi: string;
   topics: Record<"UIMultiplierUpdated", Hex>;

@@ -59,7 +59,7 @@ const noChainPass = (): PassDeps => ({
 async function server(db = seeded(), proofNoticeId: number | null = 2) {
   return buildServer({
     db,
-    lookup: walletLookup({ per_ip_per_minute: 2, cache_s: 60 }, async () => {
+    lookup: walletLookup({ per_ip_per_minute: 2, cache_s: 60, last_good_ttl_s: 60, last_good_entries: 1, retry_after_s: 1 }, async () => {
       throw new Error("unused");
     }),
     trust: { proxy_cidrs: [], cloudflare_cidrs: [], blocked_mint_countries: [] },

@@ -50,7 +50,7 @@
           "200": { "description": "Wallet positions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Wallet" } } } },
           "400": { "$ref": "#/components/responses/Error" },
           "429": { "$ref": "#/components/responses/Limited" },
-          "503": { "$ref": "#/components/responses/Error" }
+          "503": { "$ref": "#/components/responses/Unavailable" }
         }
       }
     },
@@ -107,7 +107,8 @@
   "components": {
     "responses": {
       "Error": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "Limited": { "description": "Too many requests from this IP; retry after the retry-after header (seconds)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+      "Limited": { "description": "Too many requests from this IP; retry after the retry-after header (seconds)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unavailable": { "description": "The chain could not be read and no recent good read of this wallet exists; retry after the retry-after header (seconds)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
     },
     "schemas": {
       "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" }, "retryAfterS": { "type": "integer" } } },
@@ -183,7 +184,10 @@
           "tokens": { "type": "array", "items": { "type": "object", "required": ["token", "raw", "units", "dividendUnits"], "properties": { "token": { "type": "string" }, "raw": { "type": "string" }, "units": { "type": "string" }, "dividendUnits": { "type": "string" } } } },
           "symbols": { "type": "object" },
           "prices": { "type": "object" },
-          "pendingTokens": { "type": "integer", "description": "Monitored tokens whose history is not read yet; they are not counted" }
+          "pendingTokens": { "type": "integer", "description": "Monitored tokens whose history is not read yet; they are not counted" },
+          "stale": { "type": "boolean", "description": "Present and true when every public RPC host failed just now and this is the last good read of the wallet, held in memory for a few hours; see asOfBlock and asOf" },
+          "asOfBlock": { "type": "string", "description": "With stale: the block the served read was taken at" },
+          "asOf": { "type": "string", "description": "With stale: when the served read was taken (ISO 8601)" }
         }
       },
       "Notice": {

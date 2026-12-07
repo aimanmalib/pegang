@@ -41,7 +41,7 @@ export function rankRecipients(logs) {
   return [...seen.entries()].sort((a, b) => b[1].size - a[1].size).map(([w, t]) => ({ wallet: w, tokensSeen: t.size }));
 }
 
-async function rpc(url, method, params) {
+export async function rpc(url, method, params) {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
   if (res.status === 403 || res.status === 429) throw new Error(`stop: ${new URL(url).host} answered HTTP ${res.status}`);
   const body = await res.json();
@@ -60,7 +60,7 @@ async function main() {
   const tokens = (await (await fetch(`${base}/api/tokens`)).json()).filter((t) => t.multiplier !== null);
   let sample;
   let sampleSource;
-  const all = [...new Set([mainnet.rpc.logs, mainnet.rpc.primary, ...mainnet.rpc.headFallbacks])];
+  const all = [...new Set([mainnet.rpc.logs, mainnet.rpc.primary, ...mainnet.rpc.fallbacks])];
   if (hostArg && hostArg !== 'recorded' && !all.includes(hostArg)) throw new Error(`${hostArg} is not a host in config/mainnet.json`);
   const hosts = hostArg && hostArg !== 'recorded' ? all.slice(all.indexOf(hostArg)) : all;
   const call = async (method, params) => {

@@ -28,9 +28,17 @@ import { recordedCounts } from "./record.js";
 import { registerSitemapRoutes, type SitemapConfig } from "./sitemap.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 
+export interface WalletRetries {
+  count: number;
+  base_ms: number;
+  max_ms: number;
+}
+
 export interface WebDeps {
   db: Db;
   lookup: (ip: string, wallet: Hex) => Promise<LookupResult<WalletPosition>>;
+  /** limits.json web.wallet_retries, reported in /api/meta: how the wallet page asks again after a 503 (ADR 0031). */
+  walletRetries?: WalletRetries | undefined;
   trust: TrustConfig;
   flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean };
   feedLimit: number;
@@ -83,7 +91,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask) };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), walletRetries: d.walletRetries ?? null };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -111,16 +119,20 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     try {
       result = await d.lookup(who(req).ip, address as Hex);
     } catch {
+      // walletLookup answers "unavailable" itself (with Retry-After); this only guards other lookup implementations.
       return reply.code(503).send({ error: "unavailable" });
     }
     if (result.status === "limited") {
       return reply.code(429).header("retry-after", String(result.retryAfterS)).send({ error: "limited", retryAfterS: result.retryAfterS });
     }
+    if (result.status === "unavailable") {
+      return reply.code(503).header("retry-after", String(result.retryAfterS)).send({ error: "unavailable", retryAfterS: result.retryAfterS });
+    }
     const held = result.value.tokens.map((t) => t.token.toLowerCase());
     const all = symbolMap(d.db);
     const symbols = Object.fromEntries(held.filter((a) => all[a]).map((a) => [a, all[a]]));
     const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex)]));
-    return { ...result.value, symbols, prices, pendingTokens: pendingHistory(d.db) };
+    return { ...result.value, ...(result.stale ?? {}), symbols, prices, pendingTokens: pendingHistory(d.db) };
   };
   app.get("/api/w/:address", wallet);
   if (d.v1) app.get("/v1/wallet/:address", wallet);

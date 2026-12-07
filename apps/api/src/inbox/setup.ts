@@ -1,6 +1,6 @@
 // Wiring for the inbox: limits from limits.json, the sign-in statement from en.json, signature checks through a chain
 // client (EOA and smart contract wallets) and briefings from the pass reader plus archive balances.
-import { createPublicClient, http, type PublicClient } from "viem";
+import { createPublicClient, fallback, http, type PublicClient } from "viem";
 import { loadConfig, loadMessages } from "../config.js";
 import type { Db } from "../engine/db.js";
 import type { Hex } from "../engine/types.js";
@@ -21,7 +21,9 @@ export function chainVerifier(client: PublicClient): VerifySignature {
   return (address, message, signature) => client.verifyMessage({ address, message, signature });
 }
 
-export const rpcClient = (rpc: string) => createPublicClient({ transport: http(rpc, { retryCount: 1, timeout: 15_000 }) });
+/** viem client over the ordered host list of config/mainnet.json rpc (primary first): a failing host hands over to the next (ADR 0031). */
+export const rpcClient = (urls: string[]) =>
+  createPublicClient({ transport: fallback(urls.map((u) => http(u, { retryCount: 0, timeout: 15_000 })), { rank: false, retryCount: 1 }) });
 
 /** Pass clubs from the reader (null = no pass, or no contracts yet). */
 export function passClubs(reader: PassReader | null): BriefingDeps["clubs"] {

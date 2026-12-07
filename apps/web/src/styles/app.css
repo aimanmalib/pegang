@@ -669,6 +669,17 @@ th[aria-sort="descending"] .sort::after {
   color: var(--rust);
   border-color: var(--rust-wash);
 }
+/* Wallet page after every retry failed (ADR 0031): the reason, then one way forward. */
+.wallet-retry {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  min-width: 0;
+}
+.wallet-retry > p {
+  margin: 0;
+  max-width: 60ch;
+}
 
 @media (min-width: 40rem) {
   .lookup-row {

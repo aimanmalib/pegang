@@ -72,14 +72,21 @@
     "contractLineCoverageMinPct": 95
   },
   "rpc": {
+    "$comment": "Shared RPC queue (ADR 0031): concurrency = requests in flight; retries = rounds over the host list (a failing host passes the request to the next one at once); back-off between rounds; host_cooldown_s = how long a host that answered HTTP 403/429 is skipped; timeout_ms = one call to one host.",
     "concurrency": 4,
     "retries": 3,
     "backoff_base_ms": 500,
-    "backoff_max_ms": 8000
+    "backoff_max_ms": 8000,
+    "host_cooldown_s": 300,
+    "timeout_ms": 3000
   },
   "lookup": {
+    "$comment": "Wallet lookups: per_ip_per_minute, cache_s = one computed position per wallet per window. last_good_ttl_s / last_good_entries: the last successful position per wallet, held in process memory only (ADR 0019, ADR 0031), served with stale=true when every RPC host fails. retry_after_s: Retry-After on a 503 when no last good read exists.",
     "per_ip_per_minute": 30,
     "cache_s": 60,
+    "last_good_ttl_s": 21600,
+    "last_good_entries": 5000,
+    "retry_after_s": 15,
     "archive_cache_s": 3600,
     "archive_cache_entries": 20000
   },
@@ -121,6 +128,12 @@
     ]
   },
   "web": {
+    "wallet_retries": {
+      "$comment": "The wallet page asks again by itself after a 503 or a network failure (ADR 0031): up to `count` more tries, waiting base_ms × 2^try (or the Retry-After seconds when longer, capped at max_ms) before each.",
+      "count": 3,
+      "base_ms": 1500,
+      "max_ms": 15000
+    },
     "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database. csp: Content-Security-Policy directives for HTML pages; the pass RPC origin is added to connect-src at start. proof_notice_id: the notice the home page shows as agent proof (a scheduled multiplier change recorded before it took effect); null hides the block.",
     "feed_limit": 50,
     "feed_groups": {

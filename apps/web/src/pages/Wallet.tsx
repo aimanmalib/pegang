@@ -1,26 +1,34 @@
-import { useApi, type TokenPosition, type WalletView } from "../api";
+import { useRetryingApi, type TokenPosition, type WalletView } from "../api";
 import { Status } from "../components/Shell";
 import { Ext, Figure } from "../components/Source";
 import { fill } from "../i18n";
 import { dateTime, fromRaw, isWallet, num, pct, short, usd } from "../format";
 import { Link } from "../router";
 import { useExplorer, useUi } from "../ui";
+import "../styles/pass.css";
 
 export function Wallet({ address }: { address: string }) {
-  const { t } = useUi();
+  const { t, meta } = useUi();
   const valid = isWallet(address);
-  const load = useApi<WalletView>(valid ? `/api/w/${address}` : null);
+  const policy = meta?.walletRetries ?? null;
+  const load = useRetryingApi<WalletView>(valid ? `/api/w/${address}` : null, policy);
   if (!valid) return <Status text={t.wallet.invalid} tone="warn" />;
 
   let body;
-  if (load.state === "loading") body = <Status text={t.meta.loading} />;
-  else if (load.state === "error") {
-    const text =
-      load.status === 429
-        ? fill(t.wallet.limited, { seconds: load.body?.retryAfterS ?? 60 })
-        : load.status === 400
-          ? t.wallet.invalid
-          : t.wallet.unavailable;
+  if (load.state === "loading") {
+    // While a retry is due (ADR 0031) the page says so instead of failing; the first try shows the plain loading line.
+    body = load.attempt > 0 || load.waiting ? <Status text={fill(t.wallet.retrying, { attempt: load.attempt + (load.waiting ? 1 : 0), count: policy?.count ?? 0 })} /> : <Status text={t.meta.loading} />;
+  } else if (load.state === "error" && load.status !== 429 && load.status !== 400) {
+    body = (
+      <div className="status warn wallet-retry" role="status">
+        <p>{t.wallet.unavailable}</p>
+        <button type="button" className="btn-quiet" onClick={load.again}>
+          {t.wallet.retry}
+        </button>
+      </div>
+    );
+  } else if (load.state === "error") {
+    const text = load.status === 429 ? fill(t.wallet.limited, { seconds: load.body?.retryAfterS ?? 60 }) : t.wallet.invalid;
     body = <Status text={text} tone="warn" />;
   } else body = <Holdings view={load.data} />;
 
@@ -43,11 +51,14 @@ export function Wallet({ address }: { address: string }) {
 }
 
 function Holdings({ view }: { view: WalletView }) {
-  const { t } = useUi();
+  const { t, lang } = useUi();
   const n = view.tokens.length;
   const summary = n === 0 ? t.wallet.summaryNone : n === 1 ? t.wallet.summaryOne : t.wallet.summary;
   return (
     <>
+      {view.stale && view.asOfBlock && view.asOf ? (
+        <Status text={fill(t.wallet.staleAsOf, { block: view.asOfBlock, time: dateTime(lang, view.asOf) })} tone="warn" />
+      ) : null}
       <p className="lead">{fill(summary, { block: view.block, count: n })}</p>
       {view.pendingTokens > 0 ? <p className="small">{fill(t.wallet.pending, { count: view.pendingTokens })}</p> : null}
       <div className="cards">

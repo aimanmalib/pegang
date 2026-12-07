@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ES module script without types
 import { describeBase, percentile, rankRecipients } from "../../scripts/measure/wallet-lookup.mjs";
 // @ts-expect-error plain ES module script without types
-import { walletSection } from "../../scripts/measure/render.mjs";
+import { coldSection, walletSection } from "../../scripts/measure/render.mjs";
+// @ts-expect-error plain ES module script without types
+import { isOk, projectWallets } from "../../scripts/measure/wallet-cold.mjs";
 
 const pad = (a: string) => "0x" + "0".repeat(24) + a.slice(2);
 const log = (token: string, to: string) => ({ address: token, topics: ["0xddf2", pad("0x" + "1".repeat(40)), pad(to)] });
@@ -54,5 +56,21 @@ describe("measure helpers", () => {
     expect(s).toContain("Fixture note.");
     expect(walletSection({ ...m, threePlus: { n: 1, p50: 4500, p95: 4500, max: 4500 } })).toContain("Result: not met.");
     expect(walletSection({ ...m, threePlus: { n: 0, p50: null, p95: null, max: null } })).toContain("no sampled wallet held 3 or more tokens");
+  });
+
+  it("cold lookups: project wallets are never sampled and a stale read does not count as fresh (ADR 0031)", () => {
+    const own = projectWallets({ wallets: { deployer: "0x" + "A".repeat(40), attester: "0x" + "b".repeat(40), note: "x" } });
+    expect([...own]).toEqual(["0x" + "a".repeat(40), "0x" + "b".repeat(40)]);
+    expect(isOk({ status: 200, stale: false })).toBe(true);
+    expect(isOk({ status: 200, stale: true })).toBe(false);
+    expect(isOk({ status: 503, stale: false })).toBe(false);
+  });
+
+  it("cold lookups: one dated row per file with the 98% / 4 s target (frozen input)", () => {
+    const row = { at: "2026-12-07T18:00:00.000Z", base: "https://site.example", n: 50, ok: 49, p50_ms: 900, p95_ms: 3100, node_order: ["a.example", "b.example"] };
+    const out = coldSection([row, { ...row, ok: 48 }]);
+    expect(out).toContain("| 2026-12-07T18:00:00.000Z | https://site.example | 50 | 49 | 0.90 s | 3.10 s | a.example, b.example | met |");
+    expect(out).toContain("| 50 | 48 | 0.90 s | 3.10 s | a.example, b.example | not met |");
+    expect(coldSection([])).toBe("");
   });
 });

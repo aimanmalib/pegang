@@ -10,7 +10,7 @@ import { openDb, saveBootstrap, saveReading, upsertTokens } from "../../src/engi
 import type { Hex } from "../../src/engine/types.js";
 import { contentDir, openApi, skillMd } from "../../src/v1/docs.js";
 import { v1Deps } from "../../src/v1/setup.js";
-import { walletLookup } from "../../src/wallet/lookup.js";
+import { walletLookup, type LookupLimits } from "../../src/wallet/lookup.js";
 import type { TrustConfig } from "../../src/web/client.js";
 import { passDeps } from "../../src/pass/setup.js";
 import { ogText } from "../../src/web/og-text.js";
@@ -47,7 +47,7 @@ async function server(perMinute = 1000) {
   const db = seeded();
   const app = await buildServer({
     db,
-    lookup: walletLookup({ per_ip_per_minute: 1000, cache_s: 60 }, async (w) => ({ wallet: w, block: "130", tokens: [held], noteKey: "position.notCounted" })),
+    lookup: walletLookup({ ...loadConfig<{ lookup: LookupLimits }>("limits").lookup, per_ip_per_minute: 1000, cache_s: 60 }, async (w) => ({ wallet: w, block: "130", tokens: [held], noteKey: "position.notCounted" })),
     trust,
     flags: { us_block_mint: true, mint_ui: false },
     feedLimit: 10,

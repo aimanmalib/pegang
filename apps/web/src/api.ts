@@ -1,5 +1,5 @@
 // Shapes returned by apps/api (src/web/read.ts, engine/position.ts). Big integers arrive as decimal text.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TokenPosition } from "../../api/src/engine/position.js";
 
 export type { TokenPosition };
@@ -48,6 +48,10 @@ export interface WalletView {
   prices: Record<string, PriceView>;
   /** Monitored tokens whose history is still being read; their holdings are not in `tokens` yet. */
   pendingTokens: number;
+  /** Present when every RPC host failed and this is the last good read (ADR 0031). */
+  stale?: true;
+  asOfBlock?: string;
+  asOf?: string;
 }
 export interface Meta {
   mintNotice: boolean;
@@ -58,6 +62,8 @@ export interface Meta {
   inbox: boolean;
   receipts: boolean;
   ask: boolean;
+  /** How the wallet page asks again after a 503 or a network failure (limits.json web.wallet_retries); null = no automatic retry. */
+  walletRetries: { count: number; base_ms: number; max_ms: number } | null;
 }
 export interface ChainStats {
   live: boolean;
@@ -93,6 +99,64 @@ export function useApi<T>(path: string | null): Load<T> {
     };
   }, [path]);
   return load;
+}
+
+export type Retrying<T> = Load<T> & { attempt: number; waiting: boolean; again: () => void };
+
+/** Delay before retry `i` (0-based): base_ms × 2^i, at least the Retry-After seconds, at most max_ms. */
+export function retryDelay(policy: { base_ms: number; max_ms: number }, i: number, retryAfterS?: number): number {
+  return Math.min(policy.max_ms, Math.max(policy.base_ms * 2 ** i, (retryAfterS ?? 0) * 1000));
+}
+
+/**
+ * useApi that asks again by itself after a 503 or a network failure (ADR 0031), up to `policy.count` times with
+ * exponential back-off; `waiting` is true while a retry is due. Other errors (400, 429) are shown at once. `again()`
+ * starts over from the first try.
+ */
+export function useRetryingApi<T>(path: string | null, policy: { count: number; base_ms: number; max_ms: number } | null): Retrying<T> {
+  const [round, setRound] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [load, setLoad] = useState<Load<T>>({ state: "loading" });
+  const [waiting, setWaiting] = useState(false);
+  // The policy arrives with /api/meta, often after the first try has started; a ref keeps that from refetching.
+  const policyRef = useRef(policy);
+  policyRef.current = policy;
+  useEffect(() => {
+    if (!path) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const run = (i: number) => {
+      setAttempt(i);
+      fetch(path, { headers: { accept: "application/json" } })
+        .then(async (r) => {
+          const body = (await r.json().catch(() => null)) as unknown;
+          return { ok: r.ok, status: r.status, body };
+        })
+        .catch(() => ({ ok: false, status: 0, body: null as unknown }))
+        .then((r) => {
+          if (!live) return;
+          const err = r.body as { error?: string; retryAfterS?: number } | null;
+          const policy = policyRef.current;
+          if (!r.ok && (r.status === 503 || r.status === 0) && policy && i < policy.count) {
+            setWaiting(true);
+            timer = setTimeout(() => {
+              setWaiting(false);
+              run(i + 1);
+            }, retryDelay(policy, i, err?.retryAfterS));
+            return;
+          }
+          setWaiting(false);
+          setLoad(r.ok ? { state: "ok", data: r.body as T } : { state: "error", status: r.status, body: err });
+        });
+    };
+    setLoad({ state: "loading" });
+    run(0);
+    return () => {
+      live = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [path, round]);
+  return { ...load, attempt, waiting, again: () => setRound((n) => n + 1) };
 }
 
 /** One agent notice (GET /api/notices, /api/notices/<id>). */

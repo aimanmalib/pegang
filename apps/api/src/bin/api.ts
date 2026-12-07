@@ -11,7 +11,7 @@ import { archivedBalance, walletPosition } from "../engine/position-store.js";
 import type { Hex } from "../engine/types.js";
 import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
 import type { TrustConfig } from "../web/client.js";
-import { buildServer } from "../web/server.js";
+import { buildServer, type WalletRetries } from "../web/server.js";
 import { v1Deps } from "../v1/setup.js";
 import { passDeps } from "../pass/setup.js";
 import { clubDeps } from "../club/setup.js";
@@ -29,7 +29,7 @@ import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
 import { legacyApiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
@@ -49,7 +49,7 @@ const signer = flags.receipts ? attesterSigner(process.env.PEGANG_ATTESTER_KEY, 
 if (flags.receipts && !signer) log("receipts_off", { reason: "attester key missing or not the configured attester" });
 const receipt =
   signer && passFor.reader
-    ? receiptDeps({ db, client: rpcClient(mainnet.rpc.primary), contracts: passFor.reader.contracts, clubs: passClubs(passFor.reader), balanceAt: archiveAt, sign: signer })
+    ? receiptDeps({ db, client: rpcClient([mainnet.rpc.primary, ...mainnet.rpc.fallbacks]), contracts: passFor.reader.contracts, clubs: passClubs(passFor.reader), balanceAt: archiveAt, sign: signer })
     : undefined;
 
 // Tanya Pegang needs flags.ask and the gateway address and key in the container environment (never logged).
@@ -61,6 +61,7 @@ const compute = (w: Hex) => walletPosition(db, readers, cfg, w, monitoredTokens(
 const app = await buildServer({
   db,
   lookup: walletLookup(limits.lookup, compute),
+  walletRetries: limits.web.wallet_retries,
   trust: limits.trust,
   flags,
   feedLimit: limits.web.feed_limit,
@@ -79,7 +80,7 @@ const app = await buildServer({
       sessionDb,
       origin: new URL(limits.web.public_url).origin,
       chainId: loadConfig<{ chainId: number }>("mainnet").chainId,
-      verify: chainVerifier(rpcClient(mainnet.rpc.primary)),
+      verify: chainVerifier(rpcClient([mainnet.rpc.primary, ...mainnet.rpc.fallbacks])),
       briefing: {
         clubs: passClubs(passFor.reader),
         balanceAt: archiveAt,

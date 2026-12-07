@@ -1,5 +1,5 @@
-// Minimal JSON-RPC client. House rule D11: HTTP 403 or 429 stops calls to that host (RpcStopError);
-// the shared queue, retries and fallbacks arrive with the price and position work (PRD 4.4.6).
+// Minimal JSON-RPC client. House rule D11: HTTP 403 or 429 stops calls to that host (RpcStopError); the shared queue
+// (queue.ts) rests that host and moves on. `timeoutMs` (limits.json rpc.timeout_ms) bounds one call to one host.
 import type { Hex } from "./types.js";
 
 export interface Rpc {
@@ -17,7 +17,7 @@ export class RpcCallError extends Error {
   }
 }
 
-export function httpRpc(url: string, fetchFn: typeof fetch = fetch): Rpc {
+export function httpRpc(url: string, fetchFn: typeof fetch = fetch, timeoutMs?: number): Rpc {
   let id = 0;
   return {
     async request<T>(method: string, params: unknown[]): Promise<T> {
@@ -25,6 +25,7 @@ export function httpRpc(url: string, fetchFn: typeof fetch = fetch): Rpc {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }),
+        ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
       });
       if (res.status === 403 || res.status === 429) throw new RpcStopError(`${new URL(url).host} answered HTTP ${res.status}`);
       if (!res.ok) throw new Error(`${method}: HTTP ${res.status}`);

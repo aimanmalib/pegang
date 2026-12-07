@@ -54,7 +54,7 @@ function db() {
   return d;
 }
 
-const limits = { concurrency: 4, retries: 1, backoff_base_ms: 0, backoff_max_ms: 0 };
+const limits = { concurrency: 4, retries: 1, backoff_base_ms: 0, backoff_max_ms: 0, host_cooldown_s: 0, timeout_ms: 0 };
 const memCache = (nowMs: () => number = Date.now) => memoryBalanceCache({ archive_cache_s: 60, archive_cache_entries: 100 }, nowMs);
 const noSleep = async () => {};
 

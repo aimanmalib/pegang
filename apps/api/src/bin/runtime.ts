@@ -35,11 +35,22 @@ export interface Readers {
   chain: ChainReaders;
 }
 
-/** Head reads go to the primary host then each fallback; archive reads to the primary; logs to the logs host. */
+/**
+ * Head reads go to the primary host then each fallback within one request; archive reads walk rpc.archive; logs go to the
+ * logs host (ADR 0031). One client per URL, so a host that answered 403/429 rests for head and archive reads alike.
+ */
 export function productionReaders(mainnet: MainnetConfig): Readers {
   const limits = loadConfig<{ rpc: QueueLimits }>("limits").rpc;
-  const wallet = queuedReaders(httpRpc(mainnet.rpc.primary), mainnet.rpc.headFallbacks.map((u) => httpRpc(u)), limits);
-  const logs = queuedReaders(httpRpc(mainnet.rpc.logs), [], limits).head;
+  const clients = new Map<string, ReturnType<typeof httpRpc>>();
+  const client = (url: string) => {
+    const known = clients.get(url);
+    if (known) return known;
+    const made = httpRpc(url, fetch, limits.timeout_ms);
+    clients.set(url, made);
+    return made;
+  };
+  const wallet = queuedReaders(client(mainnet.rpc.primary), mainnet.rpc.fallbacks.map(client), limits, undefined, { archive: mainnet.rpc.archive.map(client) });
+  const logs = queuedReaders(httpRpc(mainnet.rpc.logs, fetch, limits.timeout_ms), [], limits).head;
   return { wallet, chain: { archive: wallet.archive, logs } };
 }
 

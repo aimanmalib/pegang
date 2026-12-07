@@ -7,11 +7,12 @@ import { loadConfig } from "../../src/config.js";
 import { openDb, saveBootstrap, saveReading, upsertTokens } from "../../src/engine/db.js";
 import type { WalletPosition } from "../../src/engine/position-store.js";
 import type { Hex } from "../../src/engine/types.js";
-import { walletLookup } from "../../src/wallet/lookup.js";
+import { walletLookup, type LookupLimits } from "../../src/wallet/lookup.js";
 import { clientResolver, mintBlocked, type TrustConfig } from "../../src/web/client.js";
 import { buildServer } from "../../src/web/server.js";
 
 const trust = loadConfig<{ trust: TrustConfig }>("limits").trust;
+const lookupLimits = loadConfig<{ lookup: LookupLimits }>("limits").lookup;
 const TOKEN = "0xb20000000000000000000078ee7ce2fe4908108c" as Hex;
 const WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70" as Hex;
 const CF = "162.158.1.1";
@@ -41,7 +42,7 @@ afterAll(() => rmSync(dist, { recursive: true, force: true }));
 async function server(over: Partial<Parameters<typeof buildServer>[0]> = {}) {
   return buildServer({
     db: seeded(),
-    lookup: walletLookup({ per_ip_per_minute: 2, cache_s: 60 }, async (w) => position(w)),
+    lookup: walletLookup({ ...lookupLimits, per_ip_per_minute: 2, cache_s: 60 }, async (w) => position(w)),
     trust,
     flags: { us_block_mint: true, mint_ui: false },
     feedLimit: 10,
@@ -128,6 +129,28 @@ describe("web server", () => {
   it("returns 503 when the chain read fails", async () => {
     const app = await server({ lookup: async () => Promise.reject(new Error("rpc down")) });
     expect((await app.inject(`/api/w/${WALLET}`)).statusCode).toBe(503);
+  });
+
+  it("answers 503 with Retry-After when every host fails and no good read exists (ADR 0031)", async () => {
+    const app = await server({ lookup: walletLookup(lookupLimits, async () => Promise.reject(new Error("every host failed"))) });
+    const res = await app.inject(`/api/w/${WALLET}`);
+    expect(res.statusCode).toBe(503);
+    expect(res.headers["retry-after"]).toBe(String(lookupLimits.retry_after_s));
+    expect(res.json()).toEqual({ error: "unavailable", retryAfterS: lookupLimits.retry_after_s });
+  });
+
+  it("serves the last good read with stale and asOfBlock when every host fails later (ADR 0031)", async () => {
+    let now = 1_000_000;
+    let down = false;
+    const lookup = walletLookup(lookupLimits, async (w) => (down ? Promise.reject(new Error("every host failed")) : position(w)), () => now);
+    const app = await server({ lookup });
+    const first = (await app.inject(`/api/w/${WALLET}`)).json();
+    expect(first.stale).toBeUndefined();
+    down = true;
+    now += lookupLimits.cache_s * 1000;
+    const res = await app.inject(`/api/w/${WALLET}`);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ stale: true, asOfBlock: first.block, asOf: new Date(1_000_000).toISOString(), tokens: first.tokens });
   });
 
   it("reports the mint notice only for trusted US visitors", async () => {

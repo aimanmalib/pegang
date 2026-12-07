@@ -37,7 +37,7 @@ Diagram source: `evidence/architecture.svg`; render with `node scripts/architect
    type and reference. Posting on chain waits for the contracts and the `flags.json notices_onchain` switch; until then
    notices are recorded off chain only (ADR 0011).
 5. **Wallet lookups.** `/w/<address>` and `/v1/wallet/<address>` read balances at the head and at the archive block before
-   each multiplier change, through a shared RPC queue with fallbacks (`rpc.headFallbacks`). Archive balances are held in
+   each multiplier change, through a shared RPC queue that walks an ordered host list (`rpc.primary`, `rpc.fallbacks`, `rpc.archive`; ADR 0031). Archive balances are held in
    process memory for at most `limits.json lookup.archive_cache_s` and never written to disk (ADR 0019). Results are
    cached per address in memory for `lookup.cache_s` and limited per IP (`limits.json lookup`) (ADR 0005).
 6. **Club page.** `/c/<symbol>` reads `clubSize` and `ClubJoined` logs from the pass contract and the token's holder count
