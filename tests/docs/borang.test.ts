@@ -8,7 +8,6 @@ const borang = readFileSync(new URL("../../docs/hantar/BORANG.md", import.meta.u
 
 // Slots that are not measures in config/bip.json: values only known on submission day (owner's form ID and posts, contract data).
 const submissionDaySlots = [
-  "project_id",
   "demo_post_url",
   "post_urls",
   "contracts_date",
@@ -55,6 +54,12 @@ describe("submission form draft", () => {
     expect(names.filter((n) => n.startsWith("Traction, version B"))).toHaveLength(1);
     expect(names).toContain("Limitations, version A");
     expect(names).toContain("Limitations, version B");
+  });
+
+  it("project ID is the recorded Apply outcome, not a slot", () => {
+    const id = sections().get("Project ID") ?? "";
+    expect(id).not.toMatch(/\{project_id\}/);
+    expect(id).toMatch(/^None issued\./);
   });
 
   it("version A traction is built from chain slots and version B claims nothing on chain", () => {

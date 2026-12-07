@@ -28,7 +28,8 @@ No
 
 ## Project ID
 
-{project_id}
+None issued. The Apply form was sent on 7 Dec 2026 and its confirmation page said "Application received." without an ID; no
+confirmation email arrived.
 
 ## Builder Code
 
