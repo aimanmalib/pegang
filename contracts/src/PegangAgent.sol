@@ -5,7 +5,8 @@ import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step
 
 /// @title PegangAgent
 /// @notice Registry of monitored tokenized stocks and an onchain notice log written by the Pegang agent.
-/// @dev Accepts no ether, has no proxy and holds no assets.
+/// @dev Accepts no ether, has no proxy and holds no assets. Deployed as is on Base mainnet, or as
+/// `PegangAgentMirror` on Base Sepolia, where the mainnet token addresses carry no code. See ADR 0029.
 contract PegangAgent is Ownable2Step {
     /// @notice Maximum tokens per `listMany` call.
     uint256 public constant MAX_LIST_BATCH = 40;
@@ -16,6 +17,9 @@ contract PegangAgent is Ownable2Step {
     uint8 public constant KIND_MULTIPLIER_CANCELLED = 4;
     uint8 public constant KIND_PAUSE_CHANGED = 5;
     uint8 public constant KIND_WEEKLY_REPORT = 6;
+
+    /// @notice Whether `list` requires the token address to hold code on this chain. False only in mirror mode.
+    bool public immutable requireCode;
 
     /// @notice Hot key of the agent; may list tokens and post notices.
     address public attester;
@@ -40,7 +44,9 @@ contract PegangAgent is Ownable2Step {
     error BadKind(uint8 kind);
     error ReportTokenMustBeZero();
 
-    constructor(address initialOwner) Ownable(initialOwner) {}
+    constructor(address initialOwner) Ownable(initialOwner) {
+        requireCode = !_mirrorMode();
+    }
 
     modifier onlyAttesterOrOwner() {
         if (msg.sender != attester && msg.sender != owner()) revert NotAttesterOrOwner();
@@ -93,10 +99,25 @@ contract PegangAgent is Ownable2Step {
         revert RenounceDisabled();
     }
 
+    /// @dev Fixed at construction. Overridden only by `PegangAgentMirror`.
+    function _mirrorMode() internal pure virtual returns (bool) {
+        return false;
+    }
+
     function _list(address token, string calldata symbol) private {
-        if (token.code.length == 0) revert NoCode(token);
+        if (requireCode && token.code.length == 0) revert NoCode(token);
         if (listed[token]) revert AlreadyListed(token);
         listed[token] = true;
         emit Listed(token, symbol);
+    }
+}
+
+/// @title PegangAgentMirror
+/// @notice Base Sepolia registry that mirrors Base mainnet token addresses, which hold no code on the testnet.
+contract PegangAgentMirror is PegangAgent {
+    constructor(address initialOwner) PegangAgent(initialOwner) {}
+
+    function _mirrorMode() internal pure override returns (bool) {
+        return true;
     }
 }

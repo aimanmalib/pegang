@@ -23,6 +23,7 @@ This is a written self-review by the builder. It is not an external audit, and P
 |---|---|---|---|
 | `PegangAgent` | `contracts/src/PegangAgent.sol` | `setAttester`, `unlist`, `list`/`listMany`, two-step ownership transfer | `list`/`listMany`, `post` |
 | `PegangPass` | `contracts/src/PegangPass.sol` | `setBaseURI`, two-step ownership transfer | signs receipts checked by `collect` (no transaction) |
+| `PegangAgentMirror`, `PegangPassMirror` (Base Sepolia only) | same files | as above | as above, plus `mintFor`, `joinFor`, `collectFor` (see below) |
 
 Ownership uses OpenZeppelin `Ownable2Step`. `renounceOwnership` is disabled in both contracts (it reverts with
 `RenounceDisabled`), because a contract without an owner could never replace a leaked attester key
@@ -58,6 +59,26 @@ Setting the attester to `address(0)` is the emergency stop: posting, agent listi
 **Owner key leaked** (deployer key, used only by the deploy script). The holder could do everything above (by setting
 an attester), change the metadata base URI and transfer ownership to itself. It still cannot touch passes or tokens.
 Recovery is a new deployment and pointing `config/mainnet.json` at it; the old contracts stay readable.
+
+## Base Sepolia mirror mode (testnet only)
+
+The tokenized stocks exist on Base mainnet only. On Base Sepolia their addresses hold no code, so the same source is
+also deployed as `PegangAgentMirror` and `PegangPassMirror` (`docs/decisions/0029-sepolia-mirror.md`). The mode is
+fixed at construction and cannot be switched later. In mirror mode:
+
+- `list` accepts addresses without code (attester or owner only, as on mainnet).
+- `mint`, `join` and `collect` revert with `MirrorMode`. Passes, clubs and receipts are written only by the attester
+  through `mintFor`, `joinFor` and `collectFor`, for a holder whose Base mainnet balance the API checked at a numbered
+  block after the holder signed a sign-in message. `mintFor` and `joinFor` record that block and `consentHash`, the
+  keccak256 of the public consent document, so anyone can check the relay against the holder's own signature.
+- `collectFor` still requires a receipt signature by the attester for that exact holder, token and update block.
+
+This gives the attester more power on the testnet than on mainnet: a leaked Sepolia attester key could issue passes,
+add clubs and record receipts for any address. Testnet passes carry no value and the holder can still `leave` or
+`burn`. The response is the same as above (`setAttester` by the Sepolia owner), and passes issued after the leak are
+told apart because their `consentHash` matches no consent document Pegang serves. The mainnet contracts refuse
+`mintFor`, `joinFor` and `collectFor` with `NotMirror`, even from the attester, and the deploy script refuses to
+deploy the mirror contracts on chain id 8453.
 
 ## Wallet sessions and the inbox
 

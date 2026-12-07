@@ -11,7 +11,10 @@ import {PegangAgent} from "./PegangAgent.sol";
 
 /// @title PegangPass
 /// @notice Free, non-transferable holder pass. The contract checks the caller's token balance itself.
-/// @dev Accepts no ether, has no proxy and never takes custody of tokens.
+/// @dev Accepts no ether, has no proxy and never takes custody of tokens. Deployed as is on Base mainnet, or as
+/// `PegangPassMirror` on Base Sepolia. In mirror mode the tokens live on another chain, so the holder's
+/// balance is checked off chain on Base mainnet and the agent attester issues the pass on the holder's behalf,
+/// recording the mainnet block and the hash of the holder's signed consent document. See ADR 0029.
 contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     /// @notice Maximum tokens per `mint` or `join` call.
     uint256 public constant MAX_TOKENS_PER_CALL = 32;
@@ -23,6 +26,8 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
 
     /// @notice The agent registry. Fixed at deploy.
     PegangAgent public immutable agent;
+    /// @notice Mirror mode (Base Sepolia): only the attester issues passes, joins clubs and records receipts.
+    bool public immutable mirror;
 
     /// @notice Number of passes ever minted; also the latest token id.
     uint256 public minted;
@@ -43,6 +48,8 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     event ClubLeft(address indexed holder, address indexed token);
     event DividendCollected(address indexed holder, address indexed token, uint256 updateBlock, uint256 shareDeltaE18);
     event BaseURIChanged(string baseURI);
+    event PassIssued(address indexed holder, uint256 indexed tokenId, uint256 mainnetBlock, bytes32 consentHash);
+    event ClubsJoinedFor(address indexed holder, uint256 mainnetBlock, bytes32 consentHash);
 
     error RenounceDisabled();
     error AlreadyHasPass();
@@ -58,6 +65,10 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     error Expired();
     error AlreadyCollected();
     error BadSignature();
+    error MirrorMode();
+    error NotMirror();
+    error NotAttester();
+    error ZeroHolder();
 
     constructor(PegangAgent agent_, address initialOwner, string memory baseURI_)
         ERC721("Pegang Holder Pass", "PEGANG")
@@ -65,34 +76,52 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
         EIP712("Pegang", "1")
     {
         agent = agent_;
+        mirror = _mirrorMode();
         _base = baseURI_;
+    }
+
+    modifier notMirror() {
+        if (mirror) revert MirrorMode();
+        _;
+    }
+
+    modifier onlyMirrorAttester() {
+        if (!mirror) revert NotMirror();
+        if (msg.sender != agent.attester()) revert NotAttester();
+        _;
     }
 
     // ---- pass lifecycle ----
 
     /// @notice Take a pass and join the clubs of `tokens`. Caller must hold a nonzero balance of each.
-    function mint(address[] calldata tokens) external returns (uint256 tokenId) {
-        if (passOf[msg.sender] != 0) revert AlreadyHasPass();
-        _checkCount(tokens.length);
-        tokenId = ++minted;
-        passOf[msg.sender] = tokenId;
-        since[tokenId] = block.timestamp;
-        for (uint256 i; i < tokens.length; ++i) {
-            if (inClub[msg.sender][tokens[i]]) revert DuplicateToken(tokens[i]);
-            _join(tokens[i]);
-        }
-        _mint(msg.sender, tokenId);
-        emit Locked(tokenId);
+    function mint(address[] calldata tokens) external notMirror returns (uint256 tokenId) {
+        tokenId = _issue(msg.sender, tokens, true);
     }
 
     /// @notice Join more clubs. Caller must hold a pass and a nonzero balance of each token.
-    function join(address[] calldata tokens) external {
-        if (passOf[msg.sender] == 0) revert NoPass();
-        _checkCount(tokens.length);
-        for (uint256 i; i < tokens.length; ++i) {
-            if (inClub[msg.sender][tokens[i]]) revert AlreadyInClub(tokens[i]);
-            _join(tokens[i]);
-        }
+    function join(address[] calldata tokens) external notMirror {
+        _joinAll(msg.sender, tokens, true);
+    }
+
+    /// @notice Mirror mode only, attester only: issue a pass to `holder` whose Base mainnet balance of each token
+    /// was nonzero at `mainnetBlock`. `consentHash` is keccak256 of the public consent document the holder signed.
+    function mintFor(address holder, address[] calldata tokens, uint256 mainnetBlock, bytes32 consentHash)
+        external
+        onlyMirrorAttester
+        returns (uint256 tokenId)
+    {
+        if (holder == address(0)) revert ZeroHolder();
+        tokenId = _issue(holder, tokens, false);
+        emit PassIssued(holder, tokenId, mainnetBlock, consentHash);
+    }
+
+    /// @notice Mirror mode only, attester only: add clubs to `holder`'s pass, same proof as `mintFor`.
+    function joinFor(address holder, address[] calldata tokens, uint256 mainnetBlock, bytes32 consentHash)
+        external
+        onlyMirrorAttester
+    {
+        _joinAll(holder, tokens, false);
+        emit ClubsJoinedFor(holder, mainnetBlock, consentHash);
     }
 
     /// @notice Leave one club.
@@ -118,18 +147,22 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
     /// @notice Record a dividend receipt signed by the agent attester. Moves no value.
     function collect(address token, uint256 updateBlock, uint256 shareDeltaE18, uint64 deadline, bytes calldata sig)
         external
+        notMirror
     {
-        if (passOf[msg.sender] == 0) revert NoPass();
-        if (deadline < block.timestamp) revert Expired();
-        if (collected[msg.sender][token][updateBlock]) revert AlreadyCollected();
-        bytes32 digest = _hashTypedDataV4(
-            keccak256(abi.encode(RECEIPT_TYPEHASH, msg.sender, token, updateBlock, shareDeltaE18, deadline))
-        );
-        (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(digest, sig);
-        if (err != ECDSA.RecoverError.NoError || signer != agent.attester()) revert BadSignature();
-        collected[msg.sender][token][updateBlock] = true;
-        ++receiptCount[msg.sender];
-        emit DividendCollected(msg.sender, token, updateBlock, shareDeltaE18);
+        _collect(msg.sender, token, updateBlock, shareDeltaE18, deadline, sig);
+    }
+
+    /// @notice Mirror mode only, attester only: record a receipt for `holder`. The voucher signature is still checked,
+    /// so a receipt on the testnet is the same signed document as on mainnet.
+    function collectFor(
+        address holder,
+        address token,
+        uint256 updateBlock,
+        uint256 shareDeltaE18,
+        uint64 deadline,
+        bytes calldata sig
+    ) external onlyMirrorAttester {
+        _collect(holder, token, updateBlock, shareDeltaE18, deadline, sig);
     }
 
     // ---- admin ----
@@ -195,20 +228,70 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
 
     // ---- internal ----
 
+    /// @dev Fixed at construction. Overridden only by `PegangPassMirror`.
+    function _mirrorMode() internal pure virtual returns (bool) {
+        return false;
+    }
+
     function _checkCount(uint256 n) private pure {
         if (n == 0 || n > MAX_TOKENS_PER_CALL) revert TokenCount(n);
     }
 
-    function _join(address token) private {
+    function _issue(address holder, address[] calldata tokens, bool checkBalance) private returns (uint256 tokenId) {
+        if (passOf[holder] != 0) revert AlreadyHasPass();
+        _checkCount(tokens.length);
+        tokenId = ++minted;
+        passOf[holder] = tokenId;
+        since[tokenId] = block.timestamp;
+        for (uint256 i; i < tokens.length; ++i) {
+            if (inClub[holder][tokens[i]]) revert DuplicateToken(tokens[i]);
+            _join(holder, tokens[i], checkBalance);
+        }
+        _mint(holder, tokenId);
+        emit Locked(tokenId);
+    }
+
+    function _joinAll(address holder, address[] calldata tokens, bool checkBalance) private {
+        if (passOf[holder] == 0) revert NoPass();
+        _checkCount(tokens.length);
+        for (uint256 i; i < tokens.length; ++i) {
+            if (inClub[holder][tokens[i]]) revert AlreadyInClub(tokens[i]);
+            _join(holder, tokens[i], checkBalance);
+        }
+    }
+
+    /// @dev `checkBalance` is false only in mirror mode, where the balance was checked on Base mainnet off chain.
+    function _join(address holder, address token, bool checkBalance) private {
         if (!agent.listed(token)) revert TokenNotListed(token);
-        if (!_hasBalance(token, msg.sender)) revert NoBalance(token);
-        address[] storage clubs = _clubs[msg.sender];
+        if (checkBalance && !_hasBalance(token, holder)) revert NoBalance(token);
+        address[] storage clubs = _clubs[holder];
         if (clubs.length >= MAX_CLUBS) revert TooManyClubs();
         clubs.push(token);
-        _clubIndex[msg.sender][token] = clubs.length;
-        inClub[msg.sender][token] = true;
+        _clubIndex[holder][token] = clubs.length;
+        inClub[holder][token] = true;
         ++clubSize[token];
-        emit ClubJoined(msg.sender, token);
+        emit ClubJoined(holder, token);
+    }
+
+    function _collect(
+        address holder,
+        address token,
+        uint256 updateBlock,
+        uint256 shareDeltaE18,
+        uint64 deadline,
+        bytes calldata sig
+    ) private {
+        if (passOf[holder] == 0) revert NoPass();
+        if (deadline < block.timestamp) revert Expired();
+        if (collected[holder][token][updateBlock]) revert AlreadyCollected();
+        bytes32 digest = _hashTypedDataV4(
+            keccak256(abi.encode(RECEIPT_TYPEHASH, holder, token, updateBlock, shareDeltaE18, deadline))
+        );
+        (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(digest, sig);
+        if (err != ECDSA.RecoverError.NoError || signer != agent.attester()) revert BadSignature();
+        collected[holder][token][updateBlock] = true;
+        ++receiptCount[holder];
+        emit DividendCollected(holder, token, updateBlock, shareDeltaE18);
     }
 
     function _leave(address holder, address token) private {
@@ -229,5 +312,18 @@ contract PegangPass is ERC721, Ownable2Step, EIP712, IERC5192 {
         (bool ok, bytes memory ret) = token.staticcall(abi.encodeWithSelector(0x70a08231, holder));
         if (!ok || ret.length < 32) return false;
         return abi.decode(ret, (uint256)) > 0;
+    }
+}
+
+/// @title PegangPassMirror
+/// @notice Base Sepolia holder pass: the agent attester relays passes, clubs and receipts for holders whose
+/// balances were checked on Base mainnet. Holders need no testnet ether.
+contract PegangPassMirror is PegangPass {
+    constructor(PegangAgent agent_, address initialOwner, string memory baseURI_)
+        PegangPass(agent_, initialOwner, baseURI_)
+    {}
+
+    function _mirrorMode() internal pure override returns (bool) {
+        return true;
     }
 }
