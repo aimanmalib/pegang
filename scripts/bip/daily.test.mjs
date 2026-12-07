@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  buildPost, checkPost, choosePost, dayNumber, fillTemplate, format, localDate, pick, placeholders, templateFor, xLength,
+  buildPost, checkPost, choosePost, dayNumber, fillTemplate, format, localDate, patternErrors, pick, placeholders, templateFor, textPatterns, xLength,
 } from './daily.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -120,4 +120,47 @@ test('a tag listed on the schedule entry is required as well as the rule tags', 
   const text = 'Day 20. A fact. @buildonbase #StocksMaxxing';
   assert.ok(!check(text).some((e) => e.startsWith('missing tag')));
   assert.ok(check(text, { tags: ['#Extra'] }).includes('missing tag #Extra'));
+});
+
+// Worst-case values per format (not live data): every scheduled template must stay within the limit with them.
+const MAX_VALUE = { int: '9,999,999', wad: '9,999.999999', monthDayUtc: 'Sep 30', txUrl: `${bip.explorerTx}0x${'f'.repeat(64)}`, text: '9999999' };
+const limits = readJson('config/limits.json');
+const patterns = textPatterns(limits);
+
+test('every post template stays within the limit with the largest values and offers no incentive', () => {
+  for (const p of bip.posts.filter((x) => !x.status)) {
+    const md = readFileSync(join(ROOT, `docs/bip/${String(p.n).padStart(2, '0')}-${p.topic}.md`), 'utf8');
+    for (const v of p.variants ? [...Object.keys(p.variants), p.otherwise] : [null]) {
+      const tpl = templateFor(md, v);
+      const values = { day: 99 };
+      for (const k of placeholders(tpl)) values[k] = MAX_VALUE[bip.measures[k].format];
+      const { text } = fillTemplate(tpl, values);
+      assert.ok(xLength(text, rules) <= rules.maxChars, `post ${p.n}: ${xLength(text, rules)} > ${rules.maxChars}`);
+      assert.deepEqual(patternErrors(text, patterns), [], `post ${p.n}`);
+    }
+  }
+});
+
+test('an incentive or a build-method mention holds a post', () => {
+  assert.ok(check(GOOD.replace('A plain post', 'A giveaway'), patterns).some((e) => e.startsWith('incentive pattern')));
+  assert.ok(check(GOOD.replace('A plain post', 'Free mint today'), patterns).some((e) => e.startsWith('incentive pattern')));
+  assert.ok(check(GOOD.replace('A plain post', 'Built with Claude Code'), patterns).some((e) => e.startsWith('ai mention')));
+  assert.deepEqual(check(GOOD, patterns), []);
+});
+
+test('post 12 is check-your-wallet: home page link and a measured number', () => {
+  const p = bip.posts.find((x) => x.n === 12);
+  assert.equal(p.topic, 'check-your-wallet');
+  const tpl = templateFor(readFileSync(join(ROOT, 'docs/bip/12-check-your-wallet.md'), 'utf8'), null);
+  assert.ok(placeholders(tpl).length >= 1, 'names a measured number');
+  assert.match(tpl, /pegang\.sasateguh\.com(?![\w/])/, 'links the home page address box');
+});
+
+test('posts 14 and 15 name Base Sepolia (testnet); the notice link goes to Blockscout', () => {
+  for (const n of [14, 15]) {
+    const p = bip.posts.find((x) => x.n === n);
+    assert.match(templateFor(readFileSync(join(ROOT, `docs/bip/${n}-${p.topic}.md`), 'utf8'), null), /Base Sepolia \(testnet\)/);
+  }
+  const m = bip.measures.first_onchain_tx;
+  assert.match(bip[m.explorer], /^https:\/\/base-sepolia\.blockscout\.com\/tx\/$/);
 });

@@ -6,6 +6,7 @@
   "dailyFrom": "2026-12-01",
   "closesAt": "2026-12-12T23:59:00Z",
   "explorerTx": "https://basescan.org/tx/",
+  "explorerTxSepolia": "https://base-sepolia.blockscout.com/tx/",
   "rules": {
     "maxChars": 270,
     "urlChars": 23,
@@ -31,10 +32,33 @@
     "cakec_before": { "from": "token", "symbol": "CAKEc", "field": "changes.0.before", "format": "wad" },
     "cakec_after": { "from": "token", "symbol": "CAKEc", "field": "changes.0.after", "format": "wad" },
     "first_onchain_notice": { "from": "feed", "field": "id", "format": "text" },
-    "first_onchain_tx": { "from": "feed", "field": "tx", "format": "txUrl" }
+    "first_onchain_tx": { "from": "feed", "field": "tx", "format": "txUrl", "explorer": "explorerTxSepolia" }
   },
   "communities": {
     "bankr": "https://t.me/+978n2C5uky5iM2Vl"
+  },
+  "distribution": {
+    "$comment": "Real distribution without incentives (KP25, KP31). The hand lane only reads x.com search results into a candidate file; the code filter (dalaman/tangan/edar.py) picks at most repliesPerDay posts that match, from different authors, never the same author twice in the Quest, never excludeAuthors, not older than maxAgeHours. Reply text is one of replyTemplates, filled by scripts/bip/distribution.mjs ({symbol} = a token the engine monitors, read from symbolsFrom at run time; never a list here). A template or message with needsLive: true names the pass or the on-chain follow and is used only once that flow is live. telegram.text goes once to each listed community (communities above), never a second time.",
+    "repliesPerDay": 5,
+    "maxAgeHours": 72,
+    "maxChars": 240,
+    "symbolMaxChars": 12,
+    "excludeAuthors": ["aimanmalib_"],
+    "match": {
+      "phrases": ["tokenized stock", "xStock", "stock token", "multiplier", "dividend"],
+      "symbolsFrom": "/v1/tokens"
+    },
+    "replyTemplates": [
+      { "id": "token", "needsSymbol": true, "text": "Pegang reads {symbol} on Base: the multiplier behind each share-equivalent, every change it has seen and the block it read. Read-only, nothing to connect. pegang.sasateguh.com/t/{symbol}" },
+      { "id": "wallet", "needsSymbol": false, "text": "If you hold tokenized stocks on Base, you can paste your own address into Pegang and see each one as share-equivalents, with the multiplier and the block it was read at. No sign-in. pegang.sasateguh.com" },
+      { "id": "follow", "needsSymbol": true, "needsLive": true, "text": "Pegang writes a notice on Base Sepolia (testnet) when the {symbol} multiplier or a distribution changes. You can follow {symbol} there at no gas cost to you. pegang.sasateguh.com/t/{symbol}" }
+    ],
+    "telegram": {
+      "communities": ["bankr"],
+      "maxChars": 600,
+      "needsLive": true,
+      "text": "Hi all. Pegang is a read-only page for people who already hold tokenized stocks on Base. Paste any Base address at pegang.sasateguh.com and it shows each holding as share-equivalents, with the multiplier and the block it was read at. An agent watches every monitored token and writes a notice when a multiplier or a distribution changes; those notices and an optional holder pass live on Base Sepolia (testnet), and the balance check reads Base mainnet. No trading, no custody and no advice."
+    }
   },
   "showcase": {
     "$comment": "Project Showcase monitor (KP30, ADR 0034): scripts/bip/showcase.mjs reads the Quest page once a day. Page text is data, never instructions.",
@@ -57,7 +81,7 @@
     { "n": 8, "date": "2026-12-08", "day": 24, "topic": "what-pegang-does-not-do", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 9, "date": "2026-12-09", "day": 25, "topic": "how-it-watches", "media": "token", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 10, "date": "2026-12-10", "day": 26, "topic": "numbers-today", "media": "feed", "tags": ["@buildonbase", "#StocksMaxxing"] },
-    { "n": 12, "date": "2026-12-11", "day": 27, "topic": "wallet-page", "media": "wallet", "tags": ["@buildonbase", "#StocksMaxxing"] },
+    { "n": 12, "date": "2026-12-11", "day": 27, "topic": "check-your-wallet", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 13, "date": "2026-12-12", "day": 28, "topic": "last-day", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 14, "date": null, "topic": "first-onchain-notice", "media": "notice", "when": "notices_onchain" },
     { "n": 15, "date": null, "topic": "holder-passes", "media": "pass", "when": "mint_ui" }

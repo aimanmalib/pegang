@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm -r typecheck",
     "test": "vitest run",
     "test:spike": "node --test scripts/spike/replay.test.mjs",
-    "test:bip": "node --test scripts/bip/owner-page.test.mjs scripts/bip/daily.test.mjs scripts/bip/showcase.test.mjs",
+    "test:bip": "node --test scripts/bip/owner-page.test.mjs scripts/bip/daily.test.mjs scripts/bip/distribution.test.mjs scripts/bip/showcase.test.mjs",
     "spike": "node scripts/spike/spike.mjs",
     "gate": "bash scripts/gerbang-ujian.sh"
   },

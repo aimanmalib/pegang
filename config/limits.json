@@ -68,6 +68,10 @@
       "config/bip.json"
     ]
   },
+  "bip": {
+    "$comment": "Build-in-public text checks (KP25): no post, reply or community message may offer an incentive. Case-insensitive regexes; scripts/bip/daily.mjs and scripts/bip/distribution.mjs hold any text that matches.",
+    "incentivePatterns": ["\\bgive-?aways?\\b", "\\bairdrops?\\b", "\\brewards?\\b", "\\bprizes?\\b", "\\bfree mints?\\b", "\\bwhite-?list", "\\bganjaran\\b", "\\bhadiah\\b"]
+  },
   "gate": {
     "contractLineCoverageMinPct": 95
   },

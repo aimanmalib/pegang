@@ -62,8 +62,19 @@ export function fillTemplate(tpl, values) {
   return { text, missing };
 }
 
+/** Incentive offers (limits.json bip.incentivePatterns) and build-method mentions (language.aiMentionPatterns), case-insensitive. */
+export function patternErrors(text, { incentive = [], aiMention = [] }) {
+  const errors = [];
+  for (const p of incentive) if (new RegExp(p, 'i').test(text)) errors.push(`incentive pattern: ${p}`);
+  for (const p of aiMention) if (new RegExp(p, 'im').test(text)) errors.push(`ai mention: ${p}`);
+  return errors;
+}
+
+/** The text-pattern lists from config/limits.json. */
+export const textPatterns = (limits) => ({ incentive: limits.bip.incentivePatterns, aiMention: limits.language.aiMentionPatterns });
+
 /** All reasons a post may not go out; empty = ready. */
-export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {}, now, tags = [] }) {
+export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {}, now, tags = [], incentive = [], aiMention = [] }) {
   const errors = [];
   for (const k of missing) errors.push(`not measured: ${k}`);
   if (/\{\w+\}/.test(text)) errors.push('unfilled placeholder');
@@ -75,6 +86,7 @@ export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {
   for (const p of forbidden) if (lower.includes(p.toLowerCase())) errors.push(`forbidden phrase: ${p}`);
   for (const p of rules.claimPatterns) if (new RegExp(p, 'i').test(text)) errors.push(`claim pattern: ${p}`);
   for (const p of rules.stalePatterns) { const m = new RegExp(p).exec(text); if (m) errors.push(`stale number: ${m[0]}`); }
+  errors.push(...patternErrors(text, { incentive, aiMention }));
   for (const [k, at] of Object.entries(measuredAt)) {
     const age = (now - Date.parse(at)) / 3_600_000;
     if (!(age <= rules.measureMaxAgeHours)) errors.push(`stale measurement: ${k} measured ${at}`);
@@ -105,7 +117,7 @@ export function templateFor(md, variant) {
 export const placeholders = (tpl) => [...new Set([...tpl.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].filter((k) => k !== 'day');
 
 async function getJson(url) {
-  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  const res = await fetch(url, { headers: { accept: 'application/json', 'x-pegang-measure': '1' } });
   if (res.status === 403 || res.status === 429) throw new Error(`stop: HTTP ${res.status} from ${new URL(url).host}`);
   if (!res.ok) throw new Error(`daily: HTTP ${res.status} for ${url}`);
   return res.json();
@@ -130,7 +142,7 @@ export async function measure(names, bip, { site, gecko, vectors, fetchJson = ge
       const onchain = (r.body.items ?? []).map((i) => i._pegang).filter((p) => p?.tx).sort((a, b) => a.id - b.id)[0];
       raw = onchain ? pick(onchain, m.field) : null;
     } else throw new Error(`daily: unknown source ${m.from}`);
-    out[name] = { raw: raw ?? null, measuredAt: at, source: url, format: m.format };
+    out[name] = { raw: raw ?? null, measuredAt: at, source: url, format: m.format, explorer: m.explorer ?? null };
   }
   return out;
 }
@@ -138,8 +150,9 @@ export async function measure(names, bip, { site, gecko, vectors, fetchJson = ge
 export async function buildPost({ date, n, now = Date.now(), fetchJson } = {}) {
   const bip = readJson('config/bip.json');
   const flags = readJson('config/flags.json');
-  const forbidden = readJson('config/limits.json').language.forbiddenPhrases;
-  const site = readJson('config/limits.json').web.public_url;
+  const limits = readJson('config/limits.json');
+  const forbidden = limits.language.forbiddenPhrases;
+  const site = limits.web.public_url;
   const chosen = choosePost(bip, flags, { date, n });
   if (!chosen) return { date, ready: false, errors: [`no post scheduled for ${date}`] };
   const { entry, variant, media, held } = chosen;
@@ -153,10 +166,10 @@ export async function buildPost({ date, n, now = Date.now(), fetchJson } = {}) {
   });
   const ctx = { numberLocale: bip.rules.numberLocale, explorerTx: bip.explorerTx };
   const values = { day: base.day };
-  for (const [k, v] of Object.entries(measured)) values[k] = format(v.raw, v.format, ctx);
+  for (const [k, v] of Object.entries(measured)) values[k] = format(v.raw, v.format, v.explorer ? { ...ctx, explorerTx: bip[v.explorer] } : ctx);
   const { text, missing } = fillTemplate(tpl, values);
   const measuredAt = Object.fromEntries(Object.entries(measured).map(([k, v]) => [k, v.measuredAt]));
-  const errors = checkPost(text, { rules: bip.rules, forbidden, missing, measuredAt, now, tags: entry.tags ?? [] });
+  const errors = checkPost(text, { rules: bip.rules, forbidden, missing, measuredAt, now, tags: entry.tags ?? [], ...textPatterns(limits) });
   return { ...base, file, text, length: xLength(text, bip.rules), measured, ready: errors.length === 0, errors };
 }
 
