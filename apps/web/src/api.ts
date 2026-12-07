@@ -38,7 +38,10 @@ export interface FeedItem extends ChangeView {
   symbol: string;
   address: string;
 }
-export type { ProofNotice, Stats } from "../../api/src/web/stats-types";
+export type { ProofNotice, Stats, UsageSummary } from "../../api/src/web/stats-types";
+
+/** Sent with every call from these pages so usage counts can tell the site from programs (KP28). */
+export const CLIENT_HEADERS = { "x-pegang-client": "web" } as const;
 
 export interface WalletView {
   wallet: string;
@@ -87,7 +90,7 @@ export function useApi<T>(path: string | null): Load<T> {
     if (!path) return;
     let live = true;
     setLoad({ state: "loading" });
-    fetch(path, { headers: { accept: "application/json" } })
+    fetch(path, { headers: { ...CLIENT_HEADERS, accept: "application/json" } })
       .then(async (r) => {
         const body = (await r.json().catch(() => null)) as unknown;
         if (!live) return;
@@ -135,7 +138,7 @@ export function useRetryingApi<T>(path: string | null, policy: RetryPolicy | nul
     let timer: ReturnType<typeof setTimeout> | undefined;
     const run = (i: number) => {
       setAttempt(i);
-      fetch(path, { headers: { accept: "application/json" } })
+      fetch(path, { headers: { ...CLIENT_HEADERS, accept: "application/json" } })
         .then(async (r) => {
           const body = (await r.json().catch(() => null)) as unknown;
           return { ok: r.ok, status: r.status, body };

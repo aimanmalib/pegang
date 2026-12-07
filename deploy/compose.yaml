@@ -31,6 +31,8 @@ services:
       # Tanya Pegang gateway (deploy.sh reads them from PEGANG_SECRETS at run time); empty = the feature stays off.
       PEGANG_LLM_BASE_URL: ${PEGANG_LLM_BASE_URL:-}
       PEGANG_LLM_API_KEY: ${PEGANG_LLM_API_KEY:-}
+      # Host public addresses left out of usage counts (deploy/hos.env; ADR 0033).
+      PEGANG_USAGE_EXCLUDE_IPS: ${PEGANG_USAGE_EXCLUDE_IPS:-}
     volumes:
       - ${PEGANG_DATA:?set PEGANG_DATA in deploy/hos.env}:/data
     read_only: true

@@ -27,7 +27,9 @@ import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
 import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
-import { legacyApiDbPath, sessionDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { openUsageDb } from "../usage/counter.js";
+import { usageFromConfig } from "../usage/setup.js";
+import { legacyApiDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
@@ -41,6 +43,8 @@ const removed = removeLegacyApiDb(legacyApiDbPath());
 if (removed.length > 0) log("legacy_cache_removed", { files: removed.length });
 const cache = memoryBalanceCache(limits.lookup);
 const sessionDb = openSessionDb(sessionDbPath());
+// Usage counts only (no address, IP or user agent), in a file of its own (usage/counter.ts, ADR 0033).
+const usageDb = openUsageDb(usageDbPath());
 const passFor = passDeps(db, () => false);
 
 const archiveAt = async (w: Hex, t: Hex, b: bigint | null) => archivedBalance(cache, readers.archive, cfg, w, t, b ?? (await headBlock(readers.head)));
@@ -91,6 +95,7 @@ const app = await buildServer({
   v1: v1Deps(),
   club: clubDeps(db, passFor, httpGet),
   weekly: weeklyDeps(db),
+  usage: usageFromConfig(usageDb),
   ask: chat
     ? (ip) => ({
         answer: answerDeps(ask, chat, {
@@ -115,6 +120,7 @@ const shutdown = async () => {
   await app.close();
   db.close();
   sessionDb.close();
+  usageDb.close();
   process.exit(0);
 };
 process.on("SIGTERM", () => void shutdown());

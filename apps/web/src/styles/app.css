@@ -718,3 +718,28 @@ th[aria-sort="descending"] .sort::after {
 .nowrap {
   white-space: nowrap;
 }
+
+/* Use of Pegang on /stats (KP28): off chain counts, set apart from the chain counts above by space and a heading. */
+.usage {
+  margin-top: var(--space-6);
+  max-width: 40rem;
+}
+.usage .ledger th[scope="row"] {
+  font-weight: 400;
+  color: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.usage-since {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+.usage h3 {
+  margin-top: var(--space-5);
+  font-size: var(--step-0);
+}
+.usage-method {
+  max-width: 65ch;
+}

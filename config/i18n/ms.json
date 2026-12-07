@@ -555,5 +555,19 @@
     "tooLong": "Soalan boleh sehingga {max} aksara.",
     "count": "{n} daripada {max} aksara",
     "off": "Pembantu soalan belum dibuka."
+  },
+  "usage": {
+    "title": "Penggunaan Pegang",
+    "lead": "Kekerapan orang dan program menggunakan Pegang. Kiraan ini disimpan di luar rantaian dan tidak pernah dicampur dengan kiraan rantaian di atas.",
+    "today": "Hari ini (UTC)",
+    "window": "{n} hari lepas",
+    "wallet_lookups": "Dompet berbeza yang dicari",
+    "v1_calls_program": "Panggilan API daripada program",
+    "skill_fetches": "Dokumen ejen dimuat",
+    "mcp_calls": "Panggilan alat MCP",
+    "since": "Dikira sejak {date}.",
+    "empty": "Belum ada penggunaan dikira.",
+    "howTitle": "Cara kami mengira",
+    "method": "Dompet yang dicari lebih sekali dalam satu hari UTC dikira sekali: semakan memakai cincangan berkunci dengan kunci rawak yang hidup dalam ingatan sahaja dan ditukar setiap hari, dan hanya kiraan disimpan. Tiada alamat, IP atau rentetan pelayar disimpan. Panggilan API dikira bila datang daripada program, bukan daripada halaman laman ini sendiri. Dokumen ejen ialah skill.md, openapi.json dan fail skill Bankr. Skrip ukuran kami sendiri, pelayan ini dan dompet projek ini dikecualikan. Permintaan yang gagal tidak dikira."
   }
 }

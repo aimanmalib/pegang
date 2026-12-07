@@ -69,7 +69,7 @@
     "/v1/stats": {
       "get": {
         "operationId": "getStats",
-        "summary": "Notices the agent recorded and distributions, plus chain counts from the Pegang contracts (passes, clubs, onchain notices) once live; internal wallets excluded. live is false until the contracts are deployed",
+        "summary": "Notices the agent recorded and distributions, plus chain counts from the Pegang contracts (passes, clubs, onchain notices) once live; internal wallets excluded. live is false until the contracts are deployed. usage holds off chain use counts (today and the last days), kept apart from every chain count",
         "responses": {
           "200": { "description": "Chain counts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChainStats" } } } },
           "429": { "$ref": "#/components/responses/Limited" }
@@ -213,13 +213,37 @@
       },
       "ChainStats": {
         "type": "object",
-        "required": ["live", "notices", "noticesOnchain", "distributions"],
+        "required": ["live", "notices", "noticesOnchain", "distributions", "usage"],
         "properties": {
           "live": { "type": "boolean" },
           "notices": { "type": "integer", "minimum": 0, "description": "Every notice the Pegang agent recorded (off chain until posted)" },
           "noticesOnchain": { "type": "integer", "minimum": 0, "description": "Notices posted on chain" },
           "noticesSince": { "type": ["string", "null"], "format": "date-time", "description": "Time of the oldest recorded notice" },
-          "distributions": { "type": "integer", "minimum": 0, "description": "Multiplier changes recorded as distributions" }
+          "distributions": { "type": "integer", "minimum": 0, "description": "Multiplier changes recorded as distributions" },
+          "usage": { "$ref": "#/components/schemas/Usage" }
+        }
+      },
+      "UsageMetrics": {
+        "type": "object",
+        "required": ["wallet_lookups", "v1_calls_program", "skill_fetches", "mcp_calls"],
+        "properties": {
+          "wallet_lookups": { "type": "integer", "minimum": 0, "description": "Distinct wallets looked up (one wallet counts once per UTC day)" },
+          "v1_calls_program": { "type": "integer", "minimum": 0, "description": "Answered /v1 calls from programs, not from the site's own pages" },
+          "skill_fetches": { "type": "integer", "minimum": 0, "description": "GET of skill.md, openapi.json and the Bankr skill file" },
+          "mcp_calls": { "type": "integer", "minimum": 0, "description": "MCP tool calls" }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "description": "Off chain use of Pegang. No address, IP or user agent is stored; measuring traffic, this host and project wallets are left out. Never added to chain counts",
+        "required": ["today", "last7d", "days", "windowDays", "since", "method"],
+        "properties": {
+          "today": { "$ref": "#/components/schemas/UsageMetrics" },
+          "last7d": { "$ref": "#/components/schemas/UsageMetrics" },
+          "days": { "type": "array", "items": { "allOf": [{ "$ref": "#/components/schemas/UsageMetrics" }, { "type": "object", "required": ["day"], "properties": { "day": { "type": "string", "format": "date" } } }] } },
+          "windowDays": { "type": "integer", "minimum": 1 },
+          "since": { "type": ["string", "null"], "format": "date", "description": "First UTC day with a count" },
+          "method": { "type": "string", "description": "How the counts are made" }
         }
       }
     }

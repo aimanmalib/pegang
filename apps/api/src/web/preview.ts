@@ -18,6 +18,8 @@ import type { Hex } from "../engine/types.js";
 import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
 import type { TrustConfig } from "./client.js";
 import { v1Deps } from "../v1/setup.js";
+import { openUsageDb } from "../usage/counter.js";
+import { usageFromConfig } from "../usage/setup.js";
 import { buildServer, type WalletRetries } from "./server.js";
 import { passDeps } from "../pass/setup.js";
 import { clubDeps } from "../club/setup.js";
@@ -120,6 +122,8 @@ export async function previewServer(webDist: string | null, origin = "http://127
     receipt: local ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
     v1: v1Deps(local?.contracts),
     weekly: weeklyDeps(db),
+    // Local requests come from 127.0.0.1, which usage counts leave out: the section shows its empty state here.
+    usage: usageFromConfig(openUsageDb(":memory:")),
     club: clubDeps(db, passDeps(db, () => false, local), async () => ({ status: 503, body: null }), {
       local: Boolean(local),
       holders: async (t) => {

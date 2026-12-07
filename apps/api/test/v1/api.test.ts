@@ -15,6 +15,8 @@ import type { TrustConfig } from "../../src/web/client.js";
 import { passDeps } from "../../src/pass/setup.js";
 import { ogText } from "../../src/web/og-text.js";
 import { buildServer } from "../../src/web/server.js";
+import { openUsageDb } from "../../src/usage/counter.js";
+import { usageFromConfig } from "../../src/usage/setup.js";
 
 const trust = loadConfig<{ trust: TrustConfig }>("limits").trust;
 const TOKEN = "0xb20000000000000000000078ee7ce2fe4908108c" as Hex;
@@ -57,6 +59,7 @@ async function server(perMinute = 1000) {
     og: { publicUrl: "https://pegang.example", text: ogText() },
     pass: (mintAllowed) => passDeps(db, mintAllowed),
     v1: { ...v1, limits: { ...v1.limits, per_ip_per_minute: perMinute } },
+    usage: usageFromConfig(openUsageDb(":memory:")),
   });
   return app;
 }
@@ -152,6 +155,29 @@ describe("/v1 behaviour", () => {
     const app = await server();
     const res = await app.inject({ method: "POST", url: "/v1/receipt", payload: {} });
     expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+});
+
+describe("usage counts through the server (KP28)", () => {
+  const OUT = "203.0.113.9";
+  const usage = async (app: Awaited<ReturnType<typeof server>>) =>
+    ((await app.inject({ url: "/v1/stats", headers: { "x-pegang-measure": "1" }, remoteAddress: OUT })).json() as { usage: { today: Record<string, number>; method: string } }).usage;
+
+  it("counts program calls, skill fetches and distinct wallets; the site's own calls, measuring and this host are left out", async () => {
+    const app = await server();
+    await app.inject({ url: "/v1/tokens", remoteAddress: OUT });
+    await app.inject({ url: "/v1/tokens", headers: { "x-pegang-client": "web" }, remoteAddress: OUT });
+    await app.inject({ url: "/v1/tokens", headers: { "x-pegang-measure": "1" }, remoteAddress: OUT });
+    await app.inject({ url: "/v1/tokens" });
+    await app.inject({ url: "/skill.md", remoteAddress: OUT });
+    const w = "0x1111111111111111111111111111111111111111";
+    await app.inject({ url: `/api/w/${w}`, headers: { "x-pegang-client": "web" }, remoteAddress: OUT });
+    await app.inject({ url: `/api/w/${w}`, headers: { "x-pegang-client": "web" }, remoteAddress: "198.51.100.4" });
+    const u = await usage(app);
+    expect(u.today).toEqual({ wallet_lookups: 1, v1_calls_program: 1, skill_fetches: 1, mcp_calls: 0 });
+    expect(u.method).toBe((loadMessages("en") as { usage: { method: string } }).usage.method);
+    const site = (await app.inject({ url: "/api/stats", remoteAddress: OUT })).json() as { usage: { today: Record<string, number> } | null };
+    expect(site.usage?.today.wallet_lookups).toBe(1);
   });
 });
 

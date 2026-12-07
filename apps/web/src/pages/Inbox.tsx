@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Config, Connector } from "@wagmi/core";
 import type { Hex } from "viem";
-import { useApi } from "../api";
+import { useApi, CLIENT_HEADERS } from "../api";
 import { Status } from "../components/Shell";
 import { fill, LOCALE, messages, type Lang } from "../i18n";
 import { Link } from "../router";
@@ -43,7 +43,7 @@ type Problem = "rejected" | "failed" | "limited" | null;
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const send = (method: string, url: string, body?: unknown) =>
-  fetch(url, { method, headers: body === undefined ? {} : { "content-type": "application/json" }, body: body === undefined ? null : JSON.stringify(body) });
+  fetch(url, { method, headers: body === undefined ? { ...CLIENT_HEADERS } : { ...CLIENT_HEADERS, "content-type": "application/json" }, body: body === undefined ? null : JSON.stringify(body) });
 
 export default function Inbox() {
   const { t, meta } = useUi();

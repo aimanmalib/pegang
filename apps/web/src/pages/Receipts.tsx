@@ -1,5 +1,6 @@
 // Dividend receipts on /inbox (PRD 4.3.2, 4.7): "Collect receipts" asks POST /v1/receipt for the vouchers of the signed-in
 // wallet, then each one is recorded on chain by that wallet through PegangPass.collect. A receipt moves no value.
+import { CLIENT_HEADERS } from "../api";
 import { useEffect, useMemo, useState } from "react";
 import type { Config, Connector } from "@wagmi/core";
 import { formatUnits, type Hex } from "viem";
@@ -39,7 +40,7 @@ export function Receipts({ c, address, fmtDate }: { c: PassConfig; address: Hex;
   const ask = async () => {
     setLoad({ s: "loading" });
     try {
-      const res = await fetch("/v1/receipt", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      const res = await fetch("/v1/receipt", { method: "POST", headers: { ...CLIENT_HEADERS, "content-type": "application/json" }, body: "{}" });
       if (!res.ok) return setLoad({ s: "error", key: res.status === 429 ? "limited" : "receiptsFailed" });
       setLoad({ s: "ok", receipts: ((await res.json()) as { receipts: Voucher[] }).receipts });
     } catch {

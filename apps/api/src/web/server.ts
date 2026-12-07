@@ -27,6 +27,7 @@ import { registerWeeklyRoutes, type WeeklyDeps } from "../weekly/routes.js";
 import { recordedCounts } from "./record.js";
 import { registerSitemapRoutes, type SitemapConfig } from "./sitemap.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
+import type { UsageCounter } from "../usage/counter.js";
 
 export interface WalletRetries {
   count: number;
@@ -72,6 +73,8 @@ export interface WebDeps {
   weekly?: WeeklyDeps | undefined;
   /** POST /v1/ask (src/ask): registered only while flags.ask is on and the gateway is configured; given the client IP resolver. */
   ask?: ((ip: AskRouteDeps["ip"]) => AskRouteDeps) | undefined;
+  /** Usage counts (usage/counter.ts, KP28): fed from every answered request, shown on /api/stats and /v1/stats. */
+  usage?: UsageCounter | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -83,6 +86,9 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   const nowS = d.nowS ?? (() => Math.floor(Date.now() / 1000));
   const who = (req: { socket: { remoteAddress?: string | undefined }; headers: Record<string, string | string[] | undefined> }) =>
     client(req.socket.remoteAddress ?? "", req.headers);
+
+  const usage = d.usage;
+  if (usage) app.addHook("onResponse", async (req, reply) => usage.record({ method: req.method, url: req.url, ip: who(req).ip, headers: req.headers }, reply.statusCode));
 
   const publicUrl = d.og?.publicUrl ?? "";
   if (d.v1) registerV1Routes(app, { ...d.v1, db: d.db, ip: (req) => who(req).ip, nowS, publicUrl, explorer: d.explorer });
@@ -101,7 +107,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return { status: "ok", tokens: row.n };
   });
 
-  app.get("/api/stats", async () => stats(d.db, d.proofNotice));
+  app.get("/api/stats", async () => stats(d.db, d.proofNotice, usage?.summary() ?? null));
   app.get("/api/tokens", async () => tokenList(d.db));
   app.get("/api/feed", async () => feed(d.db, d.feedLimit));
 
@@ -148,7 +154,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.weekly) registerWeeklyRoutes(app, d.weekly);
   if (d.pass) {
     const pass = d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint));
-    registerPassRoutes(app, { ...pass, recorded: pass.recorded ?? (() => recordedCounts(d.db)) });
+    registerPassRoutes(app, { ...pass, recorded: pass.recorded ?? (() => recordedCounts(d.db)), usage: usage ? () => usage.summary() : undefined });
   }
 
   if (d.flags.inbox && d.inbox) {

@@ -555,5 +555,19 @@
     "tooLong": "Questions can be up to {max} characters.",
     "count": "{n} of {max} characters",
     "off": "The question helper is not open yet."
+  },
+  "usage": {
+    "title": "Use of Pegang",
+    "lead": "How often people and programs use Pegang. These counts are kept off chain and are never added to the chain counts above.",
+    "today": "Today (UTC)",
+    "window": "Last {n} days",
+    "wallet_lookups": "Distinct wallets looked up",
+    "v1_calls_program": "API calls from programs",
+    "skill_fetches": "Agent documents fetched",
+    "mcp_calls": "MCP tool calls",
+    "since": "Counting since {date}.",
+    "empty": "No use counted yet.",
+    "howTitle": "How we count",
+    "method": "A wallet looked up more than once in a UTC day counts once: the check uses a keyed hash with a random key that lives in memory only and is replaced each day, and only the count is saved. No address, IP or browser string is stored. API calls count when they come from programs, not from this site's own pages. Agent documents are skill.md, openapi.json and the Bankr skill file. Our own measuring scripts, this server and this project's wallets are left out. Failed requests are not counted."
   }
 }

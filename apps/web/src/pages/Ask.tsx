@@ -1,5 +1,6 @@
 // Tanya Pegang (PRD 4.6.5): one question at a time to POST /v1/ask with the UI language, so the answer and any refusal
 // follow the language the reader chose. The page shows the answer, whether it was declined, and the sources it read.
+import { CLIENT_HEADERS } from "../api";
 import { useState, type FormEvent } from "react";
 import { Status } from "../components/Shell";
 import { Ext } from "../components/Source";
@@ -29,7 +30,7 @@ export function Ask() {
     if (!q) return setState({ s: "error", text: p.empty });
     setState({ s: "sending" });
     try {
-      const res = await fetch("/v1/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q, lang }) });
+      const res = await fetch("/v1/ask", { method: "POST", headers: { ...CLIENT_HEADERS, "content-type": "application/json" }, body: JSON.stringify({ question: q, lang }) });
       const body = (await res.json().catch(() => ({}))) as Partial<Answer> & { error?: string; max?: number };
       if (res.ok && typeof body.answer === "string") return setState({ s: "done", a: body as Answer });
       const text =

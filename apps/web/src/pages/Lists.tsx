@@ -7,6 +7,7 @@ import { date, fromWad, num, pct } from "../format";
 import { Link } from "../router";
 import { useUi } from "../ui";
 import { NoticeList } from "./Notice";
+import { Usage } from "./Usage";
 import { FeedList } from "./Token";
 
 type SortKey = "symbol" | "multiplier" | "gap" | "distributions";
@@ -146,6 +147,7 @@ export function Stats() {
           </dl>
         </>
       ) : null}
+      {s.usage ? <Usage usage={s.usage} /> : null}
     </>
   );
 }

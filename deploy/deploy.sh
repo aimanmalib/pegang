@@ -20,6 +20,7 @@ BUILD_CMD=${BUILD_CMD:-docker build}   # an image builder that accepts `docker b
 MIN_FREE_GB=${MIN_FREE_GB:-8}
 PUBLIC=${PEGANG_PUBLIC:-0}
 export PEGANG_DATA PEGANG_NETWORK
+export PEGANG_USAGE_EXCLUDE_IPS="${PEGANG_USAGE_EXCLUDE_IPS:-}"
 DC="docker compose -f compose.yaml"
 URL="https://$PEGANG_DOMAIN"
 HOLDER=pegang-undur

@@ -42,4 +42,32 @@ export interface Stats {
   noticesSince: string | null;
   /** The notice the home page shows as agent proof (limits.json web.proof_notice_id). */
   proof: ProofNotice | null;
+  /** Off chain usage counts (usage/counter.ts, KP28); null when the counter is not wired. Never added to chain counts. */
+  usage: UsageSummary | null;
+}
+
+export interface UsageMetrics {
+  wallet_lookups: number;
+  v1_calls_program: number;
+  skill_fetches: number;
+  mcp_calls: number;
+}
+
+export interface UsageDay extends UsageMetrics {
+  /** UTC day, YYYY-MM-DD. */
+  day: string;
+}
+
+export interface UsageSummary {
+  /** The current UTC day so far. */
+  today: UsageMetrics;
+  /** Sums over the window (windowDays days, today included). */
+  last7d: UsageMetrics;
+  /** One entry per day of the window, oldest first. */
+  days: UsageDay[];
+  windowDays: number;
+  /** First day with any count, null before the first. */
+  since: string | null;
+  /** How the counts are made (config/i18n/en.json usage.method). */
+  method: string;
 }

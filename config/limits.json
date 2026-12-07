@@ -251,5 +251,12 @@
     "coverage_max_gap_s": 3600,
     "check_interval_s": 600,
     "list_limit": 12
+  },
+  "usage": {
+    "$comment": "Usage counts (KP28, ADR 0033). excludeIps: loopback and private ranges (this host, its containers, the proxy); the host's public address comes from PEGANG_USAGE_EXCLUDE_IPS in deploy/hos.env. skillPaths: agent documents counted as skill_fetches. seen_max: distinct wallets remembered per day. days: window on /stats, today included.",
+    "excludeIps": ["127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+    "skillPaths": ["/skill.md", "/openapi.json", "/bankr/SKILL.md"],
+    "seen_max": 200000,
+    "days": 7
   }
 }
