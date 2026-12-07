@@ -143,6 +143,8 @@ describe("web server", () => {
     expect(res.statusCode).toBe(503);
     expect(res.headers["retry-after"]).toBe(String(lookupLimits.retry_after_s));
     expect(res.json()).toEqual({ error: "unavailable", retryAfterS: lookupLimits.retry_after_s });
+    const told = await (await server({ walletRetries: { count: 2, base_ms: 10, max_ms: 20 }, lookup: walletLookup(lookupLimits, async () => Promise.reject(new Error("down"))) })).inject(`/api/w/${WALLET}`);
+    expect(told.json().retries).toEqual({ count: 2, base_ms: 10, max_ms: 20 });
   });
 
   it("serves the last good read with stale and asOfBlock when every host fails later (ADR 0031)", async () => {

@@ -17,7 +17,7 @@ export function Wallet({ address }: { address: string }) {
   let body;
   if (load.state === "loading") {
     // While a retry is due (ADR 0031) the page says so instead of failing; the first try shows the plain loading line.
-    body = load.attempt > 0 || load.waiting ? <Status text={fill(t.wallet.retrying, { attempt: load.attempt + (load.waiting ? 1 : 0), count: policy?.count ?? 0 })} /> : <Status text={t.meta.loading} />;
+    body = load.attempt > 0 || load.waiting ? <Status text={fill(t.wallet.retrying, { attempt: load.attempt + (load.waiting ? 1 : 0), count: load.policy?.count ?? 0 })} /> : <Status text={t.meta.loading} />;
   } else if (load.state === "error" && load.status !== 429 && load.status !== 400) {
     body = (
       <div className="status warn wallet-retry" role="status">

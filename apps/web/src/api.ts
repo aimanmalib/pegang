@@ -101,7 +101,13 @@ export function useApi<T>(path: string | null): Load<T> {
   return load;
 }
 
-export type Retrying<T> = Load<T> & { attempt: number; waiting: boolean; again: () => void };
+export interface RetryPolicy {
+  count: number;
+  base_ms: number;
+  max_ms: number;
+}
+
+export type Retrying<T> = Load<T> & { attempt: number; waiting: boolean; policy: RetryPolicy | null; again: () => void };
 
 /** Delay before retry `i` (0-based): base_ms × 2^i, at least the Retry-After seconds, at most max_ms. */
 export function retryDelay(policy: { base_ms: number; max_ms: number }, i: number, retryAfterS?: number): number {
@@ -109,15 +115,17 @@ export function retryDelay(policy: { base_ms: number; max_ms: number }, i: numbe
 }
 
 /**
- * useApi that asks again by itself after a 503 or a network failure (ADR 0031), up to `policy.count` times with
+ * useApi that asks again by itself after a 503 or a network failure (ADR 0031), up to `count` times (policy from the 503
+ * body, else from /api/meta) with
  * exponential back-off; `waiting` is true while a retry is due. Other errors (400, 429) are shown at once. `again()`
  * starts over from the first try.
  */
-export function useRetryingApi<T>(path: string | null, policy: { count: number; base_ms: number; max_ms: number } | null): Retrying<T> {
+export function useRetryingApi<T>(path: string | null, policy: RetryPolicy | null): Retrying<T> {
   const [round, setRound] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [load, setLoad] = useState<Load<T>>({ state: "loading" });
   const [waiting, setWaiting] = useState(false);
+  const [used, setUsed] = useState<RetryPolicy | null>(null);
   // The policy arrives with /api/meta, often after the first try has started; a ref keeps that from refetching.
   const policyRef = useRef(policy);
   policyRef.current = policy;
@@ -135,9 +143,10 @@ export function useRetryingApi<T>(path: string | null, policy: { count: number; 
         .catch(() => ({ ok: false, status: 0, body: null as unknown }))
         .then((r) => {
           if (!live) return;
-          const err = r.body as { error?: string; retryAfterS?: number } | null;
-          const policy = policyRef.current;
+          const err = r.body as { error?: string; retryAfterS?: number; retries?: RetryPolicy } | null;
+          const policy = err?.retries ?? policyRef.current;
           if (!r.ok && (r.status === 503 || r.status === 0) && policy && i < policy.count) {
+            setUsed(policy);
             setWaiting(true);
             timer = setTimeout(() => {
               setWaiting(false);
@@ -156,7 +165,7 @@ export function useRetryingApi<T>(path: string | null, policy: { count: number; 
       if (timer) clearTimeout(timer);
     };
   }, [path, round]);
-  return { ...load, attempt, waiting, again: () => setRound((n) => n + 1) };
+  return { ...load, attempt, waiting, policy: used ?? policy, again: () => setRound((n) => n + 1) };
 }
 
 /** One agent notice (GET /api/notices, /api/notices/<id>). */

@@ -88,10 +88,11 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.v1) registerV1Routes(app, { ...d.v1, db: d.db, ip: (req) => who(req).ip, nowS, publicUrl, explorer: d.explorer });
 
   const receiptsOn = Boolean(d.flags.inbox && d.inbox && d.flags.receipts && d.receipt);
+  const retries = d.walletRetries ? { count: d.walletRetries.count, base_ms: d.walletRetries.base_ms, max_ms: d.walletRetries.max_ms } : null;
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), walletRetries: d.walletRetries ? { count: d.walletRetries.count, base_ms: d.walletRetries.base_ms, max_ms: d.walletRetries.max_ms } : null };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), walletRetries: retries };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -126,7 +127,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
       return reply.code(429).header("retry-after", String(result.retryAfterS)).send({ error: "limited", retryAfterS: result.retryAfterS });
     }
     if (result.status === "unavailable") {
-      return reply.code(503).header("retry-after", String(result.retryAfterS)).send({ error: "unavailable", retryAfterS: result.retryAfterS });
+      // `retries` lets the page retry even when /api/meta has not answered yet (the 503 can come back first).
+      return reply.code(503).header("retry-after", String(result.retryAfterS)).send({ error: "unavailable", retryAfterS: result.retryAfterS, ...(retries ? { retries } : {}) });
     }
     const held = result.value.tokens.map((t) => t.token.toLowerCase());
     const all = symbolMap(d.db);
