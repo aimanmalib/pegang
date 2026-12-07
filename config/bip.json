@@ -48,7 +48,7 @@
     { "n": 6, "date": "2026-12-06", "day": 22, "topic": "skill-for-agents", "media": "docs", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 7, "date": "2026-12-07", "day": 23, "topic": "weekly-report", "media": "weekly", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 8, "date": "2026-12-08", "day": 24, "topic": "what-pegang-does-not-do", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
-    { "n": 9, "date": "2026-12-09", "day": 25, "topic": "how-it-is-built", "media": "token", "tags": ["@buildonbase", "#StocksMaxxing"] },
+    { "n": 9, "date": "2026-12-09", "day": 25, "topic": "how-it-watches", "media": "token", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 10, "date": "2026-12-10", "day": 26, "topic": "numbers-today", "media": "feed", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 12, "date": "2026-12-11", "day": 27, "topic": "wallet-page", "media": "wallet", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 13, "date": "2026-12-12", "day": 28, "topic": "last-day", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },

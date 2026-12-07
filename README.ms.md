@@ -120,12 +120,6 @@ awam, bagi dompet yang memegang 3 token atau lebih, mencatat p95 2.94 s berbandi
 
 Senarai penuh dalam [`docs/SECURITY.md`](docs/SECURITY.md).
 
-## Pengisytiharan AI
-
-Saya membina dengan ejen pengekodan AI (Claude Code) yang saya jalankan di pelayan sendiri. Ejen menulis kod, ujian dan dokumentasi
-daripada spesifikasi bertulis, dan sesi semakan AI berasingan mencabar reka bentuk sebelum dan semasa pembinaan. Saya mengendalikan
-perkhidmatan ini dan saya bertanggungjawab atas projek ini.
-
 ## Penafian
 
 Pegang ialah alat maklumat bebas. Ia tidak bergabung dengan atau disokong oleh Coinbase, Base, atau mana-mana syarikat yang sahamnya

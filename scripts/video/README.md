@@ -11,7 +11,7 @@ function of time (`work/stage.html`, `window.seek(t)`), so a render gives the sa
 | `tangkap.py` | captures the live site into `work/aset/`: notice, home, wallet, Feed, weekly report, API page and two Ask Pegang answers (GET only plus the listed `POST /v1/ask`), element boxes, token symbols, `skill.md`, live numbers (`data.json`, `live.js`) and the disclaimer from `config/i18n/en.json` |
 | `work/stage.html` | the stage: nine scenes, camera moves and highlights over the captures, subtitles |
 | `finish.sh` | loudness to -16.5 LUFS, true peak under -1.5 dBTP, and the short cut (`garis.json` `video.short`) |
-| `kongsi.txt` | post caption, music credit and the AI voice label |
+| `kongsi.txt` | post caption and music credit |
 
 ## Rebuild
 

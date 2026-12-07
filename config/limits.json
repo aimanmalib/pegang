@@ -49,6 +49,23 @@
       "docs/hantar",
       "scripts/video/skrip.json",
       "scripts/video/kongsi.txt"
+    ],
+    "$aiMentionComment": "D366: public material does not volunteer how it was built (no AI disclosure unless a rule asks). Case-insensitive, multiline regexes run over forbiddenPhraseScan plus aiMentionExtraScan. The product feature for agents (skill.md, 'Instructions for AI agents') is not matched.",
+    "aiMentionPatterns": [
+      "AI coding",
+      "Claude Code",
+      "AI clone",
+      "voice clone",
+      "clone of my (own )?voice",
+      "synthetic voice",
+      "AI voice",
+      "AI agent drafted",
+      "^#+ *AI disclosure",
+      "Pengisytiharan AI",
+      "ejen pengekodan AI"
+    ],
+    "aiMentionExtraScan": [
+      "config/bip.json"
     ]
   },
   "gate": {

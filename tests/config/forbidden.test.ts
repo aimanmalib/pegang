@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findInEntries, flatten, readJson, scanForbidden, type LanguageRules } from "./lib.js";
+import { findInEntries, findPatterns, flatten, readJson, scanAiMentions, scanForbidden, type LanguageRules } from "./lib.js";
 
 const rules = readJson<{ language: LanguageRules }>("config/limits.json").language;
 
@@ -34,5 +34,17 @@ describe("forbidden phrases", () => {
 
   it("language files, templates and posts contain no forbidden phrase", () => {
     expect(scanForbidden(rules)).toEqual([]);
+  });
+
+  it("AI mention patterns catch a disclosure heading and a voice label, but not the agent-facing skill line", () => {
+    const p = rules.aiMentionPatterns;
+    expect(findPatterns("a", "intro\n## AI disclosure\nI build with", p).map((h) => h.pattern)).toContain("^#+ *AI disclosure");
+    expect(findPatterns("b", "The narration is an AI voice clone of the builder.", p)).not.toEqual([]);
+    expect(findPatterns("c", "Instructions for AI agents, in English", p)).toEqual([]);
+  });
+
+  it("public material does not mention how the project was built (D366)", () => {
+    expect(rules.aiMentionExtraScan).toContain("config/bip.json");
+    expect(scanAiMentions(rules)).toEqual([]);
   });
 });

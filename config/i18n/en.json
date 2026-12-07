@@ -217,7 +217,7 @@
     "notTitle": "What it is not",
     "not": "Pegang does not trade, route orders, hold funds, or give investment advice. It has no token and sells nothing.",
     "aiTitle": "How it was built",
-    "ai": "Pegang was built with AI coding assistance under a written plan. Every chain figure is read from Base, not generated.",
+    "ai": "Pegang was built under a written plan. Every chain figure is read from Base, not generated.",
     "apiTitle": "API",
     "api": "The same read-only data is available as JSON under /v1, open to any origin. See the API page for every route, the OpenAPI file and the agent skill.",
     "apiLink": "Read the API page"

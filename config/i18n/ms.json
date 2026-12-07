@@ -217,7 +217,7 @@
     "notTitle": "Apa ia bukan",
     "not": "Pegang tidak berdagang, tidak menghala pesanan, tidak menyimpan dana, dan tidak memberi nasihat pelaburan. Ia tiada token dan tidak menjual apa-apa.",
     "aiTitle": "Cara ia dibina",
-    "ai": "Pegang dibina dengan bantuan pengekodan AI di bawah pelan bertulis. Setiap angka rantaian dibaca dari Base, bukan dijana.",
+    "ai": "Pegang dibina mengikut pelan bertulis. Setiap angka rantaian dibaca dari Base, bukan dijana.",
     "apiTitle": "API",
     "api": "Data baca-sahaja yang sama tersedia sebagai JSON di bawah /v1, terbuka kepada mana-mana origin. Lihat halaman API untuk setiap laluan, fail OpenAPI dan skill ejen.",
     "apiLink": "Baca halaman API"

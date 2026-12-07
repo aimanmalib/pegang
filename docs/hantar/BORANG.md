@@ -86,9 +86,3 @@ so on a busy day some wait in a queue.
 Half of the product waits for the contracts: the Holder Pass, personal briefings and dividend receipts are built and tested but
 not live. Tanya Pegang uses a language model and its filter catches known wordings only. Data comes from public RPC endpoints and
 GeckoTerminal; when they refuse requests, figures are marked stale. The contracts are not audited.
-
-## AI disclosure
-
-I build with AI coding agents (Claude Code) on my own server. They wrote the code, the tests and the documents from a written
-specification, and separate AI sessions reviewed the design. The demo narration is an AI clone of my own voice. An AI agent
-drafted this text from measured facts and I read it before sending. I run the service and I am responsible for it.

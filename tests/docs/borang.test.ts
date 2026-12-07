@@ -49,7 +49,6 @@ describe("submission form draft", () => {
       "Posts",
       "One or two sentences",
       "What was built during the Quest Period",
-      "AI disclosure",
     ])
       expect(names).toContain(f);
     expect(names.filter((n) => n.startsWith("Traction, version A"))).toHaveLength(1);

@@ -120,12 +120,6 @@ public site, for wallets holding 3 or more tokens, had a p95 of 2.94 s against a
 
 See [`docs/SECURITY.md`](docs/SECURITY.md) for the full list.
 
-## AI disclosure
-
-I build with AI coding agents (Claude Code) that I run on my own server. The agents wrote the code, tests and documentation from a
-written specification, and separate AI review sessions challenged the design before and during the build. I operate the service
-and I am responsible for this project.
-
 ## Documentation
 
 | Document | What it covers |

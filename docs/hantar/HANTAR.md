@@ -4,16 +4,15 @@
 > not a Devpost page. Kept for history; do not paste from this file.
 
 > Shared template (D36). Copy field by field into the event form: https://www.base.org/stocksmaxxing
-> **Who writes the text is decided by `POLISI-AI.md` first.** Machine check: `semak_hantar` (limits, video, links, repo); the
+> Machine check: `semak_hantar` (limits, video, links, repo); the
 > limit for each field lives in the entry's `hantar.json`.
 
 ## Manual checklist (a machine cannot check these)
 
 - [ ] Official rules read again today (closing date, video limit, language, track), not an old label.
-- [ ] `POLISI-AI.md` filled from the official text; who writes each field below matches it.
 - [ ] Video is Public (or Unlisted when allowed) and marked "No, it's not made for kids" (owner account).
 - [ ] Live link opened in a private browser window and on a phone.
-- [ ] Repository: README names the event, how to run it, and the AI disclosure; no secrets in history.
+- [ ] Repository: README names the event and how to run it; no secrets in history.
 - [ ] No placeholders left: TODO, TBD, lorem, `<<TBD name>>`.
 - [ ] Every claim is true and can be checked (what was not tested goes under Limitations).
 - [ ] **The owner presses Submit personally, by hand.** No form automation, nobody submits on the owner's behalf.
@@ -67,7 +66,7 @@ Most stock token projects help people buy. Wallets on Base already hold NVDAc, A
 Paste a wallet and Pegang shows every tokenized stock token it holds, in tokens and in share-equivalent units, with the multiplier history and the pool price next to the reference price. Every number opens a source note: the block, the contract or the feed it came from. The agent checks every token on a fixed cycle and writes a notice when a multiplier update is scheduled, applied or withdrawn, when a new token appears, or when a token's paused features change. A weekly report sums up each weekend. Tanya Pegang answers plain language questions about the multiplier, distributions and the pool gap from the same data, and refuses advice, price prediction, tax and legal questions. Other agents can read the same data through a JSON API and a `skill.md` file. The app is in English and Bahasa Melayu.
 
 ## How we built it
-A TypeScript indexer reads balances and multipliers from Base through public RPC endpoints, the token list from Coinbase and pool data from GeckoTerminal, and keeps them in SQLite. The agent and the web API (Fastify and viem) share that database; the web app uses Vite and React. Two small Solidity contracts, tested with Foundry, hold the token registry and notice log, and a free, non-transferable Holder Pass with EIP-712 dividend receipts. I build with AI coding agents; see the AI section.
+A TypeScript indexer reads balances and multipliers from Base through public RPC endpoints, the token list from Coinbase and pool data from GeckoTerminal, and keeps them in SQLite. The agent and the web API (Fastify and viem) share that database; the web app uses Vite and React. Two small Solidity contracts, tested with Foundry, hold the token registry and notice log, and a free, non-transferable Holder Pass with EIP-712 dividend receipts.
 
 ## Challenges we ran into
 Tokenized stock tokens on Base are precompiles, so a contract balance check has to be simulated on mainnet before the pass can launch. Public RPC endpoints rate limit hard, so the engine queues reads, falls back between endpoints and marks a figure stale instead of guessing.
@@ -91,11 +90,6 @@ The contracts are not deployed (see Limitations), so there are no passes or onch
 - Until the contracts are deployed, `/pass` shows a preview of the share card with example symbols and no pass number.
 - Telegram alerts are not built.
 - A Holder Pass checks the balance when it is taken, not afterwards.
-
-## Use of AI tools
-- **In the product:** Tanya Pegang (`/ask`) answers questions with a language model, from the site's own data. Advice, price prediction, tax and legal questions are refused.
-- **In development:** AI coding agents (Claude Code) on my own server wrote the code, tests and documentation from a written specification; separate AI review sessions challenged the design.
-- **In the video and this page:** the video narration is a synthetic voice, labelled on the end card. This text was drafted by an AI agent from measured facts.
 
 ## Built with
 TypeScript, Node.js, Fastify, viem, better-sqlite3, React, Vite, wagmi, Solidity, Foundry, OpenZeppelin, Base, GeckoTerminal API

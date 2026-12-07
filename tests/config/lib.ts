@@ -46,6 +46,8 @@ export interface LanguageRules {
   forbiddenPhrases: string[];
   forbiddenPhraseExemptKeyPrefixes: string[];
   forbiddenPhraseScan: string[];
+  aiMentionPatterns: string[];
+  aiMentionExtraScan: string[];
 }
 
 export interface Hit {
@@ -86,5 +88,26 @@ export function scanForbidden(rules: LanguageRules): Hit[] {
       const entries = extname(abs) === ".json" ? flatten(JSON.parse(text)) : { "": text };
       return findInEntries(file, entries, rules);
     }),
+  );
+}
+
+export interface PatternHit {
+  file: string;
+  pattern: string;
+  text: string;
+}
+
+/** Regex hits (case-insensitive, multiline) in one text; `file` is only a label. */
+export function findPatterns(file: string, text: string, patterns: string[]): PatternHit[] {
+  return patterns.flatMap((p) => {
+    const m = new RegExp(p, "im").exec(text);
+    return m ? [{ file, pattern: p, text: m[0] }] : [];
+  });
+}
+
+/** D366: scan the public paths (forbiddenPhraseScan + aiMentionExtraScan) for mentions of how the project was built. */
+export function scanAiMentions(rules: LanguageRules): PatternHit[] {
+  return [...rules.forbiddenPhraseScan, ...rules.aiMentionExtraScan].flatMap((rel) =>
+    listFiles(join(ROOT, rel)).flatMap((abs) => findPatterns(relative(ROOT, abs), readFileSync(abs, "utf8"), rules.aiMentionPatterns)),
   );
 }

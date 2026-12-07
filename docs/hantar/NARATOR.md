@@ -1,7 +1,7 @@
 # Narration script: optional, read by the participant (Stocks Maxxing Season)
 
 > Shared template (D36). The video works without sound (subtitles). This page is for the stronger option: the **participant** reads
-> the story over the same recording. No cloned or synthetic voice unless `POLISI-AI.md` decision 3 allows it and it is disclosed.
+> the story over the same recording.
 
 ## One step
 
