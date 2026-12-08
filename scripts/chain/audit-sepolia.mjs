@@ -8,7 +8,8 @@
 // Defaults: config/sepolia.json (logRpcs, agent, pass, deployBlock, projectWallets) and limits.json
 // sepolia_stats.audit_concurrency (pages in flight per contract). logRpcs = log hosts in order, each with its own page
 // size: sepolia.base.org refuses ranges over 200 blocks and 25 requests a second, so a read from deployBlock through it
-// alone outgrew 240 s (measured 8 Dec 2026). --rpc reads through one host with --page or agent.log_page_blocks.
+// alone outgrew 240 s (measured 8 Dec 2026). --rpc reads through one host with --page or agent.log_page_blocks,
+// on any chain (tests use a local anvil).
 // Read only: no key, no transaction.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -156,7 +157,7 @@ async function main() {
     : (c.logRpcs ?? [{ url: c.rpc, pageBlocks: limits.agent.log_page_blocks }]).map((h) => ({ concurrency, ...h, pageBlocks: Number(args.page ?? h.pageBlocks) }));
   const opts = {
     hosts,
-    expectChainId: c.chainId,
+    expectChainId: args.rpc ? undefined : c.chainId,
     agent: args.agent ?? c.agent,
     pass: args.pass ?? c.pass,
     fromBlock: BigInt(args['from-block'] ?? c.deployBlock),
