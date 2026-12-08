@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Final pass over the vp output: loudness to the entry standard (-16.5 LUFS integrated, true peak <= -1.5 dBTP, video stream copied)
 # and a short cut for progress posts (segments listed in garis.json video.short, under 30 s). Prints the measurements used in
-# evidence/video-v2.md.
+# evidence/video-v2.md and evidence/video-v3.md.
 # Usage: bash scripts/video/finish.sh <in-dir> <out-dir>     (in-dir holds the vp MP4s: the vp file drop)
 # PRE, NAME and CUT may be given in the environment (a runner without python3, such as the ffmpeg image used by `berat`).
 set -euo pipefail

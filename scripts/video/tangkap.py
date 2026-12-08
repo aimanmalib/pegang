@@ -4,18 +4,31 @@ GET requests only, with one listed exception: POST /v1/ask for the two Ask Pegan
 it writes nothing and is not counted in /api/stats). Every other method is aborted, so recording cannot write to production.
 The wallet is the public holder address already used by e2e/web_shots.py; the app shows it shortened.
 Desktop = Chromium 1440x810 at 2x pixels (punch-in stays sharp). Live numbers read at capture time go to aset/data.json.
-Usage (host): ujian-pelayar.sh python3 scripts/video/tangkap.py [base-url]
+Every request carries x-pegang-measure: 1, so recording is never counted as use (/stats usage).
+v3 also reads: the Base Sepolia section of /stats, the input of one real Base Sepolia transaction (its builder-code suffix is shown
+on screen), and the MCP tool names from content/api/mcp.json. The Holder Pass scene uses the screens of e2e/pass_relay.py run on a
+local anvil chain (no pass is ever made on a public network for the video): pass that run's output folder as --anvil <dir>.
+Usage (host): ujian-pelayar.sh python3 scripts/video/tangkap.py [base-url] [--anvil <e2e/pass_relay.py output dir>]
 """
 import json
+import shutil
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 ASET = Path(__file__).parent / "work" / "aset"
 ASET.mkdir(parents=True, exist_ok=True)
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://pegang.sasateguh.com").rstrip("/")
+ARGS = sys.argv[1:]
+ANVIL = Path(ARGS.pop(ARGS.index("--anvil") + 1)) if "--anvil" in ARGS else None
+ARGS = [a for a in ARGS if a != "--anvil"]
+BASE = (ARGS[0] if ARGS else "https://pegang.sasateguh.com").rstrip("/")
+ROOT = Path(__file__).parents[2]
+SEPOLIA = json.loads((ROOT / "config" / "sepolia.json").read_text())
+SUFFIX_TX = "0x60e23b3f0d6d673a4c1873e14fb60a709fced23f52f74ef910a43bb1d1ee0d39"  # setAttester on Base Sepolia (evidence/sepolia.md)
+RELAY_SHOTS = ["sign", "done"]  # e2e/pass_relay.py screens, Chromium 1440
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
 NOTICE = 21  # the SNDKc 8x multiplier notice (web.proof_notice_id)
 WEEKLY = "2026-11-30"
@@ -26,6 +39,7 @@ PAGES = {
     "feed": "/feed",
     "weekly": f"/weekly/{WEEKLY}",
     "docs": "/docs",
+    "stats": "/stats",
 }
 BOXES = {
     "notice": {"h1": "main h1", "facts": "main .stat-list"},
@@ -33,6 +47,7 @@ BOXES = {
     "wallet": {"card": "main .cert", "foot": "main .cert-foot"},
     "feed": {"list": "main .feed"},
     "weekly": {"table": "main .ledger"},
+    "stats": {"sepolia": "main .sepolia-stats"},
 }
 ASK = {
     "ask_a": "What changed for SNDKc holders on 20 November 2026?",
@@ -63,7 +78,8 @@ def shoot(pg, name):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=2, locale="en-US")
+    ctx = b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=2, locale="en-US",
+                        extra_http_headers={"x-pegang-measure": "1"})
     ctx.route("**/*", allow)
     pg = ctx.new_page()
     errors: list[str] = []
@@ -89,11 +105,26 @@ with sync_playwright() as p:
     note = json.loads(sk.request.get(BASE + f"/api/notices/{NOTICE}").text())
     (ASET / "symbols.js").write_text(f"const SYMBOLS={json.dumps(symbols)};const SKILL={json.dumps(skill)};")
     data = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "tokens": len(symbols),
-            "tokens_monitored": stats["tokensMonitored"], "notices": stats["notices"], "notices_onchain": stats["noticesOnchain"],
+            "tokens_monitored": stats["tokensMonitored"], "notices": stats["notices"], "notices_onchain": stats["noticesOnchain"], "notices_since": stats["noticesSince"],
             "nvdac_holders": club["holders"], "notice": {k: note[k] for k in ("id", "symbol", "createdAt", "status")} | {
                 "block": note["doc"]["block"], "effectiveAt": int(note["doc"]["effectiveAt"]), "before": note["doc"]["before"],
                 "after": note["doc"]["after"]}}
+    v1 = json.loads(sk.request.get(BASE + "/v1/stats").text())["sepolia"]
+    rq = urllib.request.Request(SEPOLIA["rpc"], json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionByHash",
+                                "params": [SUFFIX_TX]}).encode(), {"content-type": "application/json", "user-agent": "pegang-video"})
+    tx = json.loads(urllib.request.urlopen(rq, timeout=30).read())["result"]
+    assert tx["input"].endswith(SEPOLIA["builderSuffix"][2:]), "suffix missing from the transaction input"
+    mcp = json.loads((ROOT / "content" / "api" / "mcp.json").read_text())
+    data["sepolia"] = {k: v1[k] for k in ("chainId", "agentNotices", "distinctUsers", "passes")} | {
+        "agent": SEPOLIA["agent"], "pass": SEPOLIA["pass"], "fromId": SEPOLIA["noticesOnchainFromId"], "listed": SEPOLIA["listed"],
+        "tx": SUFFIX_TX, "txBlock": int(tx["blockNumber"], 16), "input": tx["input"], "suffix": SEPOLIA["builderSuffix"],
+        "builderCode": json.loads((ROOT / "config" / "mainnet.json").read_text())["builderCode"]["code"]}
+    data["mcp_tools"] = list(mcp["tools"])
     (ASET / "data.json").write_text(json.dumps(data, indent=1))
+    if ANVIL:
+        (ASET / "anvil").mkdir(exist_ok=True)
+        for n in RELAY_SHOTS:
+            shutil.copy(ANVIL / f"pegang-relay-{n}-en-chromium-1440.png", ASET / "anvil" / f"{n}.png")
     # The end card shows the fixed disclaimer from the language file (PRD 4.1), not a copy in the stage.
     en = json.loads((Path(__file__).parents[2] / "config" / "i18n" / "en.json").read_text())
     (ASET / "live.js").write_text(f"const LIVE={json.dumps(data)};const DISCLAIMER={json.dumps(en['disclaimer']['full'])};")

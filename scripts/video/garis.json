@@ -1,9 +1,9 @@
 {
  "video": {
-  "nama": "demo-v2",
+  "nama": "demo-v3",
   "awalan_filedrop": "pegang-",
   "fps": 30,
-  "panjang": 92.0,
+  "panjang": 115.6,
   "poster": 3.0,
   "format": {
    "l": {
@@ -30,12 +30,12 @@
     12.9
    ],
    [
-    31.6,
-    41.6
+    33.5,
+    43.5
    ],
    [
-    77.5,
-    82.0
+    101.1,
+    105.6
    ]
   ],
   "$short": "finish.sh cut for progress posts: [start, end] seconds of the master (notice hook, wallet lookup, URL card), under 30 s"
@@ -47,47 +47,57 @@
   ],
   "hook2": [
    12.9,
-   25.7
+   27.6
   ],
   "reveal": [
-   25.7,
-   31.6
+   27.6,
+   33.5
   ],
   "wallet": [
-   31.6,
-   41.6
+   33.5,
+   43.5
   ],
   "sumber": [
-   41.6,
-   45.4
+   43.5,
+   47.3
   ],
   "agent2": [
-   45.4,
-   57.0
+   47.3,
+   58.9
+  ],
+  "rantai": [
+   58.9,
+   67.5
+  ],
+  "pas": [
+   67.5,
+   79.5
   ],
   "ask": [
-   57.0,
-   65.0
+   79.5,
+   87.5
   ],
-  "api": [
-   65.0,
-   71.0
+  "api3": [
+   87.5,
+   94.6
   ],
   "tutup2": [
-   71.0,
-   92.0
+   94.6,
+   115.6
   ]
  },
  "suara": {
   "notis": 0.4,
   "hook2": 13.2,
-  "reveal": 26.0,
-  "wallet": 31.85,
-  "sumber": 41.8,
-  "agent2": 45.7,
-  "ask": 57.4,
-  "api": 65.3,
-  "tutup2": 71.3
+  "reveal": 27.9,
+  "wallet": 33.8,
+  "sumber": 43.8,
+  "agent2": 47.6,
+  "rantai": 59.2,
+  "pas": 67.8,
+  "ask": 79.8,
+  "api3": 87.8,
+  "tutup2": 94.9
  },
  "sari_kata": [
   "notis",
@@ -96,8 +106,10 @@
   "wallet",
   "sumber",
   "agent2",
+  "rantai",
+  "pas",
   "ask",
-  "api",
+  "api3",
   "tutup2"
  ],
  "peristiwa": {
@@ -202,7 +214,7 @@
   },
   "skill": {
    "kata": [
-    "api",
+    "api3",
     "skill"
    ],
    "anjak": -0.1
@@ -220,6 +232,48 @@
     "at"
    ],
    "anjak": 0
+  },
+  "mcp": {
+   "kata": [
+    "api3",
+    "MCP"
+   ],
+   "anjak": -0.1
+  },
+  "rt_tx": {
+   "kata": [
+    "rantai",
+    "transaction"
+   ],
+   "anjak": -0.1
+  },
+  "rt_code": {
+   "kata": [
+    "rantai",
+    "builder"
+   ],
+   "anjak": -0.1
+  },
+  "p_check": {
+   "kata": [
+    "pas",
+    "checks"
+   ],
+   "anjak": -0.1
+  },
+  "p_sign": {
+   "kata": [
+    "pas",
+    "signs"
+   ],
+   "anjak": -0.1
+  },
+  "p_local": {
+   "kata": [
+    "pas",
+    "Shown"
+   ],
+   "anjak": -0.1
   }
  },
  "bunyi": [
@@ -241,6 +295,11 @@
   {
    "t": "babak.tutup2",
    "fail": "impact/impactSoft_heavy_001.ogg",
+   "db": -8
+  },
+  {
+   "t": "p_sign",
+   "fail": "interface/click_002.ogg",
    "db": -8
   }
  ],

@@ -7,8 +7,8 @@
   },
   {
    "id": "hook2",
-   "sari": "Most changes pass in silence. 18,819 wallets hold NVDAc. On 1 Oct, each token became 1.000538 share-equivalents. No notice reached them.",
-   "baca": "Most changes pass in silence. Eighteen thousand, eight hundred and nineteen wallets hold N.V.D.A.c. On October first, each token became one point zero zero zero five three eight share-equivalents. No notice reached them."
+   "sari": "Most changes pass in silence. 18,962 wallets hold NVDAc. On 1 Oct, each token became 1.000538 share-equivalents. No notice reached them.",
+   "baca": "Most changes pass in silence. Eighteen thousand, nine hundred and sixty-two wallets hold N.V.D.A.c. On October first, each token became one point zero zero zero five three eight share-equivalents. No notice reached them."
   },
   {
    "id": "reveal",
@@ -28,13 +28,23 @@
    "baca": "Every five minutes, the agent reads Base for multiplier changes across two hundred and thirty-six tokens. Each change becomes a notice in the Feed... and every Monday it writes a weekly report."
   },
   {
+   "id": "rantai",
+   "sari": "The agent also writes each new notice to its own contract on Base Sepolia, a test network: one transaction per notice, tagged with its builder code."
+  },
+  {
+   "id": "pas",
+   "sari": "A holder can take a free Holder Pass that cannot be transferred. Pegang checks the balance on Base mainnet, and the holder signs one message, with no fee. Shown here in a test run on a local chain.",
+   "baca": "A holder can take a free Holder Pass that cannot be transferred. Pegang checks the balance on Base main net, and the holder signs one message, with no fee. Shown here in a test run, on a local chain."
+  },
+  {
    "id": "ask",
    "sari": "Ask Pegang answers from the same records and names its sources. Ask it what to buy, and it declines.",
    "baca": "Ask Pegang answers from the same records, and names its sources. Ask it what to buy... and it declines."
   },
   {
-   "id": "api",
-   "sari": "Other agents get the same data: a public API, an OpenAPI file, and a skill file they can read."
+   "id": "api3",
+   "sari": "Other agents get the same data: a public API, an MCP server with four read-only tools, and a skill file.",
+   "baca": "Other agents get the same data: a public A.P.I., an M.C.P. server with four read-only tools, and a skill file."
   },
   {
    "id": "tutup2",
@@ -50,12 +60,15 @@
   "SNDKc,": "S.N.D.K.c,",
   "8x": "eight-times",
   "7": "seven",
-  "18,819": "Eighteen thousand, eight hundred and nineteen",
   "NVDAc.": "N.V.D.A.c.",
   "1": "October",
   "Oct,": "first,",
   "1.000538": "one point zero zero zero five three eight",
   "236": "two hundred and thirty-six",
-  "pegang.sasateguh.com": "pegang dot sasateguh dot com."
+  "pegang.sasateguh.com": "pegang dot sasateguh dot com.",
+  "18,962": "Eighteen thousand, nine hundred and sixty-two",
+  "API,": "A.P.I.,",
+  "MCP": "M.C.P.",
+  "mainnet,": "main net,"
  }
 }
