@@ -49,6 +49,14 @@
 .nav::-webkit-scrollbar {
   display: none;
 }
+/* A static fade at the right edge says the row continues; it covers the nav's own end padding, so the last link reads clearly
+   once scrolled into view. A mask, not a filter (no visual effects in apps/web). */
+@media (max-width: 39.99rem) {
+  .nav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+}
 .nav a:focus-visible {
   outline-offset: -2px;
 }
