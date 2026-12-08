@@ -87,6 +87,7 @@
     "invalid": "That is not a Base wallet address. It starts with 0x and has 40 characters after it.",
     "factTokens": "tokens monitored",
     "factPasses": "wallets with a Holder Pass",
+    "factSepoliaUsers": "wallets using Pegang on Base Sepolia (testnet)",
     "factNotices": "notices published off chain",
     "notLive": "Not live yet",
     "exampleLabel": "Example",
@@ -211,7 +212,21 @@
     "block": "Latest block read",
     "passes": "Holder Passes issued",
     "notices": "Notices published off chain",
-    "noticesOnchain": "Notices posted on chain"
+    "noticesOnchain": "Notices posted on chain",
+    "sepoliaTitle": "Base Sepolia (testnet)",
+    "sepoliaLead": "Holder Passes and follows are recorded by our contracts on Base Sepolia, a test network. Balances and notices are read from Base mainnet. Project wallets are excluded and listed below.",
+    "sepoliaUsers": "Wallets using Pegang on Base Sepolia (testnet)",
+    "sepoliaUsersSplit": "{holders} with a Holder Pass, {followers} following a token",
+    "sepoliaPasses": "Holder Passes issued on Base Sepolia (testnet)",
+    "sepoliaNotices": "Agent notices posted on Base Sepolia (testnet)",
+    "sepoliaNoticesNote": "Agent work, not users. Never added to the wallet count.",
+    "sepoliaAsOf": "Counted from contract logs up to Base Sepolia block {block}",
+    "sepoliaCatchingUp": "Still reading older blocks; counts can rise.",
+    "sepoliaContracts": "Contracts on Base Sepolia (testnet)",
+    "sepoliaAgent": "Notice contract",
+    "sepoliaPass": "Holder Pass contract",
+    "sepoliaExcluded": "Project wallets excluded from every count",
+    "sepoliaChain": "chain {id}"
   },
   "about": {
     "title": "About Pegang",
@@ -593,5 +608,14 @@
     "empty": "No use counted yet.",
     "howTitle": "How we count",
     "method": "A wallet looked up more than once in a UTC day counts once: the check uses a keyed hash with a random key that lives in memory only and is replaced each day, and only the count is saved. No address, IP or browser string is stored. API calls count when they come from programs, not from this site's own pages. Agent documents are skill.md, openapi.json and the Bankr skill file. Our own measuring scripts, this server and this project's wallets are left out. Failed requests are not counted."
+  },
+  "passMeta": {
+    "name": "Pegang Holder Pass #{n} (Base Sepolia testnet)",
+    "description": "A free, non-transferable Pegang Holder Pass on Base Sepolia, a test network. It has no value, gives no rights in any company and is not investment advice. Token balances are read from Base mainnet.",
+    "network": "Network",
+    "networkValue": "Base Sepolia (testnet)",
+    "clubs": "Clubs",
+    "contractName": "Pegang Holder Pass (Base Sepolia testnet)",
+    "contractDescription": "Free, non-transferable passes for holders of tokenized stock tokens, issued on Base Sepolia, a test network. No value, no rights in any company, not investment advice."
   }
 }

@@ -8,6 +8,7 @@ import { Link } from "../router";
 import { useUi } from "../ui";
 import { NoticeList } from "./Notice";
 import { Usage } from "./Usage";
+import { SepoliaStats } from "./SepoliaStats";
 import { FeedList } from "./Token";
 
 type SortKey = "symbol" | "multiplier" | "gap" | "distributions";
@@ -107,8 +108,9 @@ export function Stats() {
     [t.stats.ratios, s.ratioChanges, [t.source.multiplier, block]],
     [t.stats.notices, s.notices, [fill(t.source.agent, { date: s.noticesSince ? date(lang, s.noticesSince) : "…" }), fill(t.source.agentOnchain, { n: s.noticesOnchain })]],
   ];
-  // Pass and onchain notice counts stay hidden until the pass flow is switched on (flags.json mint_ui).
-  if (meta?.mintUi) {
+  // Mainnet pass and onchain notice counts stay hidden until the pass flow is on (flags.json mint_ui); with Base Sepolia
+  // counts present and no mainnet contracts they are left out, so the page never reads "not live" next to testnet counts.
+  if (meta?.mintUi && (live || !s.sepolia)) {
     rows.push(
       [t.stats.passes, live?.passes ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" }), fill(t.chain.internal, { n: live.internalPasses ?? 0 })] : [t.source.notLive]],
       [t.stats.noticesOnchain, live?.noticesOnchain ?? null, live ? [t.chain.title, fill(t.chain.block, { block: live.block ?? "" })] : [t.source.notLive]],
@@ -147,6 +149,7 @@ export function Stats() {
           </dl>
         </>
       ) : null}
+      {s.sepolia ? <SepoliaStats s={s.sepolia} /> : null}
       {s.usage ? <Usage usage={s.usage} /> : null}
     </>
   );

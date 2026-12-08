@@ -85,9 +85,8 @@ Deploy the two contracts to Base mainnet and switch on the Holder Pass, personal
 The contracts are not deployed (see Limitations), so there are no passes or onchain transactions to count. Pegang monitors <<TBD tokens>> tokenized stock tokens and has recorded <<TBD distributions>> distributions and <<TBD ratio>> multiplier changes. Live numbers: pegang.sasateguh.com/stats
 
 ## Limitations
-- The contracts are not on Base mainnet yet, so the Holder Pass, briefings and dividend receipts are not live.
+- The contracts are not on Base mainnet yet. The Holder Pass, follows and dividend receipts run on Base Sepolia (testnet); briefings wait for Base mainnet.
 - Tanya Pegang uses a language model. Its safety check is a run on 18 held-out questions, each refused or declined; the pattern filter in front of the model catches known wordings only.
-- Until the contracts are deployed, `/pass` shows a preview of the share card with example symbols and no pass number.
 - Telegram alerts are not built.
 - A Holder Pass checks the balance when it is taken, not afterwards.
 

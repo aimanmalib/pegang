@@ -8,6 +8,11 @@ const borang = readFileSync(new URL("../../docs/hantar/BORANG.md", import.meta.u
 
 // Slots that are not measures in config/bip.json: values only known on submission day (owner's form ID and posts, contract data).
 const submissionDaySlots = [
+  // Version S (Base Sepolia testnet): filled from scripts/chain/audit-sepolia.mjs on submission day.
+  "audit_date",
+  "audit_block",
+  "distinct_users",
+  "agent_notices",
   "demo_post_url",
   "post_urls",
   "contracts_date",
@@ -60,6 +65,14 @@ describe("submission form draft", () => {
     const id = sections().get("Project ID") ?? "";
     expect(id).not.toMatch(/\{project_id\}/);
     expect(id).toMatch(/^None issued\./);
+  });
+
+  it("version S traction is labelled testnet, claims nothing on Base mainnet and keeps agent notices apart from users", () => {
+    const s = sections().get("Traction, version S (use when only the Base Sepolia testnet contracts are live)") ?? "";
+    expect(s).toMatch(/^Not on Base mainnet\./);
+    expect(s).toContain("Base Sepolia (testnet)");
+    expect(s).toMatch(/\{agent_notices\} agent notices \(agent work, not users\)/);
+    expect(s).toContain("Project wallets are excluded");
   });
 
   it("version A traction is built from chain slots and version B claims nothing on chain", () => {

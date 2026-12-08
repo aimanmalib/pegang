@@ -743,3 +743,27 @@ th[aria-sort="descending"] .sort::after {
 .usage-method {
   max-width: 65ch;
 }
+
+/* Base Sepolia (testnet) counts on /stats (SP5): same figures as above, then contract and project wallet links. */
+.sepolia-stats {
+  margin-top: var(--space-6);
+}
+.sepolia-stats h3 {
+  margin-top: var(--space-5);
+  font-size: var(--step-0);
+}
+.addr-list {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  max-width: 40rem;
+}
+.addr-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}

@@ -1,6 +1,8 @@
 // The Base Sepolia relay against the real mirror contracts on anvil (scripts/anvil-local.sh with PEGANG_MIRROR=1): mock
 // B20 balances stand in for Base mainnet, anvil's unlocked attester signs and sends. Checks what only a chain can: the
 // contract accepts the grant, the calldata ends with the builder-code suffix, state is idempotent, receipts are recorded.
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance } from "fastify";
 import { createPublicClient, createWalletClient, http, parseAbi, keccak256, stringToBytes } from "viem";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -16,6 +18,8 @@ import { loadConfig } from "../src/config.js";
 import { localRelay } from "../src/relay/local.js";
 import { registerRelayRoutes } from "../src/relay/routes.js";
 import { relayRoutes } from "../src/relay/setup.js";
+import { openIndexDb, SepoliaIndex } from "../src/sepolia/index-store.js";
+import { sepoliaStats, syncIndex } from "../src/sepolia/stats.js";
 
 const ORIGIN = "http://127.0.0.1:4321";
 const RPC = process.env.PEGANG_ANVIL_RPC as string;
@@ -34,6 +38,7 @@ const sessionLimits = { ...inboxLimits(), nonces_per_ip_per_minute: 100 };
 
 let app: FastifyInstance;
 let pass: Hex;
+let agentAddr: Hex;
 let tokens: Hex[];
 let holder: Hex;
 let empty: Hex;
@@ -59,6 +64,7 @@ beforeAll(async () => {
   const local = await localChain();
   if (!local) throw new Error("no local chain");
   pass = local.contracts.pass;
+  agentAddr = local.contracts.agent;
   expect(await read<boolean>("mirror", [])).toBe(true);
   tokens = local.candidates.map((c) => c.address);
   const accounts = (await wallet.getAddresses()) as Hex[];
@@ -143,5 +149,25 @@ describe("relay on anvil (mirror contracts)", () => {
     expect((await input(body.txid)).toLowerCase().endsWith(SUFFIX.slice(2).toLowerCase())).toBe(true);
     expect(await read<boolean>("collected", [holder, t, startBlock])).toBe(true);
     expect((await post("/v1/receipt/sepolia", { token: t, updateBlock: startBlock.toString() }, cookie)).json()).toMatchObject({ status: "existing" });
+  });
+
+  it("counts the same users and notices on /stats (API index) as the read-only audit script, on the same chain", async () => {
+    // One follow that stays on, so the count has a holder and a follower.
+    const cookie = await signIn(empty);
+    expect((await post("/v1/follow/sepolia", { token: tokens[1] as Hex }, cookie)).json()).toMatchObject({ status: "sent" });
+    const idx = new SepoliaIndex(openIndexDb(":memory:"), `${agentAddr}:${pass}`, [deployer]);
+    const d = { chainId: 31337, explorer: "https://x.test", explorers: {}, agent: agentAddr, pass, deployBlock: 0, projectWallets: [{ role: "deployer", chainId: 31337, address: deployer }] };
+    let done = false;
+    for (let i = 0; i < 100 && !done; i++) done = await syncIndex(client, idx, d, { page: 50n, maxPages: 20, confirm: 0n });
+    expect(done).toBe(true);
+    const api = sepoliaStats(idx, d, done);
+    const script = fileURLToPath(new URL("../../../scripts/chain/audit-sepolia.mjs", import.meta.url));
+    const audit = JSON.parse(
+      execFileSync(process.execPath, [script, "--json", "--rpc", RPC, "--agent", agentAddr, "--pass", pass, "--from-block", "0", "--page", "50", "--project", deployer], { encoding: "utf8" }),
+    ) as Record<string, number>;
+    expect(api.distinctUsers).toBe(2);
+    expect(api.projectHits).toBe(0);
+    for (const k of ["distinctUsers", "passes", "holders", "followers", "uniqueUri", "uniqueHash", "projectHits"] as const) expect([k, api[k]]).toEqual([k, audit[k]]);
+    expect(api.agentNotices).toBe(audit.notices);
   });
 });

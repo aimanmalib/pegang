@@ -3,7 +3,7 @@ import { changesFor, type Db } from "../engine/db.js";
 import { priceView, type PriceView } from "../engine/prices.js";
 import type { Hex } from "../engine/types.js";
 import { proofNotice, recordedCounts } from "./record.js";
-import type { Stats, UsageSummary } from "./stats-types.js";
+import type { SepoliaStats, Stats, UsageSummary } from "./stats-types.js";
 
 export type { Stats };
 
@@ -143,7 +143,7 @@ export function pendingHistory(db: Db): number {
   return (db.prepare(sql).get() as { n: number }).n;
 }
 
-export function stats(db: Db, proofId?: number | null, usage: UsageSummary | null = null): Stats {
+export function stats(db: Db, proofId?: number | null, usage: UsageSummary | null = null, sepolia: SepoliaStats | null = null): Stats {
   const rec = recordedCounts(db);
   const one = <T>(sql: string) => db.prepare(sql).get() as T;
   const kinds = db.prepare("SELECT kind, count(*) AS n FROM multiplier_changes GROUP BY kind").all() as { kind: string; n: number }[];
@@ -160,5 +160,6 @@ export function stats(db: Db, proofId?: number | null, usage: UsageSummary | nul
     noticesSince: rec.noticesSince,
     proof: proofNotice(db, proofId),
     usage,
+    sepolia,
   };
 }

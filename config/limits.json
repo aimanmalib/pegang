@@ -197,6 +197,12 @@
       "rule": "#cdbfa3"
     }
   },
+  "sepolia_stats": {
+    "$comment": "Base Sepolia (testnet) counts on /stats and /v1/stats (SP5). The API reads the mirror contracts' logs every sync_s seconds, at most max_pages_per_sync pages of agent.log_page_blocks blocks per step, up to the head less confirm_blocks.",
+    "sync_s": 60,
+    "max_pages_per_sync": 50,
+    "confirm_blocks": 2
+  },
   "relay": {
     "$comment": "Base Sepolia (testnet) relay (SP4a, KP22, KP23): the attester signs a grant and sends it for a signed-in wallet, which pays no gas. grant_ttl_s = how long a signed grant stays valid (a grant past it is never sent). per_hari = transactions per UTC day for everyone together, per_ip_hari per client IP (counted in memory), per_dompet_hari per wallet. max_tokens = clubs one pass request can carry (the contract allows 32 per call). eligible_cache_s = how long the /pass eligibility answer for a wallet is reused. Project wallets (config/sepolia.json projectWallets) are always refused.",
     "eligible_cache_s": 30,

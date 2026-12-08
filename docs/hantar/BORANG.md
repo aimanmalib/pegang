@@ -8,7 +8,8 @@ The form link was not published when this draft was written. The fields below fo
 
 Every value in braces, such as `{tokens}`, is filled on the morning of submission from numbers measured that day and written to
 `docs/MEASURED.md`. Names match the measures in `config/bip.json`. A value that cannot be measured that day is left out, not guessed.
-Use exactly one traction version: A when the contracts are on Base mainnet, B when they are not.
+Use exactly one traction version: A when the contracts are on Base mainnet, S when only the Base Sepolia (testnet) mirror is live,
+B when neither is.
 
 ## Project name
 
@@ -75,6 +76,15 @@ No onchain traction yet. The two contracts are not deployed, so there are no pas
 transaction carries Builder Code bc_odn9ipy6. Off chain, the agent has run since 16 November 2026: {tokens} tokens watched every
 5 minutes, {ratio_changes} multiplier changes on record, {notices} notices published. I do not count visitors and I do not
 generate usage.
+
+## Traction, version S (use when only the Base Sepolia testnet contracts are live)
+
+Not on Base mainnet. On Base Sepolia (testnet) since 7 December 2026: PegangAgent mirror 0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7, PegangPass mirror
+0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C, both a runtime exact match on Sourcify. Wallets sign in, Pegang checks their tokenized stock balances on Base
+mainnet, and the relayer sends the pass or follow, so the wallet pays no gas. Every transaction carries Builder Code
+bc_odn9ipy6. On {audit_date} at block {audit_block}: {distinct_users} distinct wallets with a pass or follow, {agent_notices}
+agent notices (agent work, not users). Project wallets are excluded and listed on pegang.sasateguh.com/stats. Recount:
+node scripts/chain/audit-sepolia.mjs
 
 ## Limitations, version A
 

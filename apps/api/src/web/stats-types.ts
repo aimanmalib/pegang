@@ -44,6 +44,37 @@ export interface Stats {
   proof: ProofNotice | null;
   /** Off chain usage counts (usage/counter.ts, KP28); null when the counter is not wired. Never added to chain counts. */
   usage: UsageSummary | null;
+  /** Base Sepolia (testnet) counts from the mirror contracts' logs (sepolia/stats.ts); null when not configured. */
+  sepolia: SepoliaStats | null;
+}
+
+export interface LinkedAddress {
+  address: string;
+  /** Block explorer page of the address. */
+  url: string;
+}
+
+/** The `sepolia` object of /api/stats and /v1/stats (SP5, KP24). Users and agent notices are never added together. */
+export interface SepoliaStats {
+  chainId: number;
+  network: "base-sepolia";
+  contracts: { agent: LinkedAddress; pass: LinkedAddress };
+  /** Distinct wallets with a Holder Pass or an active follow, project wallets excluded. */
+  distinctUsers: number;
+  passes: number;
+  holders: number;
+  followers: number;
+  /** Notices the agent posted on chain: agent work, not users. */
+  agentNotices: number;
+  uniqueUri: number;
+  uniqueHash: number;
+  /** Pass and follow events caused by project wallets (left out of every count above). */
+  projectHits: number;
+  projectWalletsExcluded: (LinkedAddress & { role: string; chainId: number })[];
+  /** Last block counted, null before the first page is read. */
+  asOfBlock: string | null;
+  /** True while the index is still behind the chain head. */
+  catchingUp: boolean;
 }
 
 export interface UsageMetrics {

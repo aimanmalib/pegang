@@ -76,7 +76,15 @@ export function Home() {
           <Figure value={s ? num(lang, s.distributions) : "…"} lines={[t.source.multiplier, block]} />
           <span className="fact-label">{t.home.factDistributions}</span>
         </div>
-        {meta?.mintUi ? (
+        {meta?.mintUi && s?.sepolia ? (
+          <div className="fact">
+            <Figure
+              value={num(lang, s.sepolia.distinctUsers)}
+              lines={[fill(t.stats.sepoliaUsersSplit, { holders: num(lang, s.sepolia.holders), followers: num(lang, s.sepolia.followers) }), s.sepolia.asOfBlock ? fill(t.stats.sepoliaAsOf, { block: s.sepolia.asOfBlock }) : null]}
+            />
+            <span className="fact-label">{t.home.factSepoliaUsers}</span>
+          </div>
+        ) : meta?.mintUi ? (
           <div className="fact">
             <Figure value={s?.passHolders != null ? num(lang, s.passHolders) : <span className="muted">{t.home.notLive}</span>} lines={[t.source.notLive]} />
             <span className="fact-label">{t.home.factPasses}</span>

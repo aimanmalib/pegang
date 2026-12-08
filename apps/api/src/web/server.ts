@@ -30,6 +30,8 @@ import { recordedCounts } from "./record.js";
 import { registerSitemapRoutes, type SitemapConfig } from "./sitemap.js";
 import { feed, pendingHistory, stats, symbolMap, tokenDetail, tokenList } from "./read.js";
 import type { UsageCounter } from "../usage/counter.js";
+import type { SepoliaStats } from "./stats-types.js";
+import { registerSepoliaMetadata, type SepoliaMetaDeps } from "../sepolia/metadata.js";
 
 export interface WalletRetries {
   count: number;
@@ -79,6 +81,10 @@ export interface WebDeps {
   ask?: ((ip: AskRouteDeps["ip"]) => AskRouteDeps) | undefined;
   /** Usage counts (usage/counter.ts, KP28): fed from every answered request, shown on /api/stats and /v1/stats. */
   usage?: UsageCounter | undefined;
+  /** Base Sepolia (testnet) counts (sepolia/stats.ts), shown on /api/stats and /v1/stats apart from usage and mainnet counts. */
+  sepolia?: (() => SepoliaStats) | undefined;
+  /** Base Sepolia (testnet) Holder Pass metadata at /api/pass/sepolia/<id> (sepolia/metadata.ts). */
+  sepoliaMeta?: SepoliaMetaDeps | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -112,7 +118,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return { status: "ok", tokens: row.n };
   });
 
-  app.get("/api/stats", async () => stats(d.db, d.proofNotice, usage?.summary() ?? null));
+  app.get("/api/stats", async () => stats(d.db, d.proofNotice, usage?.summary() ?? null, d.sepolia?.() ?? null));
   app.get("/api/tokens", async () => tokenList(d.db));
   app.get("/api/feed", async () => feed(d.db, d.feedLimit));
 
@@ -159,7 +165,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.weekly) registerWeeklyRoutes(app, d.weekly);
   if (d.pass) {
     const pass = d.pass((req) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint));
-    registerPassRoutes(app, { ...pass, recorded: pass.recorded ?? (() => recordedCounts(d.db)), usage: usage ? () => usage.summary() : undefined });
+    registerPassRoutes(app, { ...pass, recorded: pass.recorded ?? (() => recordedCounts(d.db)), usage: usage ? () => usage.summary() : undefined, sepolia: d.sepolia });
   }
 
   if (d.flags.inbox && d.inbox) {
@@ -180,6 +186,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     }
   }
 
+  if (d.sepoliaMeta) registerSepoliaMetadata(app, d.sepoliaMeta);
   if (d.flags.ask && d.ask) registerAskRoutes(app, d.ask((req) => who(req).ip));
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

@@ -38,7 +38,7 @@ export interface FeedItem extends ChangeView {
   symbol: string;
   address: string;
 }
-export type { ProofNotice, Stats, UsageSummary } from "../../api/src/web/stats-types";
+export type { ProofNotice, SepoliaStats, Stats, UsageSummary } from "../../api/src/web/stats-types";
 
 /** Sent with every call from these pages so usage counts can tell the site from programs (KP28). */
 export const CLIENT_HEADERS = { "x-pegang-client": "web" } as const;

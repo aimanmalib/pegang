@@ -28,7 +28,7 @@ Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Fina
 
 | Kriteria | Di mana melihatnya |
 | --- | --- |
-| **Traction, 50 %**: penggunaan sebenar, disahkan onchain | Belum ada traction onchain: kontrak `PegangAgent` dan `PegangPass` belum dipasang di Base mainnet, jadi tiada pas, notis atau resit di rantaian untuk dikira. Lihat [Had](#had). Yang berjalan hari ini membaca Base mainnet: buka mana-mana dompet pemegang di [aplikasi hidup](https://pegang.sasateguh.com). |
+| **Traction, 50 %**: penggunaan sebenar, disahkan onchain | Belum di Base mainnet. Di Base Sepolia (testnet), kontrak cermin [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) dan [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) merekod Holder Pass, ikutan token dan notis ejen, setiap transaksi dengan Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) mengira dompet berbeza yang ada pas atau ikutan, menyenaraikan dompet projek yang dikecualikan, dan memapar notis ejen secara berasingan sebagai kerja ejen. Audit 8 Disember 2026 pada blok Base Sepolia 68851298 ([`evidence/measured/sepolia-audit-20261208-0108.json`](evidence/measured/sepolia-audit-20261208-0108.json)): 0 dompet, 0 notis ejen. |
 | **Product, 25 %**: kegunaan, kreativiti, pelaksanaan | [Dompet pemegang sebenar](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (skrin di bawah), [halaman token NVDAc](https://pegang.sasateguh.com/t/NVDAc), [notis ejen](https://pegang.sasateguh.com/feed), API baca sahaja untuk ejen lain ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), dan [Ujian dan angka](#ujian-dan-angka). |
 | **Build in public, 25 %**: pos kemajuan bertarikh dan pertumbuhan komuniti | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), satu baris bertarikh bagi setiap langkah binaan sejak 15 November 2026, dan sejarah komit. Draf pos kemajuan, setiap satu dengan ukuran di sebalik angkanya, ada dalam [`docs/bip/`](docs/bip/). README ini tidak memautkan sebarang pos yang diterbitkan dan tidak mendakwa angka komuniti. |
 
@@ -50,9 +50,11 @@ Untuk menjalankannya sendiri, lihat [Mula pantas](#mula-pantas): satu arahan dar
   https://pegang.sasateguh.com/skill.md.
 - **Bahasa Inggeris dan Bahasa Melayu** di seluruh aplikasi; semua teks antara muka dalam `config/i18n/`.
 
-Sudah dibina dan diuji tetapi dimatikan sehingga kontrak berada di Base mainnet (`config/flags.json`): Holder Pass, peti masuk
-pemegang dengan taklimat peribadi, dan resit dividen. Sehingga itu `/pass` menunjukkan pratonton kad kongsi dengan simbol contoh,
-tanpa alamat dan tanpa nombor pas.
+- **Holder Pass, ikutan dan resit dividen di Base Sepolia (testnet)** (`/pass`, `/t/<simbol>`): dompet log masuk, Pegang
+  menyemak bakinya di Base mainnet, dan relayer projek menghantar transaksi ke kontrak testnet, jadi dompet tidak memerlukan ether
+  ujian dan tidak bertukar rangkaian. Setiap pas ada metadata di `/api/pass/sepolia/<id>`.
+
+Aliran yang sama di Base mainnet, dan taklimat peribadi, menunggu kontrak di Base mainnet.
 
 ## Mula pantas
 
@@ -84,7 +86,12 @@ boleh dipindah dan resit dividen EIP-712), berada dalam `contracts/`. Butiran la
 ## Kontrak
 
 Belum dipasang di Base mainnet. Kontrak diuji dengan Foundry, termasuk ujian invarian dan larian atas salinan rangkaian
-tempatan. Bahagian ini akan menyenaraikan alamat dan pautan pengesahan Sourcify selepas dipasang.
+tempatan.
+
+Pemasangan cermin di Base Sepolia (testnet), 7 Disember 2026: `PegangAgentMirror` [`0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) dan
+`PegangPassMirror` [`0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C), kedua-duanya padanan tepat runtime di Sourcify. Transaksi, semakan kod pembina dan
+laluan dana dalam [`evidence/sepolia.md`](evidence/sepolia.md); `node scripts/chain/audit-sepolia.mjs` mengira semula pengguna dan
+notis daripada log kontrak.
 
 ## Apa yang Pegang tidak buat
 
@@ -114,7 +121,8 @@ awam, bagi dompet yang memegang 3 token atau lebih, mencatat p95 2.94 s berbandi
 
 ## Had
 
-- Kontrak belum berada di Base mainnet, jadi Holder Pass, taklimat dan resit belum hidup.
+- Kontrak belum berada di Base mainnet. Holder Pass, ikutan dan resit berjalan di Base Sepolia, rangkaian ujian yang tokennya
+  tiada nilai; taklimat peribadi menunggu Base mainnet.
 - Tanya Pegang memakai model bahasa. Semakan keselamatannya ialah larian atas 18 soalan simpanan, setiap satu ditolak
   (`evidence/ask-eval.md`); penapis corak di depan model hanya menangkap ayat yang diketahui, jadi ayat baharu sampai ke model.
 - Amaran Telegram belum dibina.

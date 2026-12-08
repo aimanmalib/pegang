@@ -32,7 +32,9 @@ import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
 import { openUsageDb } from "../usage/counter.js";
 import { usageFromConfig } from "../usage/setup.js";
-import { legacyApiDbPath, relayDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { openIndexDb, SepoliaIndex } from "../sepolia/index-store.js";
+import { sepoliaStatsSource } from "../sepolia/stats.js";
+import { legacyApiDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean }>("flags");
@@ -76,6 +78,15 @@ const relayParts = relayDb
   : null;
 if (relayParts && "off" in relayParts) log("relay_off", { reason: relayParts.off });
 
+// Base Sepolia (testnet) counts for /stats and /v1/stats from the mirror contracts' logs, synced on a timer (SP5).
+const indexDb = openIndexDb(sepoliaIndexDbPath());
+const sepolia = sepoliaStatsSource((d) => new SepoliaIndex(indexDb, `${d.agent}:${d.pass}`.toLowerCase(), d.projectWallets.map((w) => w.address)));
+const sepoliaMetaCacheS = loadConfig<{ pass: { cache_s: number } }>("limits").pass.cache_s;
+if (sepolia) {
+  void sepolia.sync();
+  setInterval(() => void sepolia.sync(), sepolia.syncS * 1000).unref();
+}
+
 // Tanya Pegang needs flags.ask and the gateway address and key in the container environment (never logged).
 const ask = askConfig();
 const chat = flags.ask ? envChat(ask) : null;
@@ -117,6 +128,10 @@ const app = await buildServer({
   club: clubDeps(db, passFor, httpGet),
   weekly: weeklyDeps(db),
   usage: usageFromConfig(usageDb),
+  sepolia: sepolia ? sepolia.stats : undefined,
+  sepoliaMeta: sepolia
+    ? { client: sepolia.client, pass: sepolia.deployment.pass, explorer: sepolia.deployment.explorer, publicUrl: limits.web.public_url, imagePath: loadConfig<{ web: { og: { image_path: string } } }>("limits").web.og.image_path, cacheS: sepoliaMetaCacheS }
+    : undefined,
   ask: chat
     ? (ip) => ({
         answer: answerDeps(ask, chat, {
@@ -143,6 +158,7 @@ const shutdown = async () => {
   sessionDb.close();
   usageDb.close();
   relayDb?.close();
+  indexDb.close();
   process.exit(0);
 };
 process.on("SIGTERM", () => void shutdown());

@@ -35,6 +35,8 @@ services:
       PEGANG_LLM_API_KEY: ${PEGANG_LLM_API_KEY:-}
       # Host public addresses left out of usage counts (deploy/hos.env; ADR 0033).
       PEGANG_USAGE_EXCLUDE_IPS: ${PEGANG_USAGE_EXCLUDE_IPS:-}
+      # Base Sepolia attester key for the testnet relay (deploy.sh reads PEGANG_SEPOLIA_KEY_FILE at run time); empty = relay off.
+      PEGANG_SEPOLIA_ATTESTER_KEY: ${PEGANG_SEPOLIA_ATTESTER_KEY:-}
     volumes:
       - ${PEGANG_DATA:?set PEGANG_DATA in deploy/hos.env}:/data
     read_only: true

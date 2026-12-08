@@ -29,7 +29,7 @@ Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance trac
 
 | Criterion | Where to see it |
 | --- | --- |
-| **Traction, 50 %**: real usage, verified onchain | No onchain traction yet: the `PegangAgent` and `PegangPass` contracts are not deployed to Base mainnet, so there are no passes, notices or receipts on chain to count. See [Limitations](#limitations). What runs today reads Base mainnet: open any holder wallet on the [live app](https://pegang.sasateguh.com). |
+| **Traction, 50 %**: real usage, verified onchain | Not on Base mainnet yet. On Base Sepolia (testnet) the mirror contracts [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) and [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) record Holder Passes, token follows and agent notices, every transaction with Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) counts distinct wallets with a pass or a follow, lists the project wallets it leaves out, and shows agent notices apart as agent work. Audit on 8 December 2026 at Base Sepolia block 68851298 ([`evidence/measured/sepolia-audit-20261208-0108.json`](evidence/measured/sepolia-audit-20261208-0108.json)): 0 wallets, 0 agent notices. |
 | **Product, 25 %**: utility, creativity, execution | [A real holder wallet](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (screens below), [NVDAc token page](https://pegang.sasateguh.com/t/NVDAc), [agent notices](https://pegang.sasateguh.com/feed), the read-only API for other agents ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), and [Tests and numbers](#tests-and-numbers). |
 | **Build in public, 25 %**: dated progress posts and community growth | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), one dated line per build step since 15 November 2026, and the commit history. Drafts of the progress posts, each with the measurement behind its numbers, are in [`docs/bip/`](docs/bip/). This README links no published post and claims no community numbers. |
 
@@ -51,9 +51,11 @@ To run it yourself, see [Quick start](#quick-start): one command from a fresh cl
   https://pegang.sasateguh.com/skill.md.
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
 
-Built and tested but switched off until the contracts are on Base mainnet (`config/flags.json`): the Holder Pass, the holder inbox
-with personal briefings, and dividend receipts. Until then `/pass` shows a preview of the share card with example symbols, no
-address and no pass number.
+- **Holder Pass, follows and dividend receipts on Base Sepolia (testnet)** (`/pass`, `/t/<symbol>`): a wallet signs in, Pegang
+  checks its balances on Base mainnet, and the project's relayer sends the transaction to the testnet contracts, so the wallet needs
+  no test ether and never switches network. Each pass has metadata at `/api/pass/sepolia/<id>`.
+
+The same flows on Base mainnet, and personal briefings, wait for the contracts on Base mainnet.
 
 ## Quick start
 
@@ -84,7 +86,11 @@ EIP-712 dividend receipts), live in `contracts/`. More detail: [`docs/ARCHITECTU
 ## Contracts
 
 Not deployed to Base mainnet yet. The contracts are tested with Foundry, including invariant tests and runs against a local fork.
-This section will list the addresses and Sourcify verification links once they are deployed.
+
+Mirror deployment on Base Sepolia (testnet), 7 December 2026: `PegangAgentMirror` [`0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) and
+`PegangPassMirror` [`0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C), both a runtime exact match on Sourcify. Transactions, the builder-code check and
+the funding path are in [`evidence/sepolia.md`](evidence/sepolia.md); `node scripts/chain/audit-sepolia.mjs` recounts users and
+notices from the contract logs.
 
 ## What Pegang does not do
 
@@ -113,7 +119,8 @@ public site, for wallets holding 3 or more tokens, had a p95 of 2.94 s against a
 
 ## Limitations
 
-- The contracts are not on Base mainnet yet, so the Holder Pass, briefings and receipts are not live.
+- The contracts are not on Base mainnet yet. The Holder Pass, follows and receipts run on Base Sepolia, a test network where
+  tokens have no value; personal briefings wait for Base mainnet.
 - Tanya Pegang uses a language model. Its safety check is a run on 18 held-out questions, each refused or declined
   (`evidence/ask-eval.md`); the pattern filter in front of the model catches known wordings only, so new wordings reach the model.
 - Telegram alerts are not built.

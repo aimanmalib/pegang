@@ -25,6 +25,8 @@ export const sessionDbPath = () => join(dataDir(), "sessions.db");
 /** Daily usage counts (usage/counter.ts): counts only, no address or IP; its own file. */
 export const usageDbPath = () => join(dataDir(), "usage.db");
 export const relayDbPath = () => join(dataDir(), "relay.db");
+/** Base Sepolia (testnet) log index for /stats (sepolia/index-store.ts): public log data only; rebuilt from the chain if removed. */
+export const sepoliaIndexDbPath = () => join(dataDir(), "sepolia-index.db");
 
 export function log(event: string, fields: Record<string, unknown> = {}): void {
   const line = JSON.stringify({ at: new Date().toISOString(), event, ...fields }, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v));

@@ -87,6 +87,7 @@
     "invalid": "Itu bukan alamat dompet Base. Ia bermula dengan 0x dan diikuti 40 aksara.",
     "factTokens": "token dipantau",
     "factPasses": "dompet dengan Holder Pass",
+    "factSepoliaUsers": "dompet menggunakan Pegang di Base Sepolia (testnet)",
     "factNotices": "notis diterbitkan di luar rantaian",
     "notLive": "Belum hidup",
     "exampleLabel": "Contoh",
@@ -211,7 +212,21 @@
     "block": "Blok terkini dibaca",
     "passes": "Holder Pass dikeluarkan",
     "notices": "Notis diterbitkan di luar rantaian",
-    "noticesOnchain": "Notis dihantar ke rantaian"
+    "noticesOnchain": "Notis dihantar ke rantaian",
+    "sepoliaTitle": "Base Sepolia (testnet)",
+    "sepoliaLead": "Holder Pass dan ikutan direkod oleh kontrak kami di Base Sepolia, rangkaian ujian. Baki dan notis dibaca dari Base mainnet. Dompet projek dikecualikan dan disenaraikan di bawah.",
+    "sepoliaUsers": "Dompet yang menggunakan Pegang di Base Sepolia (testnet)",
+    "sepoliaUsersSplit": "{holders} dengan Holder Pass, {followers} mengikuti token",
+    "sepoliaPasses": "Holder Pass dikeluarkan di Base Sepolia (testnet)",
+    "sepoliaNotices": "Notis ejen dihantar di Base Sepolia (testnet)",
+    "sepoliaNoticesNote": "Kerja ejen, bukan pengguna. Tidak pernah dicampur dengan kiraan dompet.",
+    "sepoliaAsOf": "Dikira daripada log kontrak hingga blok Base Sepolia {block}",
+    "sepoliaCatchingUp": "Masih membaca blok lama; kiraan boleh meningkat.",
+    "sepoliaContracts": "Kontrak di Base Sepolia (testnet)",
+    "sepoliaAgent": "Kontrak notis",
+    "sepoliaPass": "Kontrak Holder Pass",
+    "sepoliaExcluded": "Dompet projek yang dikecualikan daripada setiap kiraan",
+    "sepoliaChain": "rantaian {id}"
   },
   "about": {
     "title": "Tentang Pegang",
@@ -593,5 +608,14 @@
     "empty": "Belum ada penggunaan dikira.",
     "howTitle": "Cara kami mengira",
     "method": "Dompet yang dicari lebih sekali dalam satu hari UTC dikira sekali: semakan memakai cincangan berkunci dengan kunci rawak yang hidup dalam ingatan sahaja dan ditukar setiap hari, dan hanya kiraan disimpan. Tiada alamat, IP atau rentetan pelayar disimpan. Panggilan API dikira bila datang daripada program, bukan daripada halaman laman ini sendiri. Dokumen ejen ialah skill.md, openapi.json dan fail skill Bankr. Skrip ukuran kami sendiri, pelayan ini dan dompet projek ini dikecualikan. Permintaan yang gagal tidak dikira."
+  },
+  "passMeta": {
+    "name": "Pegang Holder Pass #{n} (Base Sepolia testnet)",
+    "description": "Holder Pass Pegang percuma yang tidak boleh dipindah di Base Sepolia, rangkaian ujian. Ia tiada nilai, tidak memberi hak dalam mana-mana syarikat dan bukan nasihat pelaburan. Baki token dibaca dari Base mainnet.",
+    "network": "Rangkaian",
+    "networkValue": "Base Sepolia (testnet)",
+    "clubs": "Kelab",
+    "contractName": "Pegang Holder Pass (Base Sepolia testnet)",
+    "contractDescription": "Pas percuma yang tidak boleh dipindah untuk pemegang token saham bertoken, dikeluarkan di Base Sepolia, rangkaian ujian. Tiada nilai, tiada hak dalam mana-mana syarikat, bukan nasihat pelaburan."
   }
 }

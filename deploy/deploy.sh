@@ -10,6 +10,8 @@
 #   PROXY_CONTAINER PROXY_DYNAMIC_DIR CERT_RESOLVER  optional: PEGANG_PUBLIC BUILD_CMD MIN_FREE_GB ALIAS_CHECK
 #   PEGANG_SECRETS (0600 env file outside the repo; only PEGANG_LLM_BASE_URL and PEGANG_LLM_API_KEY are read from it and
 #   passed to pegang-api at run time, never into the image or the log)
+#   PEGANG_SEPOLIA_KEY_FILE (0600 file outside the repo holding the Base Sepolia attester key: passed to both containers
+#   at run time as PEGANG_SEPOLIA_ATTESTER_KEY for the testnet relay and onchain notices; never printed or stored)
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -r hos.env ] || { echo "deploy/hos.env missing"; exit 1; }
@@ -81,6 +83,12 @@ llm_env() {  # prints nothing; exports the two gateway variables for compose whe
   done < "$PEGANG_SECRETS"
 }
 llm_env
+sepolia_env() {  # exports the Base Sepolia attester key for compose; prints only whether it was found
+  [ -n "${PEGANG_SEPOLIA_KEY_FILE:-}" ] && [ -r "$PEGANG_SEPOLIA_KEY_FILE" ] || { echo "note: PEGANG_SEPOLIA_KEY_FILE unset or unreadable, Base Sepolia relay and notices stay off"; return 0; }
+  PEGANG_SEPOLIA_ATTESTER_KEY=$(tr -d ' \n\r' < "$PEGANG_SEPOLIA_KEY_FILE")
+  export PEGANG_SEPOLIA_ATTESTER_KEY
+}
+sepolia_env
 PEGANG_TAG=$TAG $DC up -d --force-recreate pegang-agent pegang-api
 echo "$TAG" > CURRENT_TAG
 
