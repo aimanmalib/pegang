@@ -60,7 +60,8 @@
   grid-template-areas: "sym when" "kind kind" "block block";
   align-content: center;
   column-gap: var(--space-3);
-  min-height: var(--live-row-h);
+  /* The row's 1px rule is outside the link: link + rule = --live-row-h, the same as a placeholder row (border-box). */
+  min-height: calc(var(--live-row-h) - 1px);
   color: var(--ink);
   text-decoration: none;
 }

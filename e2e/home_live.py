@@ -4,7 +4,8 @@ Runs against the offline preview server (apps/api/src/web/preview.ts) or a runni
 Chromium desktop 1440, WebKit iPhone 13 (390 x 844) and WebKit at 320 px, EN and BM:
 - the strip lists min(liveStrip.count, notices in /feed.json) rows, each linking to /n/<id>; the proof card (when /api/stats has
   one) ends inside the first 844 px on the iPhone 13 run;
-- while /feed.json is held back, the placeholder rows keep the space: the phone figure below does not move when the list arrives;
+- while /feed.json is held back, the placeholder rows keep the space: the phone figure below does not move when the list arrives
+  (/api/meta is answered with count = notices available, so a full list fills the reserved height);
 - with /feed.json blocked (route abort) the error message and a "Try again" button of at least 44 px show;
 - no horizontal overflow and no console errors (the blocked run ignores the failed request line it causes).
 Screenshots go to the directory given as the first argument.
@@ -25,9 +26,13 @@ OVERFLOW_JS = "document.documentElement.scrollWidth - document.documentElement.c
 HEADERS = {"x-pegang-measure": "1"}
 
 
-def held(route):
-    time.sleep(1.5)
-    route.continue_()
+def hold(waiting: list):
+    """Route handler that keeps each request unanswered until the test continues it (no sleep in the event loop)."""
+
+    def handler(route):
+        waiting.append(route)
+
+    return handler
 
 
 def main(out: Path) -> int:
@@ -70,11 +75,24 @@ def main(out: Path) -> int:
                     errors: list[str] = []
                     page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
                     page.on("pageerror", lambda x, e=errors: e.append(str(x)))
-                    page.route("**/feed.json", held)
+                    waiting: list = []
+                    page.route("**/feed.json", hold(waiting))
+                    # With fewer notices than liveStrip.count the reserved height hides a row taller than its placeholder:
+                    # ask for exactly the notices available so the list fills the reserved space.
+                    page.route("**/api/meta", lambda r: r.fulfill(json={**meta, "liveStrip": {**strip, "count": want}}))
                     page.goto(f"{base}/?lang={lang}", wait_until="domcontentloaded")
                     page.locator(".live-skel").first.wait_for(timeout=20000)
+                    if page.locator(".live-skel").count() != want:
+                        fails.append(f"{tag}: {page.locator('.live-skel').count()} placeholder rows, want {want}")
                     page.locator(".hero-shot").wait_for()
                     before = page.locator(".hero-shot").bounding_box()
+                    for _ in range(100):
+                        if waiting:
+                            break
+                        page.wait_for_timeout(100)
+                    page.unroute("**/feed.json")
+                    for route in waiting:
+                        route.continue_()
                     page.locator(".live-list .live-main").first.wait_for(timeout=20000)
                     page.wait_for_load_state("networkidle")
                     after = page.locator(".hero-shot").bounding_box()
