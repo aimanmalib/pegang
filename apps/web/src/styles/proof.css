@@ -1,38 +1,25 @@
-/* Agent proof (components/Proof.tsx): recorded time, the computed gap, the effective time, read left to right. */
+/* Agent proof card (components/Proof.tsx, JR4): one flat paper-deep panel, no border, no nested card. The gap figure is the
+   one large numeral; its source note holds the recorded and effective times. */
 .proof {
-  margin-block: var(--space-6);
-  max-width: var(--measure);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--paper-deep);
+  border-radius: var(--radius);
 }
 .proof h2 {
-  margin-bottom: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-1);
 }
-.proof-body {
-  margin: 0 0 var(--space-4);
-}
-.proof-line {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-4) 0;
-  border-block: 1px solid var(--rule);
-  display: grid;
-  gap: var(--space-3);
-  align-items: center;
-}
-.proof-line > li {
-  min-width: 0;
+.proof-row {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
 }
-.proof-label {
-  font-size: var(--step--1);
-  color: var(--ink-soft);
-}
-.proof-time {
-  font-family: var(--mono);
-  font-size: var(--step--1);
+.proof-gap {
+  flex: none;
   max-width: 100%;
-  overflow-wrap: anywhere;
 }
 .proof-gap .fig-value {
   font-family: var(--serif);
@@ -40,23 +27,29 @@
   font-weight: 600;
   color: var(--green-ink);
   font-variant-numeric: tabular-nums lining-nums;
-  line-height: 1.1;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.proof-body {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
 }
 .proof-link {
-  margin: var(--space-3) 0 0;
+  margin: 0;
 }
-@media (min-width: 40rem) {
-  .proof-line {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    column-gap: var(--space-4);
-  }
-  .proof-line > li:last-child {
-    text-align: right;
-    align-items: flex-end;
-  }
-  .proof-gap {
-    align-items: center;
-    padding-inline: var(--space-4);
-    border-inline: 1px solid var(--rule);
-  }
+.proof-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+.proof-users {
+  margin: 0;
+  padding-block-start: var(--space-2);
+  border-top: 1px solid var(--rule);
+  font-size: var(--step--1);
 }

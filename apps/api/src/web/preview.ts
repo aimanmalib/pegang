@@ -20,7 +20,7 @@ import type { TrustConfig } from "./client.js";
 import { v1Deps } from "../v1/setup.js";
 import { openUsageDb } from "../usage/counter.js";
 import { usageFromConfig } from "../usage/setup.js";
-import { buildServer, type WalletRetries } from "./server.js";
+import { buildServer, type LiveStrip, type WalletRetries } from "./server.js";
 import { passDeps } from "../pass/setup.js";
 import { clubDeps } from "../club/setup.js";
 import { parseHolders } from "../club/holders.js";
@@ -50,7 +50,7 @@ interface Holder {
 const positions = fixture<{ measuredAt: string; holders: Holder[]; geckoTerminalMulti: { body: unknown } }>("positions.json");
 const tokens = fixture<{ tokens: ApiToken[] }>("coinbase-tokens.json");
 const tokenInfo = fixture<{ measuredAt: string; tokens: Record<string, { body: unknown }> }>("token-info.json");
-const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: LookupLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; share_intent: string; public_url: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ engine: EngineLimits; trust: TrustConfig; lookup: LookupLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; share_intent: string; public_url: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean }>("flags");
 
 /** Base produces one block every 2 s from genesis; used only to date recorded fixture blocks. */
@@ -111,6 +111,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     lookup: walletLookup(limits.lookup, compute),
     walletRetries: limits.web.wallet_retries,
     sampleWallet: limits.web.sampleWallet ?? null,
+    liveStrip: limits.web.liveStrip ?? null,
     trust: limits.trust,
     // Mirror contracts on anvil (PEGANG_MIRROR=1): the Base Sepolia relay flow instead of wallet-sent mints.
     flags: local ? { ...flags, mint_ui: true, inbox: true, receipts: !local.mirror, sepolia_relay: local.mirror } : flags,

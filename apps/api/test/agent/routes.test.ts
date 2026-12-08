@@ -41,6 +41,8 @@ describe("notice routes", () => {
     const j = (await a.inject("/feed.json")).json() as { version: string; items: { url: string; _pegang: { status: string; tx: null } }[] };
     expect(j.version).toBe("https://jsonfeed.org/version/1.1");
     expect(j.items[0]).toMatchObject({ url: "https://example.test/n/1.json", _pegang: { status: "offchain", tx: null } });
+    // JR4: the home strip shows the block each notice was read at, taken from the stored document.
+    expect(j.items[0]!._pegang).toMatchObject({ block: "150" });
   });
 
   it("serves empty feeds when the agent has not created the notice tables yet", async () => {

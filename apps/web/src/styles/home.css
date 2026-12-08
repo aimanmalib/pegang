@@ -8,11 +8,12 @@
   color: var(--green);
 }
 
-/* Phone first: title, the lookup form, then the real wallet page, then the lead. DOM order stays title, lead, form, figure. */
+/* Phone first: title, the lookup form, the agent proof and latest notices (JR4), then the real wallet page, then the lead.
+   DOM order stays title, lead, form, live, figure. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "title" "form" "shot" "lead";
+  grid-template-areas: "title" "form" "live" "shot" "lead";
   column-gap: var(--space-6);
 }
 .hero > h1 {
@@ -210,8 +211,8 @@
 @media (min-width: 64rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-    grid-template-areas: ". shot" "title shot" "lead shot" "form shot" ". shot";
-    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: ". shot" "title shot" "lead shot" "form shot" "live shot" ". shot";
+    grid-template-rows: 1fr auto auto auto auto 1fr;
   }
   .hero > .lead {
     margin-block-start: 0;

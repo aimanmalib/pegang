@@ -11,7 +11,7 @@ import { archivedBalance, walletPosition } from "../engine/position-store.js";
 import type { Hex } from "../engine/types.js";
 import { walletLookup, type LookupLimits } from "../wallet/lookup.js";
 import type { TrustConfig } from "../web/client.js";
-import { buildServer, type WalletRetries } from "../web/server.js";
+import { buildServer, type LiveStrip, type WalletRetries } from "../web/server.js";
 import { v1Deps } from "../v1/setup.js";
 import { passDeps } from "../pass/setup.js";
 import { clubDeps } from "../club/setup.js";
@@ -36,7 +36,7 @@ import { openIndexDb, SepoliaIndex } from "../sepolia/index-store.js";
 import { sepoliaStatsSource } from "../sepolia/stats.js";
 import { legacyApiDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
@@ -98,6 +98,7 @@ const app = await buildServer({
   lookup: walletLookup(limits.lookup, compute),
   walletRetries: limits.web.wallet_retries,
   sampleWallet: limits.web.sampleWallet ?? null,
+  liveStrip: limits.web.liveStrip ?? null,
   trust: limits.trust,
   flags,
   feedLimit: limits.web.feed_limit,

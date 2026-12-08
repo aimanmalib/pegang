@@ -35,6 +35,7 @@ describe("agent proof block", () => {
     expect(html).toContain("7 h 4 min");
     expect(html).toContain("SNDKc");
     expect(html).toContain("from 1 to 8");
+    // JR4 compact card: both stored times sit in the gap figure source note.
     expect(html).toContain('href="/n/21"');
     expect(html).toMatch(/21:56 UTC/);
     expect(html).toMatch(/05:00 UTC/);

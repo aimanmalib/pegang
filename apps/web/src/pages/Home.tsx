@@ -6,8 +6,8 @@ import { num, isWallet } from "../format";
 import { navigate } from "../router";
 import { useUi } from "../ui";
 import { Guilloche } from "../components/Guilloche";
-import { Proof } from "../components/Proof";
 import { HomeFacts, SampleWallet } from "./HomeFacts";
+import { HomeLive } from "./HomeLive";
 import { HeroShot, HomeClip, HomeReference } from "./HomeMedia";
 
 export function Home() {
@@ -57,14 +57,13 @@ export function Home() {
           ) : null}
           <SampleWallet />
         </form>
+        <HomeLive s={s} />
         <HeroShot />
       </section>
 
       <HomeClip />
 
       <HomeFacts s={s} />
-
-      {s?.proof ? <Proof p={s.proof} /> : null}
 
       <section className="split">
         <div>

@@ -71,6 +71,8 @@ export interface Meta {
   walletRetries: { count: number; base_ms: number; max_ms: number } | null;
   /** The public holder the home page offers as a sample (limits.json web.sampleWallet); null hides the link. */
   sampleWallet: string | null;
+  /** Home page latest notices strip (limits.json web.liveStrip, JR4); null hides it. */
+  liveStrip?: { count: number; refresh_s: number; retry_s: number } | null;
 }
 export interface ChainStats {
   live: boolean;
@@ -183,6 +185,8 @@ export interface NoticeItem {
   symbol: string;
   dataHash: string;
   createdAt: string;
+  /** Base block the notice was read at (from its document); null when the document has none. */
+  block?: string | null;
   status: "offchain" | "queued" | "posted";
   document: string;
   tx: string | null;

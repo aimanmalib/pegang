@@ -46,6 +46,8 @@ export interface WebDeps {
   walletRetries?: WalletRetries | undefined;
   /** limits.json web.sampleWallet, reported in /api/meta: the public holder the home page offers as a sample (TM3). */
   sampleWallet?: string | null | undefined;
+  /** limits.json web.liveStrip, reported in /api/meta: how many latest notices the home page lists and how often it reads /feed.json again (JR4). */
+  liveStrip?: LiveStrip | null | undefined;
   trust: TrustConfig;
   flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean };
   feedLimit: number;
@@ -92,6 +94,13 @@ export interface WebDeps {
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
 const noStore = (reply: FastifyReply) => reply.header("cache-control", "no-store");
 
+/** Home page live notice strip (limits.json web.liveStrip, JR4). */
+export interface LiveStrip {
+  count: number;
+  refresh_s: number;
+  retry_s: number;
+}
+
 export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: false, trustProxy: false });
   const client = clientResolver(d.trust);
@@ -111,7 +120,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip: d.liveStrip ?? null };
   });
 
   app.get("/api/health", async (_req, reply) => {

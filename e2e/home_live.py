@@ -1,0 +1,137 @@
+"""Browser test of the home page first screen (JR4): the agent proof card and the latest notices strip read from /feed.json.
+Runs against the offline preview server (apps/api/src/web/preview.ts) or a running deploy when PEGANG_BASE_URL is set.
+
+Chromium desktop 1440, WebKit iPhone 13 (390 x 844) and WebKit at 320 px, EN and BM:
+- the strip lists min(liveStrip.count, notices in /feed.json) rows, each linking to /n/<id>; the proof card (when /api/stats has
+  one) ends inside the first 844 px on the iPhone 13 run;
+- while /feed.json is held back, the placeholder rows keep the space: the phone figure below does not move when the list arrives;
+- with /feed.json blocked (route abort) the error message and a "Try again" button of at least 44 px show;
+- no horizontal overflow and no console errors (the blocked run ignores the failed request line it causes).
+Screenshots go to the directory given as the first argument.
+
+Usage (host): ujian-pelayar.sh python3 e2e/home_live.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
+"""
+import os
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from web_shots import start_preview  # noqa: E402
+
+OVERFLOW_JS = "document.documentElement.scrollWidth - document.documentElement.clientWidth"
+HEADERS = {"x-pegang-measure": "1"}
+
+
+def held(route):
+    time.sleep(1.5)
+    route.continue_()
+
+
+def main(out: Path) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    live = os.environ.get("PEGANG_BASE_URL")
+    server = None
+    fails: list[str] = []
+    try:
+        base = live.rstrip("/") if live else None
+        if not base:
+            server, base = start_preview()
+        with sync_playwright() as p:
+            req = p.request.new_context(extra_http_headers=HEADERS)
+            for _ in range(60):
+                try:
+                    meta = req.get(f"{base}/api/meta").json()
+                    break
+                except Exception:
+                    time.sleep(1)
+            strip = meta.get("liveStrip")
+            items = req.get(f"{base}/feed.json").json().get("items", [])
+            has_proof = bool(req.get(f"{base}/api/stats").json().get("proof"))
+            req.dispose()
+            if not strip:
+                print("no liveStrip in /api/meta")
+                return 1
+            total = sum(len(i["_pegang"]["group"]["notices"]) if "group" in i["_pegang"] else 1 for i in items)
+            want = min(strip["count"], total)
+            runs = [
+                ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 1000}}),
+                ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
+                ("webkit-320", p.webkit, {**p.devices["iPhone 13"], "viewport": {"width": 320, "height": 640}}),
+            ]
+            for name, engine, opts in runs:
+                browser = engine.launch()
+                for lang in ("en", "ms"):
+                    tag = f"{name}/{lang}"
+                    ctx = browser.new_context(**opts, extra_http_headers=HEADERS)
+                    page = ctx.new_page()
+                    errors: list[str] = []
+                    page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
+                    page.on("pageerror", lambda x, e=errors: e.append(str(x)))
+                    page.route("**/feed.json", held)
+                    page.goto(f"{base}/?lang={lang}", wait_until="domcontentloaded")
+                    page.locator(".live-skel").first.wait_for(timeout=20000)
+                    page.locator(".hero-shot").wait_for()
+                    before = page.locator(".hero-shot").bounding_box()
+                    page.locator(".live-list .live-main").first.wait_for(timeout=20000)
+                    page.wait_for_load_state("networkidle")
+                    after = page.locator(".hero-shot").bounding_box()
+                    if before and after and abs(before["y"] - after["y"]) > 1:
+                        fails.append(f"{tag}: layout moved when the list arrived ({before['y']} -> {after['y']})")
+                    rows = page.locator(".live-list .live-main")
+                    if rows.count() != want:
+                        fails.append(f"{tag}: {rows.count()} rows, want {want}")
+                    for i in range(rows.count()):
+                        href = rows.nth(i).get_attribute("href") or ""
+                        if not href.startswith("/n/"):
+                            fails.append(f"{tag}: row {i} links to {href!r}")
+                    if has_proof:
+                        box = page.locator("section.proof").bounding_box()
+                        if box is None:
+                            fails.append(f"{tag}: proof card missing")
+                        elif name == "webkit-iphone13" and box["y"] + box["height"] > 844:
+                            fails.append(f"{tag}: proof card ends at {box['y'] + box['height']:.0f} px, below the first 844 px")
+                    if page.evaluate(OVERFLOW_JS) > 0:
+                        fails.append(f"{tag}: horizontal overflow")
+                    page.screenshot(path=str(out / f"home-live-{name}-{lang}.png"), full_page=False)
+                    if errors:
+                        fails.append(f"{tag}: console errors {errors[:3]}")
+                    ctx.close()
+
+                    # Error state: the feed request fails outright.
+                    ctx = browser.new_context(**opts, extra_http_headers=HEADERS)
+                    page = ctx.new_page()
+                    errors = []
+                    page.on("pageerror", lambda x, e=errors: e.append(str(x)))
+                    page.route("**/feed.json", lambda r: r.abort())
+                    page.goto(f"{base}/?lang={lang}", wait_until="domcontentloaded")
+                    retry = page.locator(".live-retry")
+                    try:
+                        retry.wait_for(timeout=20000)
+                        rb = retry.bounding_box()
+                        if rb is None or rb["height"] < 44:
+                            fails.append(f"{tag}: retry button under 44 px ({rb})")
+                        if not page.locator(".live-status .live-msg").inner_text().strip():
+                            fails.append(f"{tag}: no error message")
+                    except Exception as exc:  # noqa: BLE001
+                        fails.append(f"{tag}: no retry state ({exc})")
+                    if page.evaluate(OVERFLOW_JS) > 0:
+                        fails.append(f"{tag}: horizontal overflow in the error state")
+                    page.locator(".live").scroll_into_view_if_needed()
+                    page.screenshot(path=str(out / f"home-live-error-{name}-{lang}.png"), full_page=False)
+                    if errors:
+                        fails.append(f"{tag}: page errors in the error state {errors[:3]}")
+                    ctx.close()
+                browser.close()
+    finally:
+        if server:
+            server.terminate()
+            server.wait(timeout=10)
+    print("\n".join(fails) if fails else f"home live ok ({want} rows, proof {'yes' if has_proof else 'none'})")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(os.environ.get("AUTOPILOT_BUKTI_DIR", "shots"))))

@@ -45,6 +45,16 @@ export function noticeChain(n: Pick<NoticeRow, "txHash" | "chainId">, mainnetExp
   return n.chainId === s.chainId ? { network: s.network, tx: `${s.explorer}/tx/${n.txHash}` } : { network: "base", tx: `${mainnetExplorer}/tx/${n.txHash}` };
 }
 
+/** Base block the notice was read at, from its stored document (`block`); null when the document has none. */
+export function noticeBlock(n: Pick<NoticeRow, "body">): string | null {
+  try {
+    const b = (JSON.parse(n.body) as { block?: unknown }).block;
+    return typeof b === "string" && /^\d+$/.test(b) ? b : null;
+  } catch {
+    return null;
+  }
+}
+
 export function noticeView(n: NoticeRow, d: Pick<NoticeRouteDeps, "publicUrl" | "explorer">) {
   const chain = noticeChain(n, d.explorer);
   return {
@@ -54,6 +64,7 @@ export function noticeView(n: NoticeRow, d: Pick<NoticeRouteDeps, "publicUrl" | 
     symbol: n.symbol,
     dataHash: n.dataHash,
     createdAt: n.createdAt,
+    block: noticeBlock(n),
     status: n.status,
     document: `${d.publicUrl}/n/${n.id}.json`,
     tx: chain.tx,

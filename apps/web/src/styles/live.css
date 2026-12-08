@@ -1,0 +1,159 @@
+/* Latest agent notices under the hero (pages/HomeLive.tsx, JR4). A ruled register, like the stub list of a certificate book:
+   symbol in the serif, kind in the sans, block in the mono, time right-aligned. Rows keep one fixed height so placeholders,
+   the list and the messages take the same space. No animation and no visual effects (DESIGN.md). */
+.live {
+  grid-area: live;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-block-start: var(--space-4);
+  --live-row-h: 3.5rem;
+}
+.live-proof:empty {
+  display: none;
+}
+.live-strip {
+  min-width: 0;
+}
+.live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+}
+.live-head h2 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+.live-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.live-note {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.live-body {
+  min-height: calc(var(--rows, 0) * var(--live-row-h));
+  border-top: 1px solid var(--rule-strong);
+}
+.live-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.live-row {
+  min-width: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.live-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "sym when" "kind block";
+  align-content: center;
+  column-gap: var(--space-3);
+  min-height: var(--live-row-h);
+  color: var(--ink);
+  text-decoration: none;
+}
+.live-main:hover .live-sym {
+  color: var(--green-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.live-sym {
+  grid-area: sym;
+  min-width: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.live-when {
+  grid-area: when;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.live-kind {
+  grid-area: kind;
+  min-width: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.live-block {
+  grid-area: block;
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: end;
+}
+.live-tx {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--step--1);
+}
+.live-skel {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: var(--live-row-h);
+}
+.live-skel span {
+  display: block;
+  height: 0.75rem;
+  width: 40%;
+  background: var(--paper-deep);
+  border-radius: 2px;
+}
+.live-skel span + span {
+  width: 70%;
+}
+.live-msg {
+  margin: 0;
+  padding-block: var(--space-3);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.live-status:empty {
+  display: none;
+}
+.live-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.live-status .live-msg {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--rust);
+}
+.live-retry {
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 64rem) {
+  .live {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-5);
+    margin-block-start: var(--space-5);
+    align-items: start;
+  }
+  .live-proof:empty + .live-strip {
+    grid-column: 1 / -1;
+  }
+}
