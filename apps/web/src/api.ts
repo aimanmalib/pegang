@@ -69,6 +69,8 @@ export interface Meta {
   relay: boolean;
   /** How the wallet page asks again after a 503 or a network failure (limits.json web.wallet_retries); null = no automatic retry. */
   walletRetries: { count: number; base_ms: number; max_ms: number } | null;
+  /** The public holder the home page offers as a sample (limits.json web.sample_wallet); null hides the link. */
+  sampleWallet: string | null;
 }
 export interface ChainStats {
   live: boolean;

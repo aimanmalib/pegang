@@ -1,17 +1,17 @@
 import { useState, type FormEvent } from "react";
 import example from "../../../../content/examples/wallet-card.json";
 import { useApi, type Stats } from "../api";
-import { Figure } from "../components/Source";
 import { fill } from "../i18n";
-import { date, num, isWallet } from "../format";
+import { num, isWallet } from "../format";
 import { navigate } from "../router";
 import { useUi } from "../ui";
 import { Guilloche } from "../components/Guilloche";
 import { Proof } from "../components/Proof";
+import { HomeFacts, SampleWallet } from "./HomeFacts";
 import { HeroShot, HomeClip, HomeReference } from "./HomeMedia";
 
 export function Home() {
-  const { t, lang, meta } = useUi();
+  const { t, lang } = useUi();
   const [value, setValue] = useState("");
   const [bad, setBad] = useState(false);
   const stats = useApi<Stats>("/api/stats");
@@ -24,8 +24,6 @@ export function Home() {
     navigate(`/w/${v}`);
   };
 
-  const block = s?.latestBlock ? fill(t.source.block, { block: s.latestBlock }) : null;
-  const agentLine = (x: Stats) => fill(t.source.agent, { date: x.noticesSince ? date(lang, x.noticesSince) : "…" });
   return (
     <>
       <section className="hero">
@@ -57,40 +55,14 @@ export function Home() {
               {t.home.invalid}
             </p>
           ) : null}
+          <SampleWallet />
         </form>
         <HeroShot />
       </section>
 
       <HomeClip />
 
-      <section className="facts" aria-label={t.stats.title}>
-        <div className="fact">
-          <Figure value={s ? num(lang, s.tokensMonitored) : "…"} lines={[t.source.coinbase, block]} />
-          <span className="fact-label">{t.home.factTokens}</span>
-        </div>
-        <div className="fact">
-          <Figure value={s ? num(lang, s.notices) : "…"} lines={s ? [agentLine(s), fill(t.source.agentOnchain, { n: s.noticesOnchain })] : []} />
-          <span className="fact-label">{t.home.factNotices}</span>
-        </div>
-        <div className="fact">
-          <Figure value={s ? num(lang, s.distributions) : "…"} lines={[t.source.multiplier, block]} />
-          <span className="fact-label">{t.home.factDistributions}</span>
-        </div>
-        {meta?.mintUi && s?.sepolia ? (
-          <div className="fact">
-            <Figure
-              value={num(lang, s.sepolia.distinctUsers)}
-              lines={[fill(t.stats.sepoliaUsersSplit, { holders: num(lang, s.sepolia.holders), followers: num(lang, s.sepolia.followers) }), s.sepolia.asOfBlock ? fill(t.stats.sepoliaAsOf, { block: s.sepolia.asOfBlock }) : null]}
-            />
-            <span className="fact-label">{t.home.factSepoliaUsers}</span>
-          </div>
-        ) : meta?.mintUi ? (
-          <div className="fact">
-            <Figure value={s?.passHolders != null ? num(lang, s.passHolders) : <span className="muted">{t.home.notLive}</span>} lines={[t.source.notLive]} />
-            <span className="fact-label">{t.home.factPasses}</span>
-          </div>
-        ) : null}
-      </section>
+      <HomeFacts s={s} />
 
       {s?.proof ? <Proof p={s.proof} /> : null}
 

@@ -138,6 +138,75 @@
   margin-block: 0 var(--space-4);
 }
 
+/* "See a sample wallet" (TM3): the second, outlined button under the lookup form. The row keeps its height while meta loads. */
+.sample {
+  margin: 0;
+  min-height: 3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  max-width: 100%;
+  padding-inline: var(--space-5);
+  font-weight: 600;
+  color: var(--green-ink);
+  text-decoration: none;
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+}
+.btn-line:hover {
+  background: var(--green-wash);
+}
+.sample-note {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* Number strip (TM3, KP24): one group per network. Base mainnet reads take a solid rule, the Base Sepolia test network a dashed one. */
+.facts-net {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+.fact-net {
+  min-width: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.fact-net-test {
+  border-top-style: dashed;
+}
+.fact-net-name {
+  margin: 0;
+  padding-block-start: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.fact-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.fact-net-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.fact-net-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
 @media (min-width: 64rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
@@ -152,5 +221,9 @@
   }
   .phone {
     width: 17.5rem;
+  }
+  .facts-net {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--space-6);
   }
 }

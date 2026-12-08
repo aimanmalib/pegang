@@ -88,6 +88,20 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+def start_preview() -> tuple[subprocess.Popen, str]:
+    """Start the offline preview server (apps/api/src/web/preview.ts) on a free port; returns the process and its base URL."""
+    port = free_port()
+    tsx = REPO / "apps/api/node_modules/.bin/tsx"
+    server = subprocess.Popen([str(tsx), "src/web/preview.ts", str(port)], cwd=REPO / "apps/api", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    for _ in range(60):
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+            break
+        except OSError:
+            time.sleep(0.5)
+    return server, f"http://127.0.0.1:{port}"
+
+
 def live_pages(p, base: str) -> list[tuple[str, str]]:
     """On a deploy, /n/<id> uses the newest real notice; with no notices yet that page is skipped (its 404 is correct).
     /weekly/<date> uses the newest real report, or the /weekly list before the first report."""
@@ -109,16 +123,7 @@ def main(out: Path) -> int:
         if live:
             base = live.rstrip("/")
         else:
-            port = free_port()
-            tsx = REPO / "apps/api/node_modules/.bin/tsx"
-            server = subprocess.Popen([str(tsx), "src/web/preview.ts", str(port)], cwd=REPO / "apps/api", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            for _ in range(60):
-                try:
-                    socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
-                    break
-                except OSError:
-                    time.sleep(0.5)
-            base = f"http://127.0.0.1:{port}"
+            server, base = start_preview()
         with sync_playwright() as p:
             if live:
                 pages = live_pages(p, base)

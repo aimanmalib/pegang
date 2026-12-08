@@ -44,6 +44,8 @@ export interface WebDeps {
   lookup: (ip: string, wallet: Hex) => Promise<LookupResult<WalletPosition>>;
   /** limits.json web.wallet_retries, reported in /api/meta: how the wallet page asks again after a 503 (ADR 0031). */
   walletRetries?: WalletRetries | undefined;
+  /** limits.json web.sample_wallet, reported in /api/meta: the public holder the home page offers as a sample (TM3). */
+  sampleWallet?: string | null | undefined;
   trust: TrustConfig;
   flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean };
   feedLimit: number;
@@ -109,7 +111,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null };
   });
 
   app.get("/api/health", async (_req, reply) => {
