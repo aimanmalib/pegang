@@ -143,8 +143,8 @@
       "base_ms": 1500,
       "max_ms": 15000
     },
-    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database. csp: Content-Security-Policy directives for HTML pages; the pass RPC origin is added to connect-src at start. proof_notice_id: the notice the home page shows as agent proof (a scheduled multiplier change recorded before it took effect); null hides the block. sample_wallet: the public NVDAc holder the home page offers as a sample (/w/<address>, served in /api/meta), the same wallet the home capture and the browser tests read; never a project wallet (TM3).",
-    "sample_wallet": "0x8e740d5fa742b763cd82159894b9919ed57e4f70",
+    "$comment": "Web page limits. engine_wait_s: how long the API process waits at start for the agent to create the engine database. csp: Content-Security-Policy directives for HTML pages; the pass RPC origin is added to connect-src at start. proof_notice_id: the notice the home page shows as agent proof (a scheduled multiplier change recorded before it took effect); null hides the block. sampleWallet: the public NVDAc holder the home page offers as a sample (/w/<address>, served in /api/meta), the same wallet the home capture and the browser tests read; never a project wallet (TM3).",
+    "sampleWallet": "0x8e740d5fa742b763cd82159894b9919ed57e4f70",
     "feed_limit": 50,
     "feed_groups": {
       "$comment": "/feed and /feed.json: notices of priority_kinds (2 scheduled, 3 changed, 4 withdrawn multiplier update) are listed first; notices of group_kinds (1 new token minted) on the same UTC day become one expandable entry. scan_limit = how many other notices are read to build the day groups. /feed.xml and /n/<id> are not grouped.",

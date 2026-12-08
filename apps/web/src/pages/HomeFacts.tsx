@@ -5,7 +5,7 @@ import { fill } from "../i18n";
 import { Link } from "../router";
 import { useUi } from "../ui";
 
-/** "See a sample wallet" under the lookup form (TM3): a public holder from limits.json web.sample_wallet, read through /api/meta.
+/** "See a sample wallet" under the lookup form (TM3): a public holder from limits.json web.sampleWallet, read through /api/meta.
  * The row keeps its height while meta loads, so the form does not move when the link appears. */
 export function SampleWallet() {
   const { t, meta } = useUi();

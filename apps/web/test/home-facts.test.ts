@@ -10,7 +10,7 @@ import { messages, type Lang } from "../src/i18n";
 import { HomeFacts, SampleWallet } from "../src/pages/HomeFacts";
 import { UiContext } from "../src/ui";
 
-const SAMPLE = (limits.web as { sample_wallet?: string }).sample_wallet ?? "";
+const SAMPLE = (limits.web as { sampleWallet?: string }).sampleWallet ?? "";
 const meta = (over: Partial<Meta> = {}): Meta => ({
   mintNotice: false,
   mintUi: true,

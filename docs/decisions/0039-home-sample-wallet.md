@@ -9,7 +9,7 @@ from Base mainnet with counts recorded by our contracts on Base Sepolia (testnet
 
 ## Decision
 
-- `config/limits.json web.sample_wallet` names one public NVDAc holder (the wallet the home capture and the browser tests read).
+- `config/limits.json web.sampleWallet` names one public NVDAc holder (the wallet the home capture and the browser tests read).
   The API reports it in `/api/meta` as `sampleWallet`; the home page shows an outlined "See a sample wallet" button under the
   lookup form that opens `/w/<address>`. The row keeps its height while meta loads so the form does not move. `null` hides it.
 - The strip has two labelled groups: "Base mainnet, read only" (tokens monitored, notices, distributions) and
@@ -25,4 +25,4 @@ needs a rebuild to change the wallet. Meta is already loaded on every page.
 
 ## Undo
 
-Set `web.sample_wallet` to `null` to hide the button; revert this slice's commit to restore the single strip.
+Set `web.sampleWallet` to `null` to hide the button; revert this slice's commit to restore the single strip.
