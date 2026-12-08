@@ -15,9 +15,9 @@ describe("forbidden phrases", () => {
     expect(rules.forbiddenPhraseExemptKeyPrefixes).toEqual(expect.arrayContaining(["disclaimer.", "refusal."]));
   });
 
-  it("the scan covers the public documents: both READMEs, the submission material and the video narration", () => {
+  it("the scan covers the public documents: both READMEs, the root security policy, the submission material and the video narration", () => {
     expect(rules.forbiddenPhraseScan).toEqual(
-      expect.arrayContaining(["README.md", "README.ms.md", "docs/hantar", "scripts/video/skrip.json", "scripts/video/kongsi.txt"]),
+      expect.arrayContaining(["README.md", "README.ms.md", "SECURITY.md", "docs/hantar", "scripts/video/skrip.json", "scripts/video/kongsi.txt"]),
     );
   });
 
