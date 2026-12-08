@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, fill, html, markedVersion, newest, slotValues, stampOf } from './fill.mjs';
+import { build, fill, html, markedVersion, newest, slotValues, stampOf, xCheck } from './fill.mjs';
 
 const MD = `# Draft
 
@@ -26,8 +26,8 @@ Guidance for the person pasting.
 
 ## Traction, version S (testnet)
 
-On {audit_date} at block {audit_block}: {distinct_users} wallets,
-{agent_notices} agent notices (agent work, not users).
+On {audit_date} at block {audit_block}: wallets: {distinct_users};
+agent notices: {agent_notices} (agent work, not users).
 
 ## Limitations, version S
 
@@ -42,7 +42,7 @@ test('fills the marked version from the audit and leaves unmeasured slots in bra
   const { fields, missing } = build(MD, values, 'S');
   assert.deepEqual(fields.map((f) => f.title), ['Live product', 'Demo', 'Traction', 'Limitations']);
   const t = fields.find((f) => f.title === 'Traction');
-  assert.equal(t.value, 'On 8 December 2026 at block 69120528: 3 wallets, 1 agent notices (agent work, not users).');
+  assert.equal(t.value, 'On 8 December 2026 at block 69120528: wallets: 3; agent notices: 1 (agent work, not users).');
   assert.deepEqual(missing, ['demo_post_url']);
   assert.equal(fields.find((f) => f.title === 'Demo').note, 'Guidance for the person pasting.');
 });
@@ -100,10 +100,27 @@ test('the real draft: version S fills every slot but the demo post, and the post
   const { xLength } = await import('../bip/daily.mjs');
   assert.equal(markedVersion(md), 'S');
   const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats: { tokensMonitored: 1, notices: 2 }, bip: { posts: [] } });
-  const { fields, missing } = build(md, values, 'S');
+  const { fields, missing } = build(md, values, 'S', bip.rules);
   assert.deepEqual(missing.filter((k) => k !== 'post_urls'), ['demo_post_url']);
-  const post = fields.find((f) => f.title === 'Submission post').value;
-  assert.match(post, /@buildonbase #StocksMaxxing/);
-  assert.ok(xLength(post, bip.rules) <= 280, `post is ${xLength(post, bip.rules)} on X`);
+  const field = fields.find((f) => f.title === 'Submission post');
+  assert.match(field.value, /@buildonbase #StocksMaxxing/);
+  assert.equal(field.x.length, xLength(field.value, bip.rules));
+  assert.ok(!field.x.over, `post is ${field.x.length} on X, limit ${bip.rules.maxChars}`);
+  assert.ok(field.x.length <= bip.rules.maxChars);
+  const traction = fields.find((f) => f.title === 'Traction').value;
+  assert.doesNotMatch(traction, /\b1 agent notices\b|\b1 distinct wallets\b/);
   for (const f of fields) assert.ok(f.value.length <= 1000, `${f.title} is ${f.value.length}`);
+});
+
+test('a post over rules.maxChars by X weighting is flagged on the page, links weigh urlChars', () => {
+  const rules = { maxChars: 30, urlChars: 23, urlTlds: ['com'] };
+  assert.deepEqual(xCheck('see pegang.sasateguh.com/skill.md', rules), { length: 27, max: 30, over: false });
+  const long = xCheck('see more at pegang.sasateguh.com', rules);
+  assert.equal(long.over, true);
+  const md = '# D\n\n## Submission post\n\nsee more at pegang.sasateguh.com\n';
+  const { fields } = build(md, {}, 'S', rules);
+  assert.equal(fields[0].x.over, true);
+  const page = html({ fields, missing: [], version: 'S', measuredAt: {} });
+  assert.match(page, /Too long for X: 35 &gt; 30/);
+  assert.match(page, /35 of 30 characters as X counts them/);
 });

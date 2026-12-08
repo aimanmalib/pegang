@@ -16,7 +16,7 @@ applies only if the contracts are on Base mainnet before submission; version B o
 ## Submission post
 
 Pegang is for people who already hold tokenized stocks on Base. Paste a wallet: see your share count after the multiplier and
-each dividend paid that way. It flagged an 8x SNDKc change 7 hours early. @buildonbase #StocksMaxxing pegang.sasateguh.com
+each dividend paid. It flagged an 8x SNDKc change 7 hours early. @buildonbase #StocksMaxxing pegang.sasateguh.com
 https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2
 
 Posted from the owner's X account with the demo video v3 file attached. The lead time is the `proof` notice on `/api/stats`
@@ -97,8 +97,8 @@ Not on Base mainnet. On Base Sepolia (testnet) since 7 December 2026: PegangAgen
 PegangPass mirror 0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C, both a runtime exact match on Sourcify. Wallets sign in, Pegang
 checks their tokenized stock balances on Base mainnet, and the relayer sends the pass or follow, so the wallet pays no gas. Every
 transaction carries Builder Code bc_odn9ipy6; the Base Dashboard shows mainnet Builder Code activity only. On {audit_date} at
-block {audit_block}: {distinct_users} distinct wallets with a pass or follow, {agent_notices} agent notices (agent work, not
-users). Project wallets are excluded and listed on pegang.sasateguh.com/stats. Recount: node scripts/chain/audit-sepolia.mjs
+block {audit_block}: distinct wallets with a pass or follow: {distinct_users}; agent notices: {agent_notices} (agent work,
+not users). Project wallets are excluded and listed on pegang.sasateguh.com/stats. Recount: node scripts/chain/audit-sepolia.mjs
 
 ## Limitations, version A
 

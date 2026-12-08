@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { xLength } from '../bip/daily.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -83,8 +84,17 @@ export function fill(text, values) {
   return { text: out, missing };
 }
 
+/** Fields measured as an X post (links weigh rules.urlChars, limit rules.maxChars, same count as scripts/bip/daily.mjs). */
+export const X_FIELDS = ['Submission post'];
+
+/** X-weighted length of a post field against the bip.json rules; over = true when it does not fit. */
+export function xCheck(value, rules) {
+  const length = xLength(value, rules);
+  return { length, max: rules.maxChars, over: length > rules.maxChars };
+}
+
 /** Fields for one version: every section except the traction and limitations of other versions. */
-export function build(md, values, version) {
+export function build(md, values, version, rules = null) {
   const fields = [];
   const missing = [];
   for (const [title, body] of sections(md)) {
@@ -93,7 +103,9 @@ export function build(md, values, version) {
     const { value, note } = pasteValue(body);
     const f = fill(value, values);
     for (const k of f.missing) if (!missing.includes(k)) missing.push(k);
-    fields.push({ title: v ? v[1] : title, value: f.text, note, missing: f.missing });
+    const field = { title: v ? v[1] : title, value: f.text, note, missing: f.missing };
+    if (rules && X_FIELDS.includes(title)) field.x = xCheck(f.text, rules);
+    fields.push(field);
   }
   return { fields, missing };
 }
@@ -105,7 +117,11 @@ export function html({ fields, missing, version, measuredAt }) {
   const rows = fields
     .map(
       (f, i) => `<section><h2>${esc(f.title)}</h2><pre id="f${i}">${esc(f.value)}</pre>` +
-        `<button type="button" data-f="f${i}">Copy</button><span class="n">${f.value.length} characters</span>` +
+        `<button type="button" data-f="f${i}">Copy</button>` +
+        (f.x
+          ? `<span class="n">${f.x.length} of ${f.x.max} characters as X counts them (each link counts as one short link)</span>` +
+            (f.x.over ? `<p class="w">Too long for X: ${f.x.length} &gt; ${f.x.max}. Shorten it in BORANG.md before posting.</p>` : '')
+          : `<span class="n">${f.value.length} characters</span>`) +
         (f.missing.length ? `<p class="w">Not measured yet: ${f.missing.map(esc).join(', ')}</p>` : '') +
         (f.note ? `<p class="g">${esc(f.note).replace(/\n/g, '<br>')}</p>` : '') + '</section>',
     )
@@ -154,13 +170,15 @@ function main(argv) {
   const bip = JSON.parse(readFileSync(join(ROOT, 'config/bip.json'), 'utf8'));
   const auditAt = auditFile ? stampOf(auditFile) : null;
   const values = slotValues({ audit, auditAt, stats, bip });
-  const { fields, missing } = build(md, values, version);
+  const { fields, missing } = build(md, values, version, bip.rules);
+  const over = fields.filter((f) => f.x?.over).map((f) => `${f.title} ${f.x.length} > ${f.x.max}`);
+  if (over.length) console.error(`fill.mjs: too long for X: ${over.join('; ')}`);
   const video = arg('--video');
   if (video) fields.splice(1, 0, { title: 'Video file to attach', value: video, note: '', missing: [] });
   const measuredAt = { 'Base Sepolia audit': auditAt, 'site stats': stats?.at ?? null };
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ version, fields, missing, measuredAt }, null, 1));
-    return 0;
+    console.log(JSON.stringify({ version, fields, missing, measuredAt, over }, null, 1));
+    return over.length ? 1 : 0;
   }
   const page = html({ fields, missing, version, measuredAt });
   const out = arg('--out');
@@ -171,7 +189,7 @@ function main(argv) {
     renameSync(tmp, out);
     console.error(`fill.mjs: wrote ${out} (version ${version}, missing: ${missing.join(', ') || 'none'})`);
   }
-  return 0;
+  return over.length ? 1 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
