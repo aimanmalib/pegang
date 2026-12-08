@@ -94,7 +94,7 @@ describe("submission form draft", () => {
     const s = sections().get("Traction, version S (use when only the Base Sepolia testnet contracts are live)") ?? "";
     expect(s).toMatch(/^Not on Base mainnet\./);
     expect(s).toContain("Base Sepolia (testnet)");
-    expect(s).toMatch(/\{agent_notices\} agent notices \(agent work, not users\)/);
+    expect(s).toMatch(/agent notices: \{agent_notices\} \(agent work,\s+not users\)/);
     expect(s).toContain("Project wallets are excluded");
   });
 
