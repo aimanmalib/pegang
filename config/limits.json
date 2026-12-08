@@ -192,6 +192,13 @@
       "rule": "#cdbfa3"
     }
   },
+  "relay": {
+    "$comment": "Base Sepolia (testnet) relay (SP4a, KP22, KP23): the attester signs a grant and sends it for a signed-in wallet, which pays no gas. grant_ttl_s = how long a signed grant stays valid (a grant past it is never sent). per_hari = transactions per UTC day for everyone together, per_ip_hari per client IP (counted in memory), per_dompet_hari per wallet. max_tokens = clubs one pass request can carry (the contract allows 32 per call). eligible_cache_s = how long the /pass eligibility answer for a wallet is reused. Project wallets (config/sepolia.json projectWallets) are always refused.",
+    "eligible_cache_s": 30,
+    "pass": { "grant_ttl_s": 600, "per_hari": 200, "per_ip_hari": 5, "max_tokens": 32 },
+    "follow": { "grant_ttl_s": 600, "per_hari": 500, "per_ip_hari": 30, "per_dompet_hari": 20 },
+    "receipt": { "per_hari": 500, "per_ip_hari": 50 }
+  },
   "club": {
     "$comment": "Club page /c/<symbol> (PRD 4.8). Holder count from GeckoTerminal token info, at most one request per token per holders_cache_s; 403/429 pauses that host. Latest members from ClubJoined logs over members_lookback_blocks (about 24 h of Base blocks) in log queries of logs_chunk_blocks.",
     "holders_cache_s": 3600,

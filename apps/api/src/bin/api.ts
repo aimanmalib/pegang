@@ -23,16 +23,19 @@ import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.j
 import { openSessionDb } from "../inbox/session.js";
 import { attesterSigner } from "../receipt/attester.js";
 import { receiptDeps } from "../receipt/setup.js";
+import { openRelayDb, RelayStore } from "../relay/store.js";
+import { relayRoutes, sepoliaParts } from "../relay/setup.js";
+import { symbolMap } from "../web/read.js";
 import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
 import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
 import { openUsageDb } from "../usage/counter.js";
 import { usageFromConfig } from "../usage/setup.js";
-import { legacyApiDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { legacyApiDbPath, relayDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean }>("flags");
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
 const { wallet: readers } = productionReaders(mainnet);
@@ -55,6 +58,23 @@ const receipt =
   signer && passFor.reader
     ? receiptDeps({ db, client: rpcClient([mainnet.rpc.primary, ...mainnet.rpc.fallbacks]), contracts: passFor.reader.contracts, clubs: passClubs(passFor.reader), balanceAt: archiveAt, sign: signer })
     : undefined;
+
+// Base Sepolia (testnet) relay: flags.sepolia_relay, the contracts in config/sepolia.json and the Sepolia attester key in the
+// container environment (never logged). Relay records live in relay.db.
+const relayDb = flags.sepolia_relay ? openRelayDb(relayDbPath()) : null;
+const relayParts = relayDb
+  ? sepoliaParts({
+      key: process.env.PEGANG_SEPOLIA_ATTESTER_KEY,
+      store: new RelayStore(relayDb),
+      db,
+      mainnet: rpcClient([mainnet.rpc.primary, ...mainnet.rpc.fallbacks]),
+      mainnetChainId: loadConfig<{ chainId: number }>("mainnet").chainId,
+      mainnetRpc: mainnet.rpc.primary,
+      candidates: () => Object.entries(symbolMap(db)).map(([address, s]) => ({ address: address as Hex, symbol: s.symbol })),
+      balanceAt: (w, t, b) => archiveAt(w, t, b),
+    })
+  : null;
+if (relayParts && "off" in relayParts) log("relay_off", { reason: relayParts.off });
 
 // Tanya Pegang needs flags.ask and the gateway address and key in the container environment (never logged).
 const ask = askConfig();
@@ -92,6 +112,7 @@ const app = await buildServer({
       ip,
     }),
   receipt,
+  relay: relayParts && !("off" in relayParts) ? (base) => relayRoutes(relayParts, base) : undefined,
   v1: v1Deps(),
   club: clubDeps(db, passFor, httpGet),
   weekly: weeklyDeps(db),
@@ -121,6 +142,7 @@ const shutdown = async () => {
   db.close();
   sessionDb.close();
   usageDb.close();
+  relayDb?.close();
   process.exit(0);
 };
 process.on("SIGTERM", () => void shutdown());

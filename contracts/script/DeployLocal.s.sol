@@ -9,7 +9,8 @@ import {DeployBase} from "./Deploy.s.sol";
 
 /// @notice Local anvil setup for browser tests: three mock B20 tokens, a holder with balances, a wallet without,
 /// then the same deploy sequence as mainnet. Uses anvil's unlocked accounts; no keys are read.
-/// Env: PEGANG_DEPLOYER, PEGANG_ATTESTER, PEGANG_HOLDER, PEGANG_LOCAL_OUT (JSON output path under ./cache).
+/// Env: PEGANG_DEPLOYER, PEGANG_ATTESTER, PEGANG_HOLDER, PEGANG_LOCAL_OUT (JSON output path under ./cache), PEGANG_MIRROR
+/// ("1" deploys the mirror contracts, as on Base Sepolia, for the relay tests).
 contract DeployLocal is DeployBase {
     function run() external {
         address deployer = vm.envAddress("PEGANG_DEPLOYER");
@@ -25,7 +26,12 @@ contract DeployLocal is DeployBase {
             tokens[i] = address(m);
         }
         (PegangAgent agent, PegangPass pass) = _deployAll(
-            deployer, attester, vm.envOr("PEGANG_BASE_URI", string("http://localhost/api/pass/")), tokens, symbols
+            deployer,
+            attester,
+            vm.envOr("PEGANG_BASE_URI", string("http://localhost/api/pass/")),
+            tokens,
+            symbols,
+            mirrorFromEnv()
         );
         vm.stopBroadcast();
 
@@ -35,6 +41,7 @@ contract DeployLocal is DeployBase {
         vm.serializeAddress(o, "holder", holder);
         vm.serializeAddress(o, "attester", attester);
         vm.serializeUint(o, "chainId", block.chainid);
+        vm.serializeBool(o, "mirror", mirrorFromEnv());
         string memory json = vm.serializeAddress(o, "tokens", tokens);
         vm.writeJson(json, vm.envString("PEGANG_LOCAL_OUT"));
         console2.log("PegangAgent", address(agent));

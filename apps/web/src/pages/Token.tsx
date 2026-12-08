@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import type { Hex } from "viem";
 import { useApi, type FeedItem, type TokenDetail } from "../api";
 import { Status } from "../components/Shell";
 import { Ext, Figure } from "../components/Source";
@@ -5,6 +7,9 @@ import { fill } from "../i18n";
 import { date, dateTime, fromWad, pct, short, usd } from "../format";
 import { Link } from "../router";
 import { useExplorer, useUi } from "../ui";
+
+// Wallet libraries load only when the Base Sepolia relay is on (meta.relay).
+const Follow = lazy(() => import("./Follow"));
 
 export function Token({ symbol }: { symbol: string }) {
   const { t } = useUi();
@@ -15,7 +20,7 @@ export function Token({ symbol }: { symbol: string }) {
 }
 
 function TokenBody({ d }: { d: TokenDetail }) {
-  const { t, lang } = useUi();
+  const { t, lang, meta } = useUi();
   const ex = useExplorer();
   const block = d.readBlock ? <Ext href={ex.block(d.readBlock)}>{fill(t.source.block, { block: d.readBlock })}</Ext> : null;
   const contract = <Ext href={ex.token(d.address)}>{fill(t.source.contract, { address: short(d.address) })}</Ext>;
@@ -94,6 +99,11 @@ function TokenBody({ d }: { d: TokenDetail }) {
           </table>
         </div>
       )}
+      {meta?.relay ? (
+        <Suspense fallback={null}>
+          <Follow token={d.address as Hex} symbol={d.symbol} />
+        </Suspense>
+      ) : null}
       <p>
         <Link to={`/c/${encodeURIComponent(d.symbol)}`}>{fill(t.club.link, { symbol: d.symbol })}</Link>
       </p>

@@ -65,6 +65,8 @@ export interface Meta {
   inbox: boolean;
   receipts: boolean;
   ask: boolean;
+  /** Base Sepolia (testnet) relay: the pass and follows are recorded for signed-in wallets, with no fee and no network switch. */
+  relay: boolean;
   /** How the wallet page asks again after a 503 or a network failure (limits.json web.wallet_retries); null = no automatic retry. */
   walletRetries: { count: number; base_ms: number; max_ms: number } | null;
 }

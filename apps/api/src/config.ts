@@ -9,7 +9,7 @@ export function configDir(): string {
   return resolve(fileURLToPath(new URL("../../../config", import.meta.url)));
 }
 
-export type ConfigName = "mainnet" | "limits" | "flags" | "bip";
+export type ConfigName = "mainnet" | "limits" | "flags" | "bip" | "sepolia";
 
 /** Read one config file. Keys starting with "$" are comments and stripped. */
 export function loadConfig<T = Record<string, unknown>>(name: ConfigName, dir = configDir()): T {

@@ -70,7 +70,7 @@ export function watchWallet(config: Config, on: (s: WalletState) => void, onConn
   };
 }
 
-export const connectWith = (config: Config, connector: Connector, chainId: number) => connect(config, { connector, chainId });
+export const connectWith = (config: Config, connector: Connector, chainId: number | null) => connect(config, chainId === null ? { connector } : { connector, chainId });
 export const disconnectWallet = (config: Config) => disconnect(config);
 export const switchTo = (config: Config, chainId: number) => switchChain(config, { chainId });
 

@@ -4,6 +4,7 @@
 #
 #   scripts/anvil-local.sh                 deploy, smoke-check, stop
 #   scripts/anvil-local.sh -- <command>    deploy, run <command> with PEGANG_ANVIL_RPC and PEGANG_ANVIL_JSON set, stop
+#   PEGANG_MIRROR=1 scripts/anvil-local.sh  the same with the mirror contracts (Base Sepolia mode, relay tests)
 #
 # Uses anvil's unlocked dev accounts only (no private keys are read or printed). Port: PEGANG_ANVIL_PORT (default 18545).
 set -euo pipefail
@@ -47,6 +48,15 @@ attester="$(acct 9)"
 pass="$(node -e 'console.log(require(process.argv[1]).pass)' "$out")"
 token="$(node -e 'console.log(require(process.argv[1]).tokens[0])' "$out")"
 
+mirror="$(node -e 'console.log(require(process.argv[1]).mirror === true)' "$out")"
+if [ "$mirror" = "true" ]; then
+  # Mirror mode (PEGANG_MIRROR=1): mint() is refused; passes come only through attester grants (relay tests).
+  if cast call --rpc-url "$rpc" --from "$holder" "$pass" "mint(address[])(uint256)" "[$token]" >/dev/null 2>&1; then
+    echo "smoke failed: mirror pass accepted mint()" >&2
+    exit 1
+  fi
+  echo "anvil-local: mirror contracts deployed (pass ${pass}); mint() refused; addresses in ${out#"$root"/}"
+else
 # Smoke: the holder can mint (simulated), a wallet without balance cannot.
 cast call --rpc-url "$rpc" --from "$holder" "$pass" "mint(address[])(uint256)" "[$token]" >/dev/null
 if cast call --rpc-url "$rpc" --from "$empty" "$pass" "mint(address[])(uint256)" "[$token]" >/dev/null 2>&1; then
@@ -54,6 +64,7 @@ if cast call --rpc-url "$rpc" --from "$empty" "$pass" "mint(address[])(uint256)"
   exit 1
 fi
 echo "anvil-local: deployed (pass ${pass}); holder mint simulates, empty wallet reverts; addresses in ${out#"$root"/}"
+fi
 
 if [ "${1:-}" = "--" ]; then
   shift

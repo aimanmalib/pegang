@@ -16,6 +16,8 @@ import { registerNoticeRoutes } from "./notices.js";
 import { registerInboxRoutes, type InboxDeps } from "../inbox/routes.js";
 import { registerReceiptRoutes } from "../receipt/routes.js";
 import { receiptLimits } from "../receipt/setup.js";
+import { registerRelayRoutes, type RelayRouteDeps } from "../relay/routes.js";
+import type { RelayPublic } from "../relay/setup.js";
 import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
 import type { FeedGrouping } from "./feed-groups.js";
@@ -41,7 +43,7 @@ export interface WebDeps {
   /** limits.json web.wallet_retries, reported in /api/meta: how the wallet page asks again after a 503 (ADR 0031). */
   walletRetries?: WalletRetries | undefined;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean };
   feedLimit: number;
   /** limits.json web.feed_groups: multiplier notices first, routine notices one entry per day on /feed. */
   feedGroups?: FeedGrouping | undefined;
@@ -65,6 +67,8 @@ export interface WebDeps {
   inbox?: ((ip: InboxDeps["ip"]) => InboxDeps) | undefined;
   /** POST /v1/receipt (src/receipt): needs the inbox session; registered only while flags.receipts is on. */
   receipt?: ReceiptDeps | undefined;
+  /** Base Sepolia (testnet) relay (src/relay): needs the inbox session; registered only while flags.inbox and flags.sepolia_relay are on. */
+  relay?: ((base: Pick<RelayRouteDeps, "sessions" | "cookie" | "origin" | "ip">) => RelayRouteDeps & { info: RelayPublic }) | undefined;
   /** Public read API (src/v1): limits and the two API documents; the client IP, clock and DB come from here. */
   v1?: Pick<V1Deps, "limits" | "openapi" | "skill" | "bankrSkill"> | undefined;
   /** Club page data (src/club): GET /api/c/<symbol>. */
@@ -94,11 +98,12 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.v1) registerV1Routes(app, { ...d.v1, db: d.db, ip: (req) => who(req).ip, nowS, publicUrl, explorer: d.explorer });
 
   const receiptsOn = Boolean(d.flags.inbox && d.inbox && d.flags.receipts && d.receipt);
+  const relayOn = Boolean(d.flags.inbox && d.inbox && d.flags.sepolia_relay && d.relay);
   const retries = d.walletRetries ? { count: d.walletRetries.count, base_ms: d.walletRetries.base_ms, max_ms: d.walletRetries.max_ms } : null;
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), walletRetries: retries };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -163,6 +168,15 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     registerInboxRoutes(app, inbox);
     if (receiptsOn && d.receipt) {
       registerReceiptRoutes(app, { db: d.db, sessions: inbox.sessions, cookie: inbox.limits.cookie, origin: inbox.origin, receipt: d.receipt, limits: receiptLimits(), ip, nowS: inbox.nowS });
+    }
+    if (relayOn && d.relay) {
+      const relay = d.relay({ sessions: inbox.sessions, cookie: inbox.limits.cookie, origin: inbox.origin, ip });
+      const mintAllowed = (req: FastifyRequest) => d.flags.mint_ui && !mintBlocked(who(req).country, d.trust, d.flags.us_block_mint);
+      app.get("/api/pass/sepolia/config", async (req, reply) => {
+        noStore(reply);
+        return { live: true, mode: "sepolia", ...relay.info, mintAllowed: mintAllowed(req) };
+      });
+      registerRelayRoutes(app, relay);
     }
   }
 

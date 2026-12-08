@@ -24,6 +24,7 @@ export const legacyApiDbPath = () => join(dataDir(), "api.db");
 export const sessionDbPath = () => join(dataDir(), "sessions.db");
 /** Daily usage counts (usage/counter.ts): counts only, no address or IP; its own file. */
 export const usageDbPath = () => join(dataDir(), "usage.db");
+export const relayDbPath = () => join(dataDir(), "relay.db");
 
 export function log(event: string, fields: Record<string, unknown> = {}): void {
   const line = JSON.stringify({ at: new Date().toISOString(), event, ...fields }, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v));

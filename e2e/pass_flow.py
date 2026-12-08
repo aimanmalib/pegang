@@ -8,6 +8,7 @@ already-has-a-pass path, the US strip with the mint button off, and layout check
 contrast, console errors). Every mint transaction must end with the builder-code data suffix.
 
 Usage (host): ujian-pelayar.sh bash scripts/anvil-local.sh -- python3 e2e/pass_flow.py [out-dir]
+With PEGANG_MIRROR=1 (mirror contracts) the Base Sepolia relay flow runs instead (e2e/pass_relay.py).
 """
 import json
 import os
@@ -112,6 +113,11 @@ def main(out: Path) -> int:
             (passed if cond else failures).append(what)
 
         with sync_playwright() as p:
+            if LOCAL.get("mirror"):
+                from pass_relay import run as relay_run  # noqa: E402
+
+                relay_run(p, base, out, rpc, WALLET_JS, LOCAL, page_checks, failures, passed)
+                return finish(out, failures, passed, server)
             runs = [
                 ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 1000}}),
                 ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
@@ -213,9 +219,18 @@ def main(out: Path) -> int:
             check(page.locator("main h2", has_text="Club members by token").count() == 1, "webkit-320: /stats shows club counts from the chain")
             browser.close()
     finally:
+        if server.poll() is None:
+            server.terminate()
+            server.wait(timeout=10)
+    return finish(out, failures, passed, server)
+
+
+def finish(out: Path, failures: list, passed: list, server) -> int:
+    if server.poll() is None:
         server.terminate()
         server.wait(timeout=10)
-    print(json.dumps({"failures": failures, "passed": passed, "shots": sorted(x.name for x in out.glob("pegang-pass-*.png"))}, indent=1))
+    shots = sorted(x.name for x in out.glob("pegang-pass-*.png")) + sorted(x.name for x in out.glob("pegang-relay-*.png"))
+    print(json.dumps({"failures": failures, "passed": passed, "shots": shots}, indent=1))
     return 1 if failures else 0
 
 

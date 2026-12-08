@@ -3,7 +3,8 @@ import type { Config, Connector } from "@wagmi/core";
 import { useUi } from "../ui";
 import { connectWith } from "../pass/wallet";
 
-export function WalletButtons({ config, connectors, chainId }: { config: Config; connectors: readonly Connector[]; chainId: number }) {
+/** `chainId` null connects on whatever network the wallet is on (the relay pages only sign a message). */
+export function WalletButtons({ config, connectors, chainId }: { config: Config; connectors: readonly Connector[]; chainId: number | null }) {
   const { t } = useUi();
   const list = [...connectors.filter((x) => x.id !== "coinbaseWalletSDK"), ...connectors.filter((x) => x.id === "coinbaseWalletSDK")];
   return (

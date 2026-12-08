@@ -160,3 +160,23 @@
   border-radius: 999px;
   text-decoration: none;
 }
+
+/* Base Sepolia relay (SP4a): the network line names where the pass is recorded and where balances are read. */
+.relay-net {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  color: var(--green-ink);
+  font: 500 var(--step--1) var(--mono);
+  overflow-wrap: anywhere;
+}
+.follow {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--rule);
+}
+.follow .btn-main,
+.follow .btn-quiet {
+  justify-self: start;
+}

@@ -1,10 +1,11 @@
 {
-  "$comment": "Feature switches. Unfinished flows stay off. The owner kill switch turns off notices_onchain, telegram and ask. inbox stays off until the Holder Pass is on chain (briefings go to pass holders only). receipts stays off until the pass is on chain and the attester key is in the API container (K5 kill switch).",
+  "$comment": "Feature switches. Unfinished flows stay off. The owner kill switch turns off notices_onchain, telegram and ask. inbox stays off until the Holder Pass is on chain (briefings go to pass holders only). receipts stays off until the pass is on chain and the attester key is in the API container (K5 kill switch). sepolia_relay turns on the Base Sepolia (testnet) relay (pass, follow and receipts sent by the attester for signed-in wallets); it needs inbox and the Sepolia attester key in the API container.",
   "mint_ui": false,
   "notices_onchain": false,
   "telegram": false,
   "ask": true,
   "us_block_mint": true,
   "inbox": false,
-  "receipts": false
+  "receipts": false,
+  "sepolia_relay": false
 }

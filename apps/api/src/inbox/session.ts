@@ -18,7 +18,7 @@ export interface SessionLimits {
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS nonces (nonce TEXT PRIMARY KEY, address TEXT NOT NULL, issued_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, address TEXT NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, address TEXT NOT NULL, expires_at INTEGER NOT NULL, message TEXT, signature TEXT);
 CREATE TABLE IF NOT EXISTS prefs (address TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
 `;
 
@@ -26,6 +26,9 @@ export function openSessionDb(path: string): Db {
   const db = new Database(path);
   if (path !== ":memory:") db.pragma("journal_mode = WAL");
   db.exec(SCHEMA);
+  // Sessions created before the relay (SP4a) have no message/signature columns; ADD COLUMN keeps every row.
+  const cols = (db.prepare("PRAGMA table_info(sessions)").all() as { name: string }[]).map((c) => c.name);
+  for (const c of ["message", "signature"]) if (!cols.includes(c)) db.exec(`ALTER TABLE sessions ADD COLUMN ${c} TEXT`);
   return db;
 }
 
@@ -99,7 +102,9 @@ export class Sessions {
     if (!valid) return { ok: false, reason: "signature" };
     const token = randomBytes(32).toString("base64url");
     const expiresAt = now + this.limits.session_days * 86_400;
-    this.db.prepare("INSERT INTO sessions VALUES (?, ?, ?)").run(sha(token), m.address.toLowerCase(), expiresAt);
+    this.db
+      .prepare("INSERT INTO sessions (token_hash, address, expires_at, message, signature) VALUES (?, ?, ?, ?, ?)")
+      .run(sha(token), m.address.toLowerCase(), expiresAt, message, signature);
     return { ok: true, address: m.address.toLowerCase() as Hex, token, expiresAt };
   }
 
@@ -110,6 +115,16 @@ export class Sessions {
       | { address: string }
       | undefined;
     return r ? (r.address as Hex) : null;
+  }
+
+  /** The signed-in address with the EIP-4361 message and signature it signed in with (the consent proof the relay
+   * publishes), or null. Sessions from before the relay have no proof and must sign in again. */
+  proofOf(token: string | undefined): { address: Hex; message: string; signature: Hex } | null {
+    if (!token) return null;
+    const r = this.db
+      .prepare("SELECT address, message, signature FROM sessions WHERE token_hash = ? AND expires_at > ?")
+      .get(sha(token), this.nowS()) as { address: string; message: string | null; signature: string | null } | undefined;
+    return r && r.message && r.signature ? { address: r.address as Hex, message: r.message, signature: r.signature as Hex } : null;
   }
 
   signOut(token: string | undefined): void {

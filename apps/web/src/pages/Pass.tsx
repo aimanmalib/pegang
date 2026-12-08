@@ -1,5 +1,6 @@
 // /pass (PRD 4.8): connect a wallet, pick held tokens, see the fee estimate, mint the Holder Pass, then the card and share.
-// Lazy-loaded so the wallet libraries never reach the read-only pages.
+// Lazy-loaded so the wallet libraries never reach the read-only pages. With the Base Sepolia relay on (meta.relay) the
+// page runs PassSepolia instead: no fee, no network switch.
 import { useEffect, useMemo, useState } from "react";
 import type { Config, Connector } from "@wagmi/core";
 import type { Hex } from "viem";
@@ -8,8 +9,10 @@ import { Status } from "../components/Shell";
 import { fill } from "../i18n";
 import { Link } from "../router";
 import { useUi } from "../ui";
+import { TokenPick } from "../components/TokenPick";
 import { connectWith, disconnectWallet, estimateMintFee, mintPass, rejected, switchTo, walletConfig, watchWallet, type PassConfig, type WalletState } from "../pass/wallet";
 import { ShareCard } from "./PassPublic";
+import PassSepolia from "./PassSepolia";
 import "../styles/pass.css";
 
 interface Eligible {
@@ -22,6 +25,18 @@ type Step = { s: "idle" } | { s: "signing" } | { s: "confirming"; hash: Hex } | 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export default function Pass() {
+  const { t, meta } = useUi();
+  if (!meta) return <Status text={t.meta.loading} />;
+  if (!meta.relay) return <MainnetPass />;
+  return (
+    <>
+      <h1>{t.pass.title}</h1>
+      <PassSepolia />
+    </>
+  );
+}
+
+function MainnetPass() {
   const { t, lang, meta } = useUi();
   const load = useApi<PassConfig | { live: false }>("/api/pass/config");
   if (load.state !== "ok") return <Status text={load.state === "loading" ? t.meta.loading : t.meta.error} />;
@@ -122,12 +137,6 @@ function Choose({ c, config, address }: { c: PassConfig; config: Config; address
     );
   if (!tokens.length) return <p className="status">{t.pass.none}</p>;
 
-  const toggle = (a: Hex) => {
-    const next = new Set(chosen);
-    if (next.has(a)) next.delete(a);
-    else next.add(a);
-    setPicked(next);
-  };
   const mint = async () => {
     setStep({ s: "signing" });
     try {
@@ -142,17 +151,7 @@ function Choose({ c, config, address }: { c: PassConfig; config: Config; address
     <section className="pass-step" aria-labelledby="pass-choose">
       <h2 id="pass-choose">{t.pass.choose}</h2>
       <p>{t.pass.chooseLead}</p>
-      <fieldset className="token-pick" disabled={busy}>
-        <legend className="sr-only">{t.pass.choose}</legend>
-        {tokens.map((x) => (
-          <label key={x.address} className="pick">
-            <input type="checkbox" checked={chosen.has(x.address)} onChange={() => toggle(x.address)} />
-            <span className="box" aria-hidden="true" />
-            <span className="mono">{x.symbol}</span>
-          </label>
-        ))}
-      </fieldset>
-      <p className="muted">{fill(t.pass.selected, { n: list.length })}</p>
+      <TokenPick tokens={tokens} chosen={chosen} onChange={setPicked} disabled={busy} />
       <p className="fee" data-testid="fee">
         {fee === "none" ? t.pass.gasUnknown : fee ? fill(t.pass.gas, { fee: Number(fee).toPrecision(2) }) : t.meta.loading}
       </p>

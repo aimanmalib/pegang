@@ -27,6 +27,8 @@ import { parseHolders } from "../club/holders.js";
 import { ogText } from "./og-text.js";
 import { cspHeader, type CspDirectives } from "./csp.js";
 import { localChain } from "../pass/local.js";
+import { localRelay } from "../relay/local.js";
+import { relayRoutes, type RelayParts } from "../relay/setup.js";
 import { localInbox } from "../inbox/local.js";
 import { passClubs } from "../inbox/setup.js";
 import { passReader } from "../pass/chain.js";
@@ -56,6 +58,8 @@ const BASE_GENESIS_S = 1686789347;
 const blockTime = (b: number) => BASE_GENESIS_S + 2 * b;
 
 /** With PEGANG_ANVIL_JSON + PEGANG_ANVIL_RPC (scripts/anvil-local.sh) the pass routes read the local chain and minting is on. */
+const relayFor = (parts: RelayParts) => (base: Parameters<typeof relayRoutes>[1]) => relayRoutes(parts, base);
+
 export async function previewServer(webDist: string | null, origin = "http://127.0.0.1:4321") {
   const local = await localChain();
   const db = openDb(":memory:");
@@ -107,7 +111,8 @@ export async function previewServer(webDist: string | null, origin = "http://127
     lookup: walletLookup(limits.lookup, compute),
     walletRetries: limits.web.wallet_retries,
     trust: limits.trust,
-    flags: local ? { ...flags, mint_ui: true, inbox: true, receipts: true } : flags,
+    // Mirror contracts on anvil (PEGANG_MIRROR=1): the Base Sepolia relay flow instead of wallet-sent mints.
+    flags: local ? { ...flags, mint_ui: true, inbox: true, receipts: !local.mirror, sepolia_relay: local.mirror } : flags,
     feedLimit: limits.web.feed_limit,
     feedGroups: limits.web.feed_groups,
     proofNotice: limits.web.proof_notice_id ?? null,
@@ -119,7 +124,8 @@ export async function previewServer(webDist: string | null, origin = "http://127
     og: { publicUrl: limits.web.public_url, text: ogText() },
     csp: cspHeader(limits.web.csp, [loadConfig<{ rpc: { primary: string } }>("mainnet").rpc.primary, process.env.PEGANG_ANVIL_RPC]),
     inbox: local ? await localInbox(db, local, origin) : undefined,
-    receipt: local ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
+    relay: local?.mirror ? relayFor(await localRelay(db, local, { projectWallets: [] })) : undefined,
+    receipt: local && !local.mirror ? await localReceipts(db, local, passClubs(passReader(local.contracts, 0))) : undefined,
     v1: v1Deps(local?.contracts),
     weekly: weeklyDeps(db),
     // Local requests come from 127.0.0.1, which usage counts leave out: the section shows its empty state here.

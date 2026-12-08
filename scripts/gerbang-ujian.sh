@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Heavy repository gate (runs on Depot CI, see .depot/workflows/gerbang.yml). Offline: no RPC or other network calls from tests.
-# Order: lint, typecheck, offline unit tests (api + repo config/i18n/forbidden phrases), spike replay, web build, Foundry.
+# Order: lint, typecheck, offline unit tests (api + repo config/i18n/forbidden phrases), spike replay, web build, Foundry,
+# then the relay tests on a local anvil chain (no network beyond localhost).
 set -euo pipefail
 
 # Git hooks export GIT_DIR and friends; tests that run git in temp folders must never see them.
@@ -35,5 +36,8 @@ command -v forge >/dev/null || { echo "forge not found" >&2; exit 1; }
     echo "no contracts in src/ yet: coverage check skipped"
   fi
 )
+
+# Relay (SP4a) against the mirror contracts on a local anvil chain; needs the forge build above.
+step "relay on anvil"; PEGANG_MIRROR=1 PEGANG_ANVIL_PORT="${PEGANG_ANVIL_PORT:-18546}" bash scripts/anvil-local.sh -- pnpm --filter api run test:anvil
 
 echo; echo "gerbang-ujian: PASS"
