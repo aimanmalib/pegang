@@ -49,12 +49,18 @@
 .nav::-webkit-scrollbar {
   display: none;
 }
-/* A static fade at the right edge says the row continues; it covers the nav's own end padding, so the last link reads clearly
-   once scrolled into view. A mask, not a filter (no visual effects in apps/web). */
+/* A static fade at the right edge says the row continues; once scrolled to the end, the
+   last link sits clear of it. A mask, not a filter (no visual effects in apps/web). */
 @media (max-width: 39.99rem) {
   .nav {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+  /* WebKit leaves the end padding out of the scroll range; this spacer plus the gap is the 2rem the fade covers. */
+  .nav::after {
+    content: "";
+    flex: none;
+    width: var(--space-4);
   }
 }
 .nav a:focus-visible {
