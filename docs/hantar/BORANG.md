@@ -46,6 +46,9 @@ https://pegang.sasateguh.com
 
 The owner's own X post with the demo video and the @buildonbase tag.
 
+Video link for a field that asks for a URL: https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2 (the same 115.6 second demo
+v3 file, public link, checked without signing in on 8 December 2026).
+
 ## Posts
 
 {post_urls}
