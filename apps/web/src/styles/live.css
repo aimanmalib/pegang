@@ -8,7 +8,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   margin-block-start: var(--space-4);
-  --live-row-h: 3.5rem;
+  /* Three lines under 24rem (symbol and time, kind, block) so the longest kind label never wraps past the reserved height;
+     two lines from 24rem (symbol and block, kind and time). */
+  --live-row-h: 4.5rem;
 }
 .live-proof:empty {
   display: none;
@@ -55,7 +57,7 @@
 .live-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "sym when" "kind block";
+  grid-template-areas: "sym when" "kind kind" "block block";
   align-content: center;
   column-gap: var(--space-3);
   min-height: var(--live-row-h);
@@ -94,7 +96,17 @@
   font-family: var(--mono);
   font-size: var(--step--1);
   color: var(--ink-soft);
-  text-align: end;
+}
+@media (min-width: 24rem) {
+  .live {
+    --live-row-h: 3.5rem;
+  }
+  .live-main {
+    grid-template-areas: "sym block" "kind when";
+  }
+  .live-block {
+    text-align: end;
+  }
 }
 .live-tx {
   display: inline-flex;
