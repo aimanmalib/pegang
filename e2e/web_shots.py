@@ -4,7 +4,9 @@ deploy when PEGANG_BASE_URL is set (for example the pegang-api container address
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc, /c/NVDAc,
 /weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /ask, /inbox, /pass, /p/<recorded holder>. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
 below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem,
-a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px. Screenshots go to the directory given as the first argument.
+a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px.
+On a deploy (PEGANG_BASE_URL) with flags.sepolia_relay on, /pass and /stats must show the testnet label (i18n home.netSepolia) as visible text in both languages.
+Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
 PEGANG_PAGES=home,wallet,ask limits the run to those page keys (a quick deploy check).
@@ -46,6 +48,19 @@ CONTRAST_JS = """
 """
 NO_PASS = f"/api/p/{WALLET}"  # the recorded holder has no pass while the contract is not live
 TAP_MIN = 44
+FLAGS = json.loads((REPO / "config/flags.json").read_text())
+SEPOLIA_PAGES = {"pass", "stats"} if FLAGS.get("sepolia_relay") else set()
+LABEL_JS = """
+(label) => [...document.querySelectorAll('main *')].some((e) => {
+  if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.includes(label))) return false;
+  const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+  return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.clipPath === 'none' && Number(s.opacity) > 0;
+})
+"""
+
+
+def sepolia_label(lang: str) -> str:
+    return json.loads((REPO / f"config/i18n/{lang}.json").read_text())["home"]["netSepolia"]
 TAP_JS = """
 (min) => [...document.querySelectorAll('a, button, summary, input')].filter((e) => {
   const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
@@ -103,13 +118,16 @@ def start_preview() -> tuple[subprocess.Popen, str]:
 
 
 def live_pages(p, base: str) -> list[tuple[str, str]]:
-    """On a deploy, /n/<id> uses the newest real notice; with no notices yet that page is skipped (its 404 is correct).
+    """On a deploy, /n/<id> uses the newest real notice posted on chain (its page links the transaction), else the newest
+    real notice; with no notices yet that page is skipped (its 404 is correct).
     /weekly/<date> uses the newest real report, or the /weekly list before the first report."""
     req = p.request.new_context()
     notices = req.get(f"{base}/api/notices").json()
     weekly = req.get(f"{base}/api/weekly").json()
     req.dispose()
-    live = {"notice": f"/n/{notices[0]['id']}" if notices else None, "weekly": f"/weekly/{weekly[0]['date']}" if weekly else "/weekly"}
+    onchain = [n for n in notices if n.get("tx")]
+    pick = (onchain or notices)[:1]
+    live = {"notice": f"/n/{pick[0]['id']}" if pick else None, "weekly": f"/weekly/{weekly[0]['date']}" if weekly else "/weekly"}
     return [(k, live.get(k, path)) for k, path in PAGES if live.get(k, path)]
 
 
@@ -171,6 +189,8 @@ def main(out: Path) -> int:
                                 if ring and (ring["style"] != "solid" or ring["width"] < 2):
                                     failures.append(f"{tag}: weak focus ring on {ring}")
                                     break
+                        if live and key in SEPOLIA_PAGES and not page.evaluate(LABEL_JS, sepolia_label(lang)):
+                            failures.append(f"{tag}: testnet label not visible")
                         bad = page.evaluate(CONTRAST_JS)
                         if bad:
                             failures.append(f"{tag}: contrast {bad[:3]}")
