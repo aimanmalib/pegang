@@ -15,6 +15,7 @@ export interface AgentLimits {
   onchainPerDay: number;
   reconcile_grace_s: number;
   log_page_blocks: number;
+  log_margin_blocks: number;
   post_gas: number;
 }
 
@@ -50,6 +51,7 @@ export function sepoliaPoster(o: { on: boolean; key: string | undefined; limits:
     suffix: c.builderSuffix,
     deployBlock: BigInt(c.deployBlock),
     pageBlocks: BigInt(o.limits.log_page_blocks),
+    marginBlocks: BigInt(o.limits.log_margin_blocks),
     postGas: BigInt(o.limits.post_gas),
   });
   return { poster, fromId: c.noticesOnchainFromId };

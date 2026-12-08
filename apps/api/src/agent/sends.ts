@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS notice_sends (
   chain_id INTEGER NOT NULL,
   uri TEXT NOT NULL,
   intent_at TEXT NOT NULL,
-  tx_hash TEXT
+  tx_hash TEXT,
+  from_block TEXT
 );
 `;
 
@@ -19,14 +20,25 @@ export interface SendIntent {
   uri: string;
   intentAt: string;
   txHash: Hex | null;
+  /** Chain head read just before the send; the Notice log search starts here (less a margin). Null on older rows. */
+  fromBlock: bigint | null;
 }
 
 export function openSendTable(db: Db): void {
   db.exec(SCHEMA);
+  // Tables created before from_block existed get the column added in place (never rebuilt).
+  const cols = db.prepare("PRAGMA table_info(notice_sends)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "from_block")) db.exec("ALTER TABLE notice_sends ADD COLUMN from_block TEXT");
 }
 
-export function recordIntent(db: Db, noticeId: number, chainId: number, uri: string, at: string): void {
-  db.prepare("INSERT INTO notice_sends (notice_id, chain_id, uri, intent_at) VALUES (?, ?, ?, ?)").run(noticeId, chainId, uri, at);
+export function recordIntent(db: Db, noticeId: number, chainId: number, uri: string, at: string, fromBlock: bigint): void {
+  db.prepare("INSERT INTO notice_sends (notice_id, chain_id, uri, intent_at, from_block) VALUES (?, ?, ?, ?, ?)").run(
+    noticeId,
+    chainId,
+    uri,
+    at,
+    fromBlock.toString(),
+  );
 }
 
 export function recordSent(db: Db, noticeId: number, txHash: Hex): void {
@@ -42,9 +54,16 @@ export function clearIntent(db: Db, noticeId: number): void {
 export function openIntents(db: Db): SendIntent[] {
   const rows = db
     .prepare(
-      `SELECT s.notice_id, s.chain_id, s.uri, s.intent_at, s.tx_hash FROM notice_sends s JOIN notices n ON n.id = s.notice_id
+      `SELECT s.notice_id, s.chain_id, s.uri, s.intent_at, s.tx_hash, s.from_block FROM notice_sends s JOIN notices n ON n.id = s.notice_id
        WHERE n.status <> 'posted' ORDER BY s.notice_id`,
     )
-    .all() as { notice_id: number; chain_id: number; uri: string; intent_at: string; tx_hash: Hex | null }[];
-  return rows.map((r) => ({ noticeId: r.notice_id, chainId: r.chain_id, uri: r.uri, intentAt: r.intent_at, txHash: r.tx_hash }));
+    .all() as { notice_id: number; chain_id: number; uri: string; intent_at: string; tx_hash: Hex | null; from_block: string | null }[];
+  return rows.map((r) => ({
+    noticeId: r.notice_id,
+    chainId: r.chain_id,
+    uri: r.uri,
+    intentAt: r.intent_at,
+    txHash: r.tx_hash,
+    fromBlock: r.from_block === null ? null : BigInt(r.from_block),
+  }));
 }

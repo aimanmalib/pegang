@@ -18,7 +18,8 @@ txid. Sending again after a restart would post the same notice twice.
 - A send journal (`notice_sends`) holds the intent (notice id, chain id, uri) before the transaction, and the txid as soon
   as the node accepts it. The notice is marked posted, with the chain id, after one confirmation.
 - Before sending anything new, each open intent is reconciled. A `Notice` log with the same uri (filtered by the indexed
-  token and kind, read from `deployBlock` in pages of `limits.json agent.log_page_blocks`) marks the notice posted without
+  token and kind, read from the chain head stored with the intent less `agent.log_margin_blocks`, in pages of
+  `agent.log_page_blocks`) marks the notice posted without
   a new transaction. A transaction the node reports as reverted drops the intent. So does no transaction and no log after
   `agent.reconcile_grace_s`. The notice can then be sent once more. A pending or unconfirmed transaction waits.
 - The daily cap is the lower of `agent.notices_per_day` and `agent.onchainPerDay`.
@@ -34,3 +35,13 @@ txid. Sending again after a restart would post the same notice twice.
 - A notice whose transaction is lost waits up to `reconcile_grace_s` before it is sent again.
 - Rollback: set `notices_onchain` off. Notices are recorded off chain again, and the journal and chain id column stay in
   place. The column is added with `ALTER TABLE ... ADD COLUMN`, so no rows are rebuilt.
+
+## Amendment (8 Dec 2026, after review)
+
+- `sepolia.base.org` refuses `eth_getLogs` over 200 blocks (measured: a 201-block range answers `[]`, a wider one is
+  refused). `log_page_blocks` is 200, so every page is within the limit, for the agent and for `audit-sepolia.mjs`.
+- `notice_sends.from_block` stores the head read just before the send (column added in place; older rows are null and
+  fall back to `deployBlock`). The search covers only the blocks since the intent, not the whole history.
+- A log read that fails throws before anything new is sent: the intent stays open and the notice is never sent twice.
+  Notices still waiting on an earlier intent count against the daily cap.
+

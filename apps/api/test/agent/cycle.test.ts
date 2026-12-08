@@ -14,6 +14,7 @@ function fakePoster(listed: Set<string>, low = false) {
   let next = 0n;
   const p: NoticePoster = {
     chainId: 84532,
+    head: async () => 0n,
     findNotice: async () => null,
     txState: async () => "missing",
     isListed: async (t) => listed.has(t),

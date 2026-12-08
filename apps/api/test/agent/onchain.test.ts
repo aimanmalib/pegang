@@ -7,7 +7,7 @@ import { openIntents } from "../../src/agent/sends.js";
 import { noticeById } from "../../src/agent/store.js";
 import { upsertTokens } from "../../src/engine/db.js";
 import type { Hex } from "../../src/engine/types.js";
-import { A, B, WAD, freshDb, readToken, row } from "./fixture.js";
+import { A, B, WAD, change, freshDb, readToken, row } from "./fixture.js";
 
 const T0 = new Date("2026-12-08T00:00:00Z");
 const at = (min: number) => new Date(T0.getTime() + min * 60_000);
@@ -17,7 +17,8 @@ const OFF: NoticeSettings = { onchain: false, perDay: 20, attesterMinNotices: 1,
 function fakeChain() {
   const logs: { uri: string; txHash: Hex; id: bigint }[] = [];
   const txs = new Map<Hex, "pending" | "success" | "failed">();
-  const c = { crash: false, fail: false, pending: false, sends: 0 };
+  const c = { crash: false, fail: false, pending: false, logsDown: false, sends: 0 };
+  const searches: (bigint | null)[] = [];
   const poster: NoticePoster = {
     chainId: 84532,
     isListed: async () => true,
@@ -40,11 +41,16 @@ function fakeChain() {
       if (c.crash) throw new Error("crash after send");
       return { txHash, id };
     },
-    findNotice: async (_t, _k, uri) => logs.find((l) => l.uri === uri) ?? null,
+    head: async () => 100n,
+    findNotice: async (_t, _k, uri, fromBlock) => {
+      searches.push(fromBlock);
+      if (c.logsDown) throw new Error("eth_getLogs refused");
+      return logs.find((l) => l.uri === uri) ?? null;
+    },
     txState: async (h) => txs.get(h) ?? "missing",
     lowFunds: async () => false,
   };
-  return { poster, logs, txs, c };
+  return { poster, logs, txs, c, searches };
 }
 
 /** Seeds A, then records one new notice for B (kind 1) with the switch on; returns its id. */
@@ -132,5 +138,42 @@ describe("onchain notices (one transaction per notice)", () => {
     const r = await noticeCycle(db, on, at(1 + 11), ch.poster);
     expect(r.posted).toHaveLength(1);
     expect(ch.logs).toHaveLength(1);
+  });
+
+  it("a log read that fails keeps the intent and sends nothing; the search starts at the stored head", async () => {
+    const on = { ...OFF, onchain: true };
+    const db = await oneQueued();
+    const ch = fakeChain();
+    ch.c.crash = true;
+    await expect(noticeCycle(db, on, at(1), ch.poster)).rejects.toThrow("crash after send");
+    ch.c.crash = false;
+    ch.c.logsDown = true;
+    await expect(noticeCycle(db, on, at(60), ch.poster)).rejects.toThrow("eth_getLogs refused");
+    await expect(noticeCycle(db, on, at(120), ch.poster)).rejects.toThrow("eth_getLogs refused");
+    expect(ch.c.sends).toBe(1);
+    expect(openIntents(db)).toHaveLength(1);
+    expect(ch.searches).toEqual([100n, 100n]);
+    ch.c.logsDown = false;
+    const r = await noticeCycle(db, on, at(180), ch.poster);
+    expect(r.reconciled).toHaveLength(1);
+    expect(ch.c.sends).toBe(1);
+  });
+
+  it("a waiting intent counts against the daily cap", async () => {
+    const on = { ...OFF, onchain: true, perDay: 1 };
+    const db = freshDb();
+    readToken(db, A, "NVDAc", 100n, WAD);
+    await noticeCycle(db, OFF, T0, null);
+    readToken(db, B, "AAPLc", 100n, WAD);
+    const ch = fakeChain();
+    ch.c.pending = true;
+    await expect(noticeCycle(db, on, at(1), ch.poster)).rejects.toThrow("timeout");
+    ch.c.pending = false;
+    readToken(db, A, "NVDAc", 101n, 2n * WAD, null, [change(A, 101n, WAD, 2n * WAD)]);
+    const r = await noticeCycle(db, on, at(2), ch.poster);
+    expect(r.recorded.length).toBeGreaterThan(0);
+    expect(r.waiting).toHaveLength(1);
+    expect(r.posted).toEqual([]);
+    expect(ch.c.sends).toBe(1);
   });
 });

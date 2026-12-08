@@ -18,8 +18,11 @@ export interface NoticePoster {
   /** Sends PegangAgent.post with the builder-code suffix; `onSent` gets the txid as soon as the node accepts it, then
    * waits for one confirmation and returns tx and on-chain id. */
   post(token: Hex, kind: number, dataHash: Hex, uri: string, onSent: (txHash: Hex) => void): Promise<{ txHash: Hex; id: bigint }>;
-  /** The Notice log for (token, kind) whose uri equals `uri`, read from the deploy block; null when there is none. */
-  findNotice(token: Hex, kind: number, uri: string): Promise<{ txHash: Hex; id: bigint } | null>;
+  /** Current chain head; stored with each intent so a later search reads only the blocks after it. */
+  head(): Promise<bigint>;
+  /** The Notice log for (token, kind) whose uri equals `uri`, read from `fromBlock` (less a margin; the deploy block when
+   * null) to the head in pages the RPC accepts; null when there is none. Throws when the logs cannot be read. */
+  findNotice(token: Hex, kind: number, uri: string, fromBlock: bigint | null): Promise<{ txHash: Hex; id: bigint } | null>;
   /** pending = known to the node, not mined; missing = unknown to the node (dropped or never sent). */
   txState(txHash: Hex): Promise<"pending" | "success" | "failed" | "missing">;
   /** True when the attester balance covers fewer than `notices` posts at the current gas price. */
@@ -96,11 +99,12 @@ export async function noticeCycle(db: Db, s: NoticeSettings, now: Date, poster: 
     await reconcile(db, poster, s, nowS, iso, res);
     const waiting = new Set(res.waiting);
     const queue = queuedNotices(db).filter((n) => n.id >= s.fromId && !waiting.has(n.id));
-    const budget = Math.max(0, s.perDay - postedOnDay(db, day));
+    // Waiting intents may still land today, so they count against the daily cap.
+    const budget = Math.max(0, s.perDay - postedOnDay(db, day) - res.waiting.length);
     for (const n of queue.slice(0, budget)) {
       if (n.kind !== 6 && !(await poster.isListed(n.token))) await poster.list(n.token, n.symbol);
       const uri = `${s.publicUrl}/n/${n.id}.json`;
-      recordIntent(db, n.id, poster.chainId, uri, iso);
+      recordIntent(db, n.id, poster.chainId, uri, iso, await poster.head());
       const r = await poster.post(n.token, n.kind, n.dataHash, uri, (h) => recordSent(db, n.id, h));
       markPosted(db, n.id, r.txHash, r.id.toString(), iso, poster.chainId);
       res.posted.push(n.id);
@@ -112,13 +116,13 @@ export async function noticeCycle(db: Db, s: NoticeSettings, now: Date, poster: 
   return res;
 }
 
-/** Settles every open intent before new sends: a matching Notice log marks the notice posted; a failed tx, or no tx and no
+/** Settles every open intent before new sends (a log read that fails throws, so nothing new is sent this cycle): a matching Notice log marks the notice posted; a failed tx, or no tx and no
  * log after the grace period, drops the intent so the notice is sent again; anything else waits for a later cycle. */
 async function reconcile(db: Db, poster: NoticePoster, s: NoticeSettings, nowS: number, iso: string, res: NoticeCycleResult): Promise<void> {
   for (const i of openIntents(db)) {
     const n = noticeById(db, i.noticeId);
     if (!n) continue;
-    const found = await poster.findNotice(n.token, n.kind, i.uri);
+    const found = await poster.findNotice(n.token, n.kind, i.uri, i.fromBlock);
     if (found) {
       markPosted(db, n.id, found.txHash, found.id.toString(), iso, i.chainId);
       res.reconciled.push(n.id);

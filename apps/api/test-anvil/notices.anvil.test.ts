@@ -39,7 +39,7 @@ beforeAll(async () => {
   pass = local.contracts.pass;
   tokens = local.candidates.map((c) => c.address);
   const attester = await client.readContract({ address: agent, abi: parseAbi(["function attester() view returns (address)"]), functionName: "attester" });
-  poster = noticePoster({ client, wallet, account: attester, chainId: await client.getChainId(), agent, suffix: SUFFIX, deployBlock: 0n, pageBlocks: 50n, postGas: 80_000n, confirmTimeoutMs: 15_000 });
+  poster = noticePoster({ client, wallet, account: attester, chainId: await client.getChainId(), agent, suffix: SUFFIX, deployBlock: 0n, pageBlocks: 50n, marginBlocks: 5n, postGas: 80_000n, confirmTimeoutMs: 15_000 });
 });
 
 describe("onchain notices on anvil (mirror agent)", () => {
@@ -84,7 +84,7 @@ describe("onchain notices on anvil (mirror agent)", () => {
       expect((await client.getTransaction({ hash: n.txHash! })).input.toLowerCase().endsWith(SUFFIX.slice(2).toLowerCase())).toBe(true);
     }
     expect(noticeById(db, old[0]!)?.status).toBe("offchain");
-    expect(await poster.findNotice(t1, 1, `https://example.test/n/${old[0]}.json`)).toBeNull();
+    expect(await poster.findNotice(t1, 1, `https://example.test/n/${old[0]}.json`, null)).toBeNull();
 
     const audit = JSON.parse(execFileSync(process.execPath, [AUDIT, "--json", "--rpc", RPC, "--agent", agent, "--pass", pass, "--from-block", "0", "--page", "50", "--project", ""], { encoding: "utf8" })) as Record<string, number>;
     expect(audit).toMatchObject({ chainId: 31337, notices: posted.length, uniqueUri: posted.length, uniqueHash: posted.length });
