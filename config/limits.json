@@ -205,7 +205,8 @@
     }
   },
   "sepolia_stats": {
-    "$comment": "Base Sepolia (testnet) counts on /stats and /v1/stats (SP5). The API reads the mirror contracts' logs every sync_s seconds, at most max_pages_per_sync pages of agent.log_page_blocks blocks per step, up to the head less confirm_blocks.",
+    "$comment": "Base Sepolia (testnet) counts on /stats and /v1/stats (SP5). The API reads the mirror contracts' logs every sync_s seconds, at most max_pages_per_sync pages of agent.log_page_blocks blocks per step, up to the head less confirm_blocks. audit_concurrency: eth_getLogs pages in flight per contract in scripts/chain/audit-sepolia.mjs (one page at a time took over 240 s from deployBlock, measured 8 Dec 2026).",
+    "audit_concurrency": 6,
     "sync_s": 60,
     "max_pages_per_sync": 50,
     "confirm_blocks": 2

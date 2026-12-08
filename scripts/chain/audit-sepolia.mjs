@@ -4,8 +4,11 @@
 // Agent notices are agent work, reported apart and never added to users.
 //
 // Usage: node scripts/chain/audit-sepolia.mjs [--json] [--rpc URL] [--agent ADDR] [--pass ADDR] [--from-block N]
-//                                             [--project ADDR,ADDR] [--page N]
-// Defaults: config/sepolia.json (rpc, agent, pass, deployBlock, projectWallets) and limits.json agent.log_page_blocks.
+//                                             [--project ADDR,ADDR] [--page N] [--concurrency N]
+// Defaults: config/sepolia.json (logRpcs, agent, pass, deployBlock, projectWallets) and limits.json
+// sepolia_stats.audit_concurrency (pages in flight per contract). logRpcs = log hosts in order, each with its own page
+// size: sepolia.base.org refuses ranges over 200 blocks and 25 requests a second, so a read from deployBlock through it
+// alone outgrew 240 s (measured 8 Dec 2026). --rpc reads through one host with --page or agent.log_page_blocks.
 // Read only: no key, no transaction.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -61,23 +64,56 @@ export function summarize({ notices, passes, follows }, projectWallets) {
   };
 }
 
-/** Logs of `abi` events at `address` from `fromBlock` to `toBlock`, in pages of `page` blocks. */
-export async function pagedLogs(client, { address, abi, fromBlock, toBlock, page }) {
-  const out = [];
-  for (let start = fromBlock; start <= toBlock; start += page) {
-    const end = start + page - 1n < toBlock ? start + page - 1n : toBlock;
-    out.push(...(await client.getLogs({ address, events: abi, fromBlock: start, toBlock: end, strict: true })));
-  }
-  return out;
+/**
+ * Logs of `abi` events at `address` from `fromBlock` to `toBlock`, in pages of `page` blocks, at most `concurrency`
+ * pages in flight. Pages come back in block order whatever order they finish in.
+ */
+export async function pagedLogs(client, { address, abi, fromBlock, toBlock, page, concurrency = 1 }) {
+  const ranges = [];
+  for (let start = fromBlock; start <= toBlock; start += page) ranges.push([start, start + page - 1n < toBlock ? start + page - 1n : toBlock]);
+  const pages = new Array(ranges.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < ranges.length) {
+      const i = next++;
+      const [from, to] = ranges[i];
+      pages[i] = await client.getLogs({ address, events: abi, fromBlock: from, toBlock: to, strict: true });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, ranges.length)) }, worker));
+  return pages.flat();
 }
 
-export async function audit({ rpc, agent, pass, fromBlock, page, projectWallets }) {
-  const client = createPublicClient({ transport: http(rpc, { retryCount: 2, timeout: 20_000 }) });
+/** One full read of both contracts' logs through one host. */
+async function readAll({ url, pageBlocks, concurrency }, { agent, pass, fromBlock }) {
+  const client = createPublicClient({ transport: http(url, { retryCount: 2, timeout: 20_000 }) });
   const [chainId, toBlock] = await Promise.all([client.getChainId(), client.getBlockNumber()]);
+  const page = BigInt(pageBlocks);
   const [agentLogs, passLogs] = await Promise.all([
-    pagedLogs(client, { address: agent, abi: AGENT_EVENTS, fromBlock, toBlock, page }),
-    pagedLogs(client, { address: pass, abi: PASS_EVENTS, fromBlock, toBlock, page }),
+    pagedLogs(client, { address: agent, abi: AGENT_EVENTS, fromBlock, toBlock, page, concurrency }),
+    pagedLogs(client, { address: pass, abi: PASS_EVENTS, fromBlock, toBlock, page, concurrency }),
   ]);
+  return { chainId, toBlock, agentLogs, passLogs };
+}
+
+/**
+ * `hosts`: [{ url, pageBlocks, concurrency }] tried in order; a host that fails or answers another chain passes the whole
+ * read to the next one (no mixing of pages from two hosts). `onSkip(url, reason)` hears each host given up on.
+ */
+export async function audit({ hosts, agent, pass, fromBlock, expectChainId, projectWallets, read = readAll, onSkip = () => {} }) {
+  let got;
+  for (const h of hosts) {
+    try {
+      const r = await read(h, { agent, pass, fromBlock });
+      if (expectChainId !== undefined && r.chainId !== expectChainId) throw new Error(`chain ${r.chainId}, expected ${expectChainId}`);
+      got = { ...r, rpc: h.url };
+      break;
+    } catch (e) {
+      onSkip(h.url, e.message.split('\n')[0]);
+    }
+  }
+  if (!got) throw new Error(`no log host answered (${hosts.map((h) => h.url).join(', ')})`);
+  const { chainId, toBlock, agentLogs, passLogs } = got;
   const notices = agentLogs.map((l) => ({ dataHash: l.args.dataHash, uri: l.args.uri }));
   const passes = passLogs.filter((l) => l.eventName === 'PassIssued').map((l) => ({ holder: l.args.holder }));
   const follows = passLogs
@@ -85,6 +121,7 @@ export async function audit({ rpc, agent, pass, fromBlock, page, projectWallets 
     .map((l) => ({ eventName: l.eventName, follower: l.args.follower, token: l.args.token, blockNumber: l.blockNumber, logIndex: l.logIndex }));
   return {
     chainId,
+    rpc: got.rpc,
     agent,
     pass,
     fromBlock: fromBlock.toString(),
@@ -99,7 +136,7 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') o.json = true;
-    else if (['--rpc', '--agent', '--pass', '--from-block', '--project', '--page'].includes(a)) {
+    else if (['--rpc', '--agent', '--pass', '--from-block', '--project', '--page', '--concurrency'].includes(a)) {
       const v = argv[++i];
       if (v === undefined) throw new Error(`${a} needs a value`);
       o[a.slice(2)] = v;
@@ -113,16 +150,20 @@ async function main() {
   const c = readJson('config/sepolia.json');
   const limits = readJson('config/limits.json');
   const projectWallets = args.project ? args.project.split(',').filter(Boolean) : c.projectWallets.map((w) => w.address);
+  const concurrency = Number(args.concurrency ?? limits.sepolia_stats.audit_concurrency);
+  const hosts = args.rpc
+    ? [{ url: args.rpc, pageBlocks: Number(args.page ?? limits.agent.log_page_blocks), concurrency }]
+    : (c.logRpcs ?? [{ url: c.rpc, pageBlocks: limits.agent.log_page_blocks }]).map((h) => ({ concurrency, ...h, pageBlocks: Number(args.page ?? h.pageBlocks) }));
   const opts = {
-    rpc: args.rpc ?? c.rpc,
+    hosts,
+    expectChainId: c.chainId,
     agent: args.agent ?? c.agent,
     pass: args.pass ?? c.pass,
     fromBlock: BigInt(args['from-block'] ?? c.deployBlock),
-    page: BigInt(args.page ?? limits.agent.log_page_blocks),
     projectWallets,
   };
   if (!opts.agent || !opts.pass) throw new Error('agent and pass addresses are required (config/sepolia.json or flags)');
-  const r = await audit(opts);
+  const r = await audit({ ...opts, onSkip: (url, why) => console.error(`audit-sepolia: ${url} skipped: ${why}`) });
   if (args.json) process.stdout.write(`${JSON.stringify(r)}\n`);
   else {
     console.log(`Base Sepolia (testnet) audit, chain ${r.chainId}, blocks ${r.fromBlock}-${r.toBlock}`);

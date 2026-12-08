@@ -1,8 +1,12 @@
 {
-  "$comment": "Base Sepolia (testnet) mirror deployment (ADR 0029, 0030, 0035). Inputs: chainId, rpc, explorer, explorers (block explorer per chain id, for the project wallet links on /stats), site, baseURI. scripts/chain/deploy-sepolia.mjs adds the deployment fields. projectWallets are internal and never counted as users.",
+  "$comment": "Base Sepolia (testnet) mirror deployment (ADR 0029, 0030, 0035). Inputs: chainId, rpc, logRpcs (log hosts for scripts/chain/audit-sepolia.mjs in order, each with the widest eth_getLogs range it accepts, measured 8 Dec 2026: publicnode 50000, sepolia.base.org 200), explorer, explorers (block explorer per chain id, for the project wallet links on /stats), site, baseURI. scripts/chain/deploy-sepolia.mjs adds the deployment fields. projectWallets are internal and never counted as users.",
   "chainId": 84532,
   "network": "base-sepolia",
   "rpc": "https://sepolia.base.org",
+  "logRpcs": [
+    { "url": "https://base-sepolia-rpc.publicnode.com", "pageBlocks": 50000 },
+    { "url": "https://sepolia.base.org", "pageBlocks": 200 }
+  ],
   "explorer": "https://base-sepolia.blockscout.com",
   "explorers": {
     "8453": "https://base.blockscout.com",
