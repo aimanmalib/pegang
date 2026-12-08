@@ -2,8 +2,8 @@
 Runs against the offline preview server (apps/api/src/web/preview.ts) or a running deploy when PEGANG_BASE_URL is set.
 
 Chromium desktop 1440, WebKit iPhone 13 (390 x 844) and WebKit at 320 px, EN and BM:
-- the strip lists min(liveStrip.count, notices in /feed.json) rows, each linking to /n/<id>; the proof card (when /api/stats has
-  one) ends inside the first 844 px on the iPhone 13 run;
+- the strip lists min(liveStrip.count, notices in /feed.json) rows, each linking to /n/<id>; on the iPhone 13 run the proof card
+  (when /api/stats has one) and the second real notice row both end inside the first 844 px;
 - while /feed.json is held back, the placeholder rows keep the space: the phone figure below does not move when the list arrives
   (/api/meta is answered with count = notices available, so a full list fills the reserved height);
 - with /feed.json blocked (route abort) the error message and a "Try again" button of at least 44 px show;
@@ -24,6 +24,7 @@ from web_shots import start_preview  # noqa: E402
 
 OVERFLOW_JS = "document.documentElement.scrollWidth - document.documentElement.clientWidth"
 HEADERS = {"x-pegang-measure": "1"}
+FIRST_SCREEN = 844  # iPhone 13 screen height in CSS px (Playwright's viewport is the 664 px below the browser chrome)
 
 
 def hold(waiting: list):
@@ -109,8 +110,14 @@ def main(out: Path) -> int:
                         box = page.locator("section.proof").bounding_box()
                         if box is None:
                             fails.append(f"{tag}: proof card missing")
-                        elif name == "webkit-iphone13" and box["y"] + box["height"] > 844:
-                            fails.append(f"{tag}: proof card ends at {box['y'] + box['height']:.0f} px, below the first 844 px")
+                        elif name == "webkit-iphone13" and box["y"] + box["height"] > FIRST_SCREEN:
+                            fails.append(f"{tag}: proof card ends at {box['y'] + box['height']:.0f} px, below the first {FIRST_SCREEN} px")
+                    if name == "webkit-iphone13" and want >= 2:
+                        # The phone's first screen (844 px) holds the proof card and at least two real notice rows.
+                        second = page.locator(".live-list .live-row:not(.live-skel)").nth(1).bounding_box()
+                        if second is None or second["y"] + second["height"] > FIRST_SCREEN:
+                            end = "missing" if second is None else f"ends at {second['y'] + second['height']:.0f} px"
+                            fails.append(f"{tag}: second notice row {end}, below the first {FIRST_SCREEN} px")
                     if page.evaluate(OVERFLOW_JS) > 0:
                         fails.append(f"{tag}: horizontal overflow")
                     page.screenshot(path=str(out / f"home-live-{name}-{lang}.png"), full_page=False)

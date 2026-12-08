@@ -37,7 +37,7 @@
   font-weight: 600;
 }
 .live-note {
-  margin: 0 0 var(--space-2);
+  margin: var(--space-2) 0 0;
   font-size: var(--step--1);
   color: var(--ink-soft);
 }

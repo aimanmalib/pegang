@@ -14,10 +14,10 @@ export function SampleWallet() {
     <p className="sample">
       {w && isWallet(w) ? (
         <>
-          <Link to={`/w/${w}`} className="btn-line">
+          <Link to={`/w/${w}`} className="btn-line" aria-describedby="sample-note">
             {t.home.sample}
           </Link>
-          <span className="sample-note">{t.home.sampleNote}</span>
+          <span id="sample-note" className="sample-note">{t.home.sampleNote}</span>
         </>
       ) : null}
     </p>

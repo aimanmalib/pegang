@@ -3,7 +3,7 @@
 .proof {
   min-width: 0;
   margin: 0;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--paper-deep);
   border-radius: var(--radius);
 }

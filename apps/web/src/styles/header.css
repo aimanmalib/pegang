@@ -1,0 +1,88 @@
+/* Header (components/Shell.tsx): solid paper, a static guilloche band. Moved out of app.css to keep files small. */
+.hdr {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.hdr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3) var(--space-1);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--step-2);
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.lang {
+  font: 600 var(--step--1) / 1 var(--sans);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.lang:hover {
+  background: var(--paper-deep);
+}
+/* Phones: one row that scrolls sideways inside the nav (the page itself never scrolls sideways), so the header stays one
+   tap row tall and the first screen keeps room for the agent's notices (JR4). From 40rem the links wrap. */
+.nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1) var(--space-4);
+  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar {
+  display: none;
+}
+.nav a:focus-visible {
+  outline-offset: -2px;
+}
+.nav a {
+  flex: none;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+}
+.nav a.on,
+.nav a:hover {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--green);
+}
+.guilloche {
+  display: block;
+  width: 100%;
+  height: 28px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 0.6;
+  opacity: 0.35;
+}
+@media (min-width: 40rem) {
+  .nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}

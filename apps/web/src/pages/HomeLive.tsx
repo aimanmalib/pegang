@@ -50,7 +50,6 @@ export function HomeLive({ s }: { s: Stats | null }) {
               {t.home.liveAll}
             </Link>
           </div>
-          <p className="live-note">{t.home.liveNote}</p>
           <div className="live-body" style={{ "--rows": rows } as CSSProperties}>
             {live.state === "ok" && live.notices.length ? (
               <ol className="live-list">
@@ -82,6 +81,7 @@ export function HomeLive({ s }: { s: Stats | null }) {
               ) : null}
             </div>
           </div>
+          <p className="live-note">{t.home.liveNote}</p>
         </section>
       ) : null}
     </div>
