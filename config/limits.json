@@ -13,9 +13,13 @@
     "price_stop_after_refusal_s": 3600
   },
   "agent": {
-    "$comment": "Notice agent (PRD 4.6.1-2). notices_per_day: onchain posts per UTC day; the rest wait in the queue with one warn. attester_min_notices: warn when the attester balance covers fewer posts. The detector runs after each multiplier poll.",
+    "$comment": "Notice agent (PRD 4.6.1-2). notices_per_day: onchain posts per UTC day; the rest wait in the queue with one warn. attester_min_notices: warn when the attester balance covers fewer posts. The detector runs after each multiplier poll. Base Sepolia (testnet) notices (SP4b, KP22). onchainPerDay: notices sent on chain per UTC day (the lower of this and notices_per_day applies). reconcile_grace_s: an intent with no Notice log and no mined tx is dropped and the notice sent again only after this wait. log_page_blocks: one eth_getLogs page. post_gas: gas of one post, for the attester low-funds warn.",
     "notices_per_day": 20,
-    "attester_min_notices": 200
+    "attester_min_notices": 200,
+    "onchainPerDay": 20,
+    "reconcile_grace_s": 600,
+    "log_page_blocks": 9000,
+    "post_gas": 80000
   },
   "language": {
     "forbiddenPhrases": [

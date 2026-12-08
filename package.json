@@ -13,7 +13,7 @@
     "test:bip": "node --test scripts/bip/owner-page.test.mjs scripts/bip/daily.test.mjs scripts/bip/distribution.test.mjs scripts/bip/showcase.test.mjs",
     "spike": "node scripts/spike/spike.mjs",
     "gate": "bash scripts/gerbang-ujian.sh",
-    "test:chain": "node --test scripts/chain/deploy-sepolia.test.mjs"
+    "test:chain": "node --test scripts/chain/deploy-sepolia.test.mjs scripts/chain/audit-sepolia.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

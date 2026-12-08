@@ -356,6 +356,7 @@
     "offchain": "Direkod di luar rantaian",
     "queued": "Menunggu dihantar ke rantaian",
     "posted": "Notis rantaian {id}",
+    "postedSepolia": "Notis rantaian {id} di Base Sepolia (testnet)",
     "subscribe": "Ikuti:",
     "rss": "RSS",
     "jsonFeed": "JSON Feed",

@@ -356,6 +356,7 @@
     "offchain": "Recorded off chain",
     "queued": "Waiting to be posted on chain",
     "posted": "Onchain notice {id}",
+    "postedSepolia": "Onchain notice {id} on Base Sepolia (testnet)",
     "subscribe": "Follow:",
     "rss": "RSS",
     "jsonFeed": "JSON Feed",

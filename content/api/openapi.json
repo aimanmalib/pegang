@@ -202,7 +202,8 @@
           "createdAt": { "type": "string" },
           "status": { "type": "string", "enum": ["offchain", "queued", "posted"] },
           "document": { "type": "string" },
-          "tx": { "type": ["string", "null"] },
+          "tx": { "type": ["string", "null"], "description": "Explorer link of the posting transaction" },
+          "network": { "type": ["string", "null"], "description": "base-sepolia (Base Sepolia testnet) or base; null before posting" },
           "onchainId": { "type": ["string", "null"] }
         }
       },

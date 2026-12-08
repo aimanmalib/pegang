@@ -38,7 +38,7 @@ describe("feed grouping (H3)", () => {
   });
 
   it("puts a multiplier notice above newer minted notices whatever order the rows arrive in", () => {
-    const mk = (id: number, kind: number, createdAt: string) => ({ id, kind, token: token(id), ref: "r", symbol: `S${id}`, body: "{}", dataHash: "0x" as Hex, createdAt, status: "offchain" as const, txHash: null, onchainId: null, postedAt: null });
+    const mk = (id: number, kind: number, createdAt: string) => ({ id, kind, token: token(id), ref: "r", symbol: `S${id}`, body: "{}", dataHash: "0x" as Hex, createdAt, status: "offchain" as const, txHash: null, onchainId: null, postedAt: null, chainId: null });
     const priority = [mk(1, 3, "2026-11-01T00:00:00Z")];
     const rest = [mk(5, 1, "2026-12-01T00:00:00Z"), mk(6, 1, "2026-12-01T01:00:00Z"), mk(7, 5, "2026-12-02T00:00:00Z")];
     const out = arrangeFeed(priority, rest, G, 10);

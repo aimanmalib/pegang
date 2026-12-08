@@ -6,6 +6,7 @@ import type { FastifyInstance } from "fastify";
 import type { Db } from "../engine/db.js";
 import { hasNoticeTables, latestNotices, noticeById, type NoticeRow } from "../agent/store.js";
 import { groupedFeed, type FeedEntry, type FeedGrouping } from "./feed-groups.js";
+import { loadConfig } from "../config.js";
 
 export interface NoticeText {
   feedTitle: string;
@@ -33,7 +34,19 @@ export function noticeTitle(n: Pick<NoticeRow, "symbol" | "kind">, text: NoticeT
   return text.item.replace("{symbol}", n.symbol).replace("{kind}", text.kinds[String(n.kind)] ?? String(n.kind));
 }
 
+let sepolia: { chainId: number; explorer: string; network: string } | undefined;
+/** Base Sepolia (testnet) explorer for notices posted there (config/sepolia.json), read once. */
+const sepoliaNet = () => (sepolia ??= loadConfig<{ chainId: number; explorer: string; network: string }>("sepolia"));
+
+/** Network and explorer link of a posted notice: Base Sepolia notices link to its explorer, others to the mainnet one. */
+export function noticeChain(n: Pick<NoticeRow, "txHash" | "chainId">, mainnetExplorer: string): { network: string | null; tx: string | null } {
+  if (!n.txHash) return { network: null, tx: null };
+  const s = sepoliaNet();
+  return n.chainId === s.chainId ? { network: s.network, tx: `${s.explorer}/tx/${n.txHash}` } : { network: "base", tx: `${mainnetExplorer}/tx/${n.txHash}` };
+}
+
 export function noticeView(n: NoticeRow, d: Pick<NoticeRouteDeps, "publicUrl" | "explorer">) {
+  const chain = noticeChain(n, d.explorer);
   return {
     id: n.id,
     kind: n.kind,
@@ -43,7 +56,8 @@ export function noticeView(n: NoticeRow, d: Pick<NoticeRouteDeps, "publicUrl" | 
     createdAt: n.createdAt,
     status: n.status,
     document: `${d.publicUrl}/n/${n.id}.json`,
-    tx: n.txHash ? `${d.explorer}/tx/${n.txHash}` : null,
+    tx: chain.tx,
+    network: chain.network,
     onchainId: n.onchainId,
   };
 }

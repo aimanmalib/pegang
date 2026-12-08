@@ -184,6 +184,8 @@ export interface NoticeItem {
   status: "offchain" | "queued" | "posted";
   document: string;
   tx: string | null;
+  /** "base-sepolia" for Base Sepolia (testnet) notices, "base" for mainnet, null before posting. */
+  network?: string | null;
   onchainId: string | null;
   doc?: Record<string, string | null>;
 }

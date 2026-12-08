@@ -17,7 +17,8 @@ function useNoticeText() {
   const kinds = t.notices.kinds as Record<string, string>;
   return {
     title: (n: Pick<NoticeItem, "symbol" | "kind">) => fill(t.notices.item, { symbol: n.symbol, kind: kinds[String(n.kind)] ?? String(n.kind) }),
-    status: (n: NoticeItem) => (n.status === "posted" ? fill(t.notices.posted, { id: n.onchainId ?? "" }) : t.notices[n.status]),
+    status: (n: NoticeItem) =>
+      n.status === "posted" ? fill(n.network === "base-sepolia" ? t.notices.postedSepolia : t.notices.posted, { id: n.onchainId ?? "" }) : t.notices[n.status],
   };
 }
 

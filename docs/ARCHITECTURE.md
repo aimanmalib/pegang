@@ -34,8 +34,10 @@ Diagram source: `evidence/architecture.svg`; render with `node scripts/architect
    `engine.price_stop_after_refusal_s` (ADR 0005).
 4. **Notices.** After each multiplier poll the detector compares the new state with the last snapshot and records notice
    types 1 to 5 as canonical JSON documents with a `keccak256` hash (`/n/<id>.json`). Detection is idempotent per token,
-   type and reference. Posting on chain waits for the contracts and the `flags.json notices_onchain` switch; until then
-   notices are recorded off chain only (ADR 0011).
+   type and reference. Posting on chain needs the `flags.json notices_onchain` switch, the agent contract and the attester
+   key; until then notices are recorded off chain only (ADR 0011). On Base Sepolia (testnet) each new notice from
+   `sepolia.json noticesOnchainFromId` gets exactly one `post` transaction, journalled before the send and reconciled with
+   the `Notice` logs after a restart (ADR 0037).
 5. **Wallet lookups.** `/w/<address>` and `/v1/wallet/<address>` read balances at the head and at the archive block before
    each multiplier change, through a shared RPC queue that walks an ordered host list (`rpc.primary`, `rpc.fallbacks`, `rpc.archive`; ADR 0031). Archive balances are held in
    process memory for at most `limits.json lookup.archive_cache_s` and never written to disk (ADR 0019). Results are

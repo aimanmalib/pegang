@@ -10,6 +10,8 @@ services:
     restart: unless-stopped
     environment:
       TZ: UTC
+      # Base Sepolia attester key for onchain notices (run-time env only; empty = notices stay off chain).
+      PEGANG_SEPOLIA_ATTESTER_KEY: ${PEGANG_SEPOLIA_ATTESTER_KEY:-}
     volumes:
       - ${PEGANG_DATA:?set PEGANG_DATA in deploy/hos.env}:/data
     read_only: true

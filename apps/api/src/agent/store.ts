@@ -4,6 +4,7 @@ import { changesFor } from "../engine/db.js";
 import type { Hex } from "../engine/types.js";
 import type { NoticeEvent, TokenNow, TokenSnapshot } from "./detect.js";
 import { noticeDoc } from "./notice.js";
+import { openSendTable } from "./sends.js";
 
 export type NoticeStatus = "offchain" | "queued" | "posted";
 
@@ -29,6 +30,10 @@ CREATE TABLE IF NOT EXISTS notices (
 
 export function openNoticeTables(db: Db): void {
   db.exec(SCHEMA);
+  openSendTable(db);
+  // Added for Base Sepolia (SP4b): the chain a posted notice is on. ADD COLUMN keeps every row (no table rebuild).
+  const cols = db.prepare("PRAGMA table_info(notices)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "chain_id")) db.exec("ALTER TABLE notices ADD COLUMN chain_id INTEGER");
 }
 
 export function meta(db: Db, key: string): string | null {
@@ -110,6 +115,8 @@ export interface NoticeRow {
   txHash: Hex | null;
   onchainId: string | null;
   postedAt: string | null;
+  /** Chain of the onchain notice (8453 Base, 84532 Base Sepolia); null when not posted or posted before the column existed. */
+  chainId: number | null;
 }
 
 interface RawRow {
@@ -125,6 +132,7 @@ interface RawRow {
   tx_hash: Hex | null;
   onchain_id: string | null;
   posted_at: string | null;
+  chain_id?: number | null;
 }
 
 const toRow = (r: RawRow): NoticeRow => ({
@@ -140,6 +148,7 @@ const toRow = (r: RawRow): NoticeRow => ({
   txHash: r.tx_hash,
   onchainId: r.onchain_id,
   postedAt: r.posted_at,
+  chainId: r.chain_id ?? null,
 });
 
 export function noticeById(db: Db, id: number): NoticeRow | null {
@@ -178,8 +187,8 @@ export function postedOnDay(db: Db, dayIso: string): number {
   return r.n;
 }
 
-export function markPosted(db: Db, id: number, txHash: Hex, onchainId: string, postedAt: string): void {
-  db.prepare("UPDATE notices SET status = 'posted', tx_hash = ?, onchain_id = ?, posted_at = ? WHERE id = ?").run(txHash, onchainId, postedAt, id);
+export function markPosted(db: Db, id: number, txHash: Hex, onchainId: string, postedAt: string, chainId: number | null = null): void {
+  db.prepare("UPDATE notices SET status = 'posted', tx_hash = ?, onchain_id = ?, posted_at = ?, chain_id = ? WHERE id = ?").run(txHash, onchainId, postedAt, chainId, id);
 }
 
 /** True when the notice tables exist (the API may start before the agent created them). */

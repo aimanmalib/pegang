@@ -5,7 +5,7 @@ import { saveReading, upsertTokens } from "../../src/engine/db.js";
 import type { Hex } from "../../src/engine/types.js";
 import { A, B, WAD, change, freshDb, readToken, row } from "./fixture.js";
 
-const OFF: NoticeSettings = { onchain: false, perDay: 2, attesterMinNotices: 200, publicUrl: "https://example.test" };
+const OFF: NoticeSettings = { onchain: false, perDay: 2, attesterMinNotices: 200, publicUrl: "https://example.test", fromId: 0, reconcileGraceS: 600 };
 const T0 = new Date("2026-11-16T00:00:00Z");
 const later = (min: number) => new Date(T0.getTime() + min * 60_000);
 
@@ -13,6 +13,9 @@ function fakePoster(listed: Set<string>, low = false) {
   const calls: string[] = [];
   let next = 0n;
   const p: NoticePoster = {
+    chainId: 84532,
+    findNotice: async () => null,
+    txState: async () => "missing",
     isListed: async (t) => listed.has(t),
     list: async (t: Hex) => {
       calls.push(`list ${t}`);
