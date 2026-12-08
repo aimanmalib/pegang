@@ -116,11 +116,12 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   const receiptsOn = Boolean(d.flags.inbox && d.inbox && d.flags.receipts && d.receipt);
   const relayOn = Boolean(d.flags.inbox && d.inbox && d.flags.sepolia_relay && d.relay);
+  const liveStrip = d.liveStrip ? { count: d.liveStrip.count, refresh_s: d.liveStrip.refresh_s, retry_s: d.liveStrip.retry_s } : null;
   const retries = d.walletRetries ? { count: d.walletRetries.count, base_ms: d.walletRetries.base_ms, max_ms: d.walletRetries.max_ms } : null;
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip: d.liveStrip ?? null };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip };
   });
 
   app.get("/api/health", async (_req, reply) => {

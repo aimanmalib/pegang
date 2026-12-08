@@ -9,7 +9,7 @@ import type { WalletPosition } from "../../src/engine/position-store.js";
 import type { Hex } from "../../src/engine/types.js";
 import { walletLookup, type LookupLimits } from "../../src/wallet/lookup.js";
 import { clientResolver, mintBlocked, type TrustConfig } from "../../src/web/client.js";
-import { buildServer } from "../../src/web/server.js";
+import { buildServer, type LiveStrip } from "../../src/web/server.js";
 
 const trust = loadConfig<{ trust: TrustConfig }>("limits").trust;
 const lookupLimits = loadConfig<{ lookup: LookupLimits }>("limits").lookup;
@@ -141,6 +141,12 @@ describe("web server", () => {
     const app = await server({ sampleWallet: WALLET });
     expect((await app.inject("/api/meta")).json().sampleWallet).toBe(WALLET);
     expect((await (await server()).inject("/api/meta")).json().sampleWallet).toBeNull();
+  });
+
+  it("reports only the live strip values in /api/meta, null when none is set (JR4)", async () => {
+    const strip = { $comment: "not served", count: 3, refresh_s: 30, retry_s: 5 } as unknown as LiveStrip;
+    expect((await (await server({ liveStrip: strip })).inject("/api/meta")).json().liveStrip).toEqual({ count: 3, refresh_s: 30, retry_s: 5 });
+    expect((await (await server()).inject("/api/meta")).json().liveStrip).toBeNull();
   });
 
   it("answers 503 with Retry-After when every host fails and no good read exists (ADR 0031)", async () => {
