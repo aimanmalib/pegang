@@ -1,15 +1,26 @@
 # Submission form draft: Stocks Maxxing Season
 
-Draft for the Stocks Maxxing Season submission form. The owner opens the form, pastes each field by hand and presses Submit.
-Nobody fills or sends the form on the owner's behalf (official rules section 5: entries made through automated means are void).
+Draft for the Stocks Maxxing Season submission form and the submission post on X, both made from the owner's own accounts
+(X @aimanmalib_ and the owner's Google account), with the same identity used throughout the Quest.
 
 The form link was not published when this draft was written. The fields below follow the text in the event page:
 "Submit your project ID, Builder Code, live product, demo, posts and traction data". Check them against the real form on the day.
 
-Every value in braces, such as `{tokens}`, is filled on the morning of submission from numbers measured that day and written to
-`docs/MEASURED.md`. Names match the measures in `config/bip.json`. A value that cannot be measured that day is left out, not guessed.
-Use exactly one traction version: A when the contracts are on Base mainnet, S when only the Base Sepolia (testnet) mirror is live,
-B when neither is.
+Every value in braces, such as `{tokens}`, is filled from numbers measured on the day of submission: `docs/MEASURED.md`,
+`evidence/measured/` and the latest Base Sepolia audit. `node scripts/hantar/fill.mjs` fills them and writes the paste-ready
+page. A value that cannot be measured that day is left out, not guessed.
+
+**Use version S** for Traction and Limitations: on 8 December 2026 the contracts run on Base Sepolia (testnet) only. Version A
+applies only if the contracts are on Base mainnet before submission; version B only if no contract is live at all.
+
+## Submission post
+
+Pegang is for people who already hold tokenized stocks on Base. Paste a wallet: see your share count after the multiplier and
+each dividend paid that way. It flagged an 8x SNDKc change 7 hours early. @buildonbase #StocksMaxxing pegang.sasateguh.com
+https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2
+
+Posted from the owner's X account with the demo video v3 file attached. The lead time is the `proof` notice on `/api/stats`
+(SNDKc, 25417 s before the change took effect, read on 8 December 2026).
 
 ## Project name
 
@@ -82,12 +93,12 @@ generate usage.
 
 ## Traction, version S (use when only the Base Sepolia testnet contracts are live)
 
-Not on Base mainnet. On Base Sepolia (testnet) since 7 December 2026: PegangAgent mirror 0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7, PegangPass mirror
-0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C, both a runtime exact match on Sourcify. Wallets sign in, Pegang checks their tokenized stock balances on Base
-mainnet, and the relayer sends the pass or follow, so the wallet pays no gas. Every transaction carries Builder Code
-bc_odn9ipy6. On {audit_date} at block {audit_block}: {distinct_users} distinct wallets with a pass or follow, {agent_notices}
-agent notices (agent work, not users). Project wallets are excluded and listed on pegang.sasateguh.com/stats. Recount:
-node scripts/chain/audit-sepolia.mjs
+Not on Base mainnet. On Base Sepolia (testnet) since 7 December 2026: PegangAgent mirror 0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7,
+PegangPass mirror 0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C, both a runtime exact match on Sourcify. Wallets sign in, Pegang
+checks their tokenized stock balances on Base mainnet, and the relayer sends the pass or follow, so the wallet pays no gas. Every
+transaction carries Builder Code bc_odn9ipy6; the Base Dashboard shows mainnet Builder Code activity only. On {audit_date} at
+block {audit_block}: {distinct_users} distinct wallets with a pass or follow, {agent_notices} agent notices (agent work, not
+users). Project wallets are excluded and listed on pegang.sasateguh.com/stats. Recount: node scripts/chain/audit-sepolia.mjs
 
 ## Limitations, version A
 
@@ -100,3 +111,9 @@ so on a busy day some wait in a queue.
 Half of the product waits for the contracts: the Holder Pass, personal briefings and dividend receipts are built and tested but
 not live. Tanya Pegang uses a language model and its filter catches known wordings only. Data comes from public RPC endpoints and
 GeckoTerminal; when they refuse requests, figures are marked stale. The contracts are not audited.
+
+## Limitations, version S
+
+The contracts run on Base Sepolia (testnet) only, so passes, follows and notices there carry no value; Base mainnet is read for
+balances and multipliers. The contracts are not audited. Tanya Pegang uses a language model and its filter catches known wordings
+only. Data comes from public RPC endpoints and GeckoTerminal; when they refuse requests, figures are marked stale.

@@ -59,6 +59,29 @@ describe("submission form draft", () => {
     expect(names.filter((n) => n.startsWith("Traction, version B"))).toHaveLength(1);
     expect(names).toContain("Limitations, version A");
     expect(names).toContain("Limitations, version B");
+    expect(names).toContain("Limitations, version S");
+    expect(names[0]).toBe("Submission post");
+  });
+
+  it("marks exactly one version for use", () => {
+    expect([...borang.matchAll(/\*\*Use version ([ABS])\*\*/g)]).toHaveLength(1);
+  });
+
+  it("the traction method lists every project wallet and only event signatures the contracts declare", () => {
+    const traction = readFileSync(new URL("../../docs/hantar/TRACTION.md", import.meta.url), "utf8");
+    const sepolia = readJson<{ projectWallets: { address: string }[] }>("config/sepolia.json");
+    for (const w of sepolia.projectWallets) expect(traction, w.address).toContain(w.address);
+    const src = ["PegangPass", "PegangAgent"]
+      .map((c) => readFileSync(new URL(`../../contracts/src/${c}.sol`, import.meta.url), "utf8"))
+      .join("\n");
+    const declared = new Set(
+      [...src.matchAll(/event (\w+)\(([^)]*)\)/g)].map(
+        (m) => `${m[1]}(${(m[2] ?? "").split(",").map((p) => p.trim().split(/\s+/)[0]).join(",")})`,
+      ),
+    );
+    const used = [...traction.matchAll(/'([A-Z]\w+\([a-z0-9,]*\))'/g)].map((m) => m[1] ?? "");
+    expect(used.length).toBeGreaterThanOrEqual(4);
+    for (const sig of used) expect(declared.has(sig), sig).toBe(true);
   });
 
   it("project ID is the recorded Apply outcome, not a slot", () => {

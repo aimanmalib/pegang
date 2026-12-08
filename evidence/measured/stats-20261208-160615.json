@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-08T16:06:15.576Z",
+ "base": "https://pegang.sasateguh.com",
+ "latestBlock": "67776684",
+ "tokensMonitored": 236,
+ "notices": 171,
+ "noticesOnchain": 1,
+ "script": "scripts/measure/stats.mjs"
+}

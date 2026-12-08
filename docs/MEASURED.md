@@ -33,3 +33,4 @@ Notices are agent notices the engine wrote; the onchain column counts those the 
 | Measured | Site | Base block | Tokens read | Agent notices | Notices onchain |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07T18:26:18.157Z | https://pegang.sasateguh.com | 67387184 | 236 | 170 | 0 |
+| 2026-12-08T16:06:15.576Z | https://pegang.sasateguh.com | 67776684 | 236 | 171 | 1 |
