@@ -48,7 +48,8 @@ To run it yourself, see [Quick start](#quick-start): one command from a fresh cl
 - **Tanya Pegang** (`/ask`): questions in plain language about the multiplier, distributions and the pool gap, answered from
   the site's own data. It does not answer advice, price prediction, tax or legal questions.
 - **For agents**: a read-only JSON API under `/v1`, described in https://pegang.sasateguh.com/openapi.json and
-  https://pegang.sasateguh.com/skill.md.
+  https://pegang.sasateguh.com/skill.md. The same reads are a read-only MCP server at `POST https://pegang.sasateguh.com/mcp`
+  with four tools (`wallet_units`, `token_multiplier`, `notices`, `ask`); none of them writes, signs or sends a transaction.
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
 
 - **Holder Pass, follows and dividend receipts on Base Sepolia (testnet)** (`/pass`, `/t/<symbol>`): a wallet signs in, Pegang

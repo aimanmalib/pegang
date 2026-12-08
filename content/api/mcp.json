@@ -1,0 +1,32 @@
+{
+  "$comment": "Texts of the public read-only MCP server at POST /mcp (apps/api/src/mcp). Each tool answers exactly what the /v1 route it names answers. No tool writes, signs or sends a transaction.",
+  "name": "pegang",
+  "version": "1.0.0",
+  "instructions": "Pegang reads Coinbase tokenized stocks on Base (chain id 8453) for wallets that already hold them. Every figure carries the block or time it was read at. Information only: no rights in any company, no monetary value, not advice. Pegang does not trade or hold funds, and these tools only read.",
+  "tools": {
+    "wallet_units": {
+      "title": "Wallet position in share-equivalent units",
+      "route": "GET /v1/wallet/{address}",
+      "description": "Same answer as GET /v1/wallet/{address}: for each tokenized stock the wallet holds on Base, the raw balance, share-equivalent units (raw x multiplier / 1e18), units added by distributions while the wallet held the token, the pool price and the block read.",
+      "args": { "address": "Wallet address on Base, 0x followed by 40 hex characters." }
+    },
+    "token_multiplier": {
+      "title": "Token multiplier and its changes",
+      "route": "GET /v1/multiplier/{symbol}",
+      "description": "Same answer as GET /v1/multiplier/{symbol}: the current multiplier of one tokenized stock, a scheduled change if any, and every recorded change with its block and whether the log confirmed it.",
+      "args": { "symbol": "Token symbol such as NVDAc, AAPLc or TSLAc, or the token address." }
+    },
+    "notices": {
+      "title": "Agent notices since an id",
+      "route": "GET /v1/notices?since={since}",
+      "description": "Same answer as GET /v1/notices: the notices the Pegang agent wrote for multiplier changes after the given id, oldest first. Pass the returned next as since on the next call.",
+      "args": { "since": "Return notices with an id above this one. 0 or empty = from the start." }
+    },
+    "ask": {
+      "title": "Ask Pegang one factual question",
+      "route": "POST /v1/ask",
+      "description": "Same answer as POST /v1/ask: one question about facts and mechanics (multipliers, distributions, share-equivalent units, pool and reference prices, notices, the Holder Pass, receipts). Questions about buying, selling or holding, price predictions, tax and law are declined. Limited per client IP per UTC day.",
+      "args": { "question": "The question, in English or Malay.", "lang": "Answer language: en or ms." }
+    }
+  }
+}

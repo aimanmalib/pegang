@@ -25,6 +25,17 @@ with no recent read it is HTTP 503 with a `retry-after` header (seconds).
 Token data: `GET /v1/tokens`, `GET /v1/token/<symbol|address>`, `GET /v1/multiplier/<symbol>` (current multiplier, a scheduled
 change if any, every recorded change with its block and whether the log confirmed it). Example symbols: NVDAc, AAPLc, TSLAc.
 
+## Use it over MCP
+
+The same reads are a read-only MCP server (Streamable HTTP, no sessions): `POST {{publicUrl}}/mcp`. Four tools, each answering
+exactly what its route answers, under the same limits: `wallet_units` (`GET /v1/wallet/<address>`), `token_multiplier`
+(`GET /v1/multiplier/<symbol>`), `notices` (`GET /v1/notices?since=<id>`) and `ask` (`POST /v1/ask`, one factual question, limited
+per IP per UTC day). No tool writes, signs or sends a transaction.
+
+```
+{ "mcpServers": { "pegang": { "type": "http", "url": "{{publicUrl}}/mcp" } } }
+```
+
 ## Follow notices
 
 The Pegang agent writes a notice for every multiplier change it sees. Subscribe in one of three ways:

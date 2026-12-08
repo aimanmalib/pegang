@@ -47,7 +47,9 @@ Untuk menjalankannya sendiri, lihat [Mula pantas](#mula-pantas): satu arahan dar
 - **Tanya Pegang** (`/ask`): soalan dalam bahasa biasa tentang pengganda, agihan dan jurang kolam, dijawab dari data laman
   ini sendiri. Ia tidak menjawab soalan nasihat, ramalan harga, cukai atau undang-undang.
 - **Untuk ejen lain**: API JSON baca sahaja di bawah `/v1`, diterangkan dalam https://pegang.sasateguh.com/openapi.json dan
-  https://pegang.sasateguh.com/skill.md.
+  https://pegang.sasateguh.com/skill.md. Bacaan yang sama juga ialah pelayan MCP baca sahaja di
+  `POST https://pegang.sasateguh.com/mcp` dengan empat alat (`wallet_units`, `token_multiplier`, `notices`, `ask`); tiada satu pun
+  menulis, menandatangani atau menghantar transaksi.
 - **Bahasa Inggeris dan Bahasa Melayu** di seluruh aplikasi; semua teks antara muka dalam `config/i18n/`.
 
 - **Holder Pass, ikutan dan resit dividen di Base Sepolia (testnet)** (`/pass`, `/t/<simbol>`): dompet log masuk, Pegang

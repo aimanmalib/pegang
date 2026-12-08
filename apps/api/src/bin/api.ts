@@ -28,6 +28,7 @@ import { relayRoutes, sepoliaParts } from "../relay/setup.js";
 import { symbolMap } from "../web/read.js";
 import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
+import { mcpTexts } from "../mcp/routes.js";
 import { tokenDetail } from "../web/read.js";
 import { tokenEvents } from "../ask/events.js";
 import { openUsageDb } from "../usage/counter.js";
@@ -127,6 +128,7 @@ const app = await buildServer({
   receipt,
   relay: relayParts && !("off" in relayParts) ? (base) => relayRoutes(relayParts, base) : undefined,
   v1: v1Deps(),
+  mcp: mcpTexts(),
   club: clubDeps(db, passFor, httpGet),
   weekly: weeklyDeps(db),
   usage: usageFromConfig(usageDb),

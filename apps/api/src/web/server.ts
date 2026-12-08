@@ -25,6 +25,7 @@ import { registerSiteCard, siteCardDeps, type SiteCardDeps } from "./site-card.j
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
+import { registerMcpRoutes, type McpTexts } from "../mcp/routes.js";
 import { registerWeeklyRoutes, type WeeklyDeps } from "../weekly/routes.js";
 import { recordedCounts } from "./record.js";
 import { registerSitemapRoutes, type SitemapConfig } from "./sitemap.js";
@@ -83,6 +84,8 @@ export interface WebDeps {
   weekly?: WeeklyDeps | undefined;
   /** POST /v1/ask (src/ask): registered only while flags.ask is on and the gateway is configured; given the client IP resolver. */
   ask?: ((ip: AskRouteDeps["ip"]) => AskRouteDeps) | undefined;
+  /** Public read-only MCP server at POST /mcp (src/mcp; texts from content/api/mcp.json); needs v1. */
+  mcp?: McpTexts | undefined;
   /** Usage counts (usage/counter.ts, KP28): fed from every answered request, shown on /api/stats and /v1/stats. */
   usage?: UsageCounter | undefined;
   /** Base Sepolia (testnet) counts (sepolia/stats.ts), shown on /api/stats and /v1/stats apart from usage and mainnet counts. */
@@ -199,7 +202,9 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   }
 
   if (d.sepoliaMeta) registerSepoliaMetadata(app, d.sepoliaMeta);
-  if (d.flags.ask && d.ask) registerAskRoutes(app, d.ask((req) => who(req).ip));
+  const askRoute = d.flags.ask && d.ask ? d.ask((req) => who(req).ip) : null;
+  if (askRoute) registerAskRoutes(app, askRoute);
+  if (d.v1 && d.mcp) registerMcpRoutes(app, { texts: d.mcp, perMinute: d.v1.limits.per_ip_per_minute, ip: (req) => who(req).ip, nowS, askOrigin: askRoute?.origin ?? null, usage });
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
   app.all("/v1/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

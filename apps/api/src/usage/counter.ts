@@ -1,7 +1,8 @@
 // Honest usage counts (KP28, ADR 0033): one table, usage_daily(day, metric, n). No address, IP or user agent is stored anywhere.
 // - wallet_lookups: distinct wallets looked up per UTC day. Duplicates are found with an HMAC of the address under a random salt
 //   that lives in process memory only and is replaced when the UTC day changes; only the count is written.
-// - v1_calls_program: answered /v1/* calls without the header the site's own pages send (x-pegang-client: web).
+// - v1_calls_program: answered /v1/* calls without the header the site's own pages send (x-pegang-client: web) or the MCP
+//   route sets on the /v1 request behind a tool call (x-pegang-client: mcp; that call is counted once, as mcp_calls).
 // - skill_fetches: answered GET of the agent documents (limits.json usage.skillPaths).
 // - mcp_calls: MCP tool calls (counted by the MCP route through `add`).
 // Left out of every count: requests with x-pegang-measure, client IPs in limits.json usage.excludeIps (plus the host's own
@@ -120,7 +121,8 @@ export function usageCounter(db: Db, cfg: UsageConfig, o: CounterOptions): Usage
           bump.run(d, "wallet_lookups");
         }
       }
-      if (path.startsWith("/v1/") && header(req.headers, "x-pegang-client") !== "web") add("v1_calls_program");
+      const client = header(req.headers, "x-pegang-client");
+      if (path.startsWith("/v1/") && client !== "web" && client !== "mcp") add("v1_calls_program");
       if (req.method === "GET" && skills.has(path)) add("skill_fetches");
     },
     add(metric, req) {
