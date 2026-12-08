@@ -6,6 +6,8 @@ Chromium desktop 1440, WebKit iPhone 13 (390 x 844) and WebKit at 320 px, EN and
   (when /api/stats has one) and the second real notice row both end inside the first 844 px;
 - while /feed.json is held back, the placeholder rows keep the space: the phone figure below does not move when the list arrives
   (/api/meta is answered with count = notices available, so a full list fills the reserved height);
+- with every notice on chain (the feed served with a tx on each), rows keep the placeholder height, the explorer link is at
+  least 44 px and on the iPhone 13 the second row still ends inside the first 844 px;
 - with /feed.json blocked (route abort) the error message and a "Try again" button of at least 44 px show;
 - no horizontal overflow and no console errors (the blocked run ignores the failed request line it causes).
 Screenshots go to the directory given as the first argument.
@@ -25,6 +27,27 @@ from web_shots import start_preview  # noqa: E402
 OVERFLOW_JS = "document.documentElement.scrollWidth - document.documentElement.clientWidth"
 HEADERS = {"x-pegang-measure": "1"}
 FIRST_SCREEN = 844  # iPhone 13 screen height in CSS px (Playwright's viewport is the 664 px below the browser chrome)
+
+
+# Height of one placeholder row: the CSS row height (--live-row-h) in px.
+ROW_H_JS = "parseFloat(getComputedStyle(document.querySelector('.live')).getPropertyValue('--live-row-h')) * parseFloat(getComputedStyle(document.documentElement).fontSize)"
+
+
+def with_tx(items: list) -> dict:
+    """The feed with every notice (grouped ones too) marked as recorded on Base Sepolia, for the on-chain row check."""
+
+    def mark(n: dict) -> dict:
+        return {**n, "tx": "https://base-sepolia.blockscout.com/tx/0x" + "ab" * 32, "network": "base-sepolia"}
+
+    out = []
+    for i in items:
+        pg = i["_pegang"]
+        if "group" in pg:
+            pg = {**pg, "group": {**pg["group"], "notices": [mark(n) for n in pg["group"]["notices"]]}}
+        else:
+            pg = mark(pg)
+        out.append({**i, "_pegang": pg})
+    return {"items": out}
 
 
 def hold(waiting: list):
@@ -60,6 +83,7 @@ def main(out: Path) -> int:
             if not strip:
                 print("no liveStrip in /api/meta")
                 return 1
+            on_chain = with_tx(items)
             total = sum(len(i["_pegang"]["group"]["notices"]) if "group" in i["_pegang"] else 1 for i in items)
             want = min(strip["count"], total)
             runs = [
@@ -124,6 +148,31 @@ def main(out: Path) -> int:
                     if errors:
                         fails.append(f"{tag}: console errors {errors[:3]}")
                     ctx.close()
+
+                    if name != "chromium-1440":
+                        # Every notice on chain (feed served with a tx on each): rows keep the placeholder height, and on the
+                        # iPhone 13 the second row still ends inside the first screen.
+                        ctx = browser.new_context(**opts, extra_http_headers=HEADERS)
+                        page = ctx.new_page()
+                        page.route("**/api/meta", lambda r: r.fulfill(json={**meta, "liveStrip": {**strip, "count": want}}))
+                        page.route("**/feed.json", lambda r: r.fulfill(json=on_chain))
+                        page.goto(f"{base}/?lang={lang}", wait_until="domcontentloaded")
+                        page.locator(".live-list .live-tx").first.wait_for(timeout=20000)
+                        row_h = page.evaluate(ROW_H_JS)
+                        heights = page.evaluate("[...document.querySelectorAll('.live-list .live-row')].map(r => r.getBoundingClientRect().height)")
+                        if any(abs(h - row_h) > 1 for h in heights):
+                            fails.append(f"{tag}: on-chain rows {heights} px, placeholder rows {row_h} px")
+                        tx = page.locator(".live-tx").first.bounding_box()
+                        if tx is None or tx["height"] < 44 or tx["width"] < 44:
+                            fails.append(f"{tag}: explorer link under 44 px ({tx})")
+                        if name == "webkit-iphone13" and want >= 2:
+                            second = page.locator(".live-list .live-row").nth(1).bounding_box()
+                            if second is None or second["y"] + second["height"] > FIRST_SCREEN:
+                                fails.append(f"{tag}: on-chain second row ends below the first {FIRST_SCREEN} px ({second})")
+                        if page.evaluate(OVERFLOW_JS) > 0:
+                            fails.append(f"{tag}: horizontal overflow with on-chain rows")
+                        page.screenshot(path=str(out / f"home-live-onchain-{name}-{lang}.png"), full_page=False)
+                        ctx.close()
 
                     # Error state: the feed request fails outright.
                     ctx = browser.new_context(**opts, extra_http_headers=HEADERS)

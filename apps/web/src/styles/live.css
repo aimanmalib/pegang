@@ -109,11 +109,36 @@
     text-align: end;
   }
 }
+/* A notice on chain: the explorer link is a square column at the row's end, so the row keeps --live-row-h. */
+.live-row-tx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tap);
+  column-gap: var(--space-2);
+  align-items: center;
+}
+.live-list-tx .live-row:not(.live-row-tx) {
+  padding-inline-end: calc(var(--tap) + var(--space-2));
+}
 .live-tx {
   display: inline-flex;
   align-items: center;
-  min-height: var(--tap);
-  font-size: var(--step--1);
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--green-ink);
+  border-radius: var(--radius);
+}
+.live-tx:hover {
+  background: var(--green-wash);
+}
+.live-tx-mark {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .live-skel {
   display: grid;

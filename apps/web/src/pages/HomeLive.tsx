@@ -11,11 +11,22 @@ import { Link } from "../router";
 import { useUi } from "../ui";
 import "../styles/live.css";
 
+/** Explorer link mark: a box with an arrow leaving it, drawn in the row's ink. The full network label is the link's text. */
+function TxMark() {
+  return (
+    <svg className="live-tx-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M9 2.5h4.5V7M13.5 2.5 7 9M11.5 9.5v3.5a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.5" />
+    </svg>
+  );
+}
+
+// A notice on chain keeps the row's one height: its explorer link is a square tap target at the row's end, not a second line.
 function LiveRow({ n, now }: { n: NoticeItem; now: number }) {
   const { t, lang } = useUi();
   const kinds = t.notices.kinds as Record<string, string>;
+  const txLabel = n.network === "base" ? t.home.liveTxBase : t.home.liveTxSepolia;
   return (
-    <li className="live-row">
+    <li className={n.tx ? "live-row live-row-tx" : "live-row"}>
       <Link to={`/n/${n.id}`} className="live-main">
         <span className="live-sym">{n.symbol}</span>
         <time className="live-when" dateTime={n.createdAt} title={dateTime(lang, n.createdAt)}>
@@ -25,11 +36,23 @@ function LiveRow({ n, now }: { n: NoticeItem; now: number }) {
         {n.block ? <span className="live-block">{fill(t.home.liveBlock, { block: n.block })}</span> : null}
       </Link>
       {n.tx ? (
-        <a className="live-tx" href={n.tx} target="_blank" rel="noopener noreferrer">
-          {n.network === "base" ? t.home.liveTxBase : t.home.liveTxSepolia}
+        <a className="live-tx" href={n.tx} target="_blank" rel="noopener noreferrer" title={txLabel}>
+          <TxMark />
+          <span className="sr-only">{txLabel}</span>
         </a>
       ) : null}
     </li>
+  );
+}
+
+/** The loaded rows. Once any row is on chain, every row keeps the explorer column so times and blocks line up. */
+export function LiveList({ notices, now }: { notices: NoticeItem[]; now: number }) {
+  return (
+    <ol className={notices.some((n) => n.tx) ? "live-list live-list-tx" : "live-list"}>
+      {notices.map((n) => (
+        <LiveRow key={n.id} n={n} now={now} />
+      ))}
+    </ol>
   );
 }
 
@@ -52,11 +75,7 @@ export function HomeLive({ s }: { s: Stats | null }) {
           </div>
           <div className="live-body" style={{ "--rows": rows } as CSSProperties}>
             {live.state === "ok" && live.notices.length ? (
-              <ol className="live-list">
-                {live.notices.map((n) => (
-                  <LiveRow key={n.id} n={n} now={now} />
-                ))}
-              </ol>
+              <LiveList notices={live.notices} now={now} />
             ) : live.state === "loading" ? (
               <ol className="live-list" aria-hidden="true">
                 {Array.from({ length: rows }, (_, i) => (

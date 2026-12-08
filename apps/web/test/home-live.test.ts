@@ -5,7 +5,7 @@ import limits from "../../../config/limits.json";
 import type { Meta, NoticeItem, ProofNotice, Stats } from "../src/api";
 import { messages, type Lang } from "../src/i18n";
 import { ago, latestFromFeed } from "../src/live";
-import { HomeLive } from "../src/pages/HomeLive";
+import { HomeLive, LiveList } from "../src/pages/HomeLive";
 import { UiContext } from "../src/ui";
 
 const strip = (limits.web as { liveStrip?: { count: number; refresh_s: number; retry_s: number } }).liveStrip;
@@ -112,5 +112,24 @@ describe("home live notice strip (JR4)", () => {
     expect(some).toContain("proof-users");
     expect(some).toContain("12 dompet");
     expect(render("en", meta({ mintUi: false }), stats(12))).not.toContain("proof-users");
+  });
+
+  it("gives an on-chain row its explorer link as an end column with the full network label, not a second line", () => {
+    const now = Date.parse("2026-12-07T13:00:00Z");
+    const tx = "https://base-sepolia.blockscout.com/tx/0xab";
+    const list = (lang: Lang, notices: NoticeItem[]) =>
+      renderToStaticMarkup(
+        createElement(UiContext.Provider, { value: { lang, t: messages(lang), meta: meta(), setLang: () => {} } }, createElement(LiveList, { notices, now })),
+      );
+    const mixed = list("en", [notice(9, "2026-12-07T10:00:00Z", { tx, network: "base-sepolia" }), notice(8, "2026-12-06T00:00:00Z")]);
+    expect(mixed).toContain("live-list live-list-tx");
+    expect(mixed.match(/live-row live-row-tx/g)).toHaveLength(1);
+    expect(mixed).toContain(`href="${tx}"`);
+    expect(mixed).toContain(messages("en").home.liveTxSepolia);
+    expect(mixed.indexOf("live-tx")).toBeGreaterThan(mixed.indexOf("live-main"));
+    expect(list("ms", [notice(9, "2026-12-07T10:00:00Z", { tx, network: "base" })])).toContain(messages("ms").home.liveTxBase);
+    const offchain = list("en", [notice(8, "2026-12-06T00:00:00Z")]);
+    expect(offchain).not.toContain("live-list-tx");
+    expect(offchain).not.toContain("live-tx");
   });
 });
