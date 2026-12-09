@@ -204,7 +204,8 @@
     "notices": "Perubahan terkini token ini",
     "unknown": "Pegang tidak memantau token dengan simbol itu.",
     "verified": "Sepadan dengan log multiplier di rantaian",
-    "unverified": "Log sepadan belum ditemui"
+    "unverified": "Multiplier dibaca pada blok {block}; log pengumuman belum dipadankan",
+    "announcedAt": "diumumkan pada blok"
   },
   "tokens": {
     "title": "Token saham bertoken",

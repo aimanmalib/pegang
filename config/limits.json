@@ -1,6 +1,7 @@
 {
   "$comment": "Thresholds, rate limits, model names and notice caps. Code reads these values; it does not hard-code them.",
   "engine": {
+    "$comment": "announce_lookback_blocks: a scheduled multiplier change (effectiveAt in the future) is announced by a UIMultiplierUpdated log before it takes effect; the engine bisects back at most this many blocks (about 7 days of 2 s Base blocks) for the block that set the schedule. log_recheck_per_cycle: stored changes that were checked only in their own block are checked again with that search, at most this many per multiplier poll.",
     "dividend_like_max_pct": 5,
     "token_sync_interval_s": 600,
     "multiplier_poll_interval_s": 300,
@@ -10,7 +11,9 @@
     "price_poll_interval_s": 300,
     "price_max_addresses_per_call": 30,
     "price_max_calls_per_cycle": 6,
-    "price_stop_after_refusal_s": 3600
+    "price_stop_after_refusal_s": 3600,
+    "announce_lookback_blocks": 302400,
+    "log_recheck_per_cycle": 3
   },
   "agent": {
     "$comment": "Notice agent (PRD 4.6.1-2). notices_per_day: onchain posts per UTC day; the rest wait in the queue with one warn. attester_min_notices: warn when the attester balance covers fewer posts. The detector runs after each multiplier poll. Base Sepolia (testnet) notices (SP4b, KP22). onchainPerDay: notices sent on chain per UTC day (the lower of this and notices_per_day applies). reconcile_grace_s: an intent with no Notice log and no mined tx is dropped and the notice sent again only after this wait. log_page_blocks: blocks in one eth_getLogs page (sepolia.base.org refuses ranges over 200 blocks, measured 8 Dec 2026). log_margin_blocks: an intent's Notice log is searched from the head stored with it less this margin, not from the deploy block. post_gas: gas of one post, for the attester low-funds warn.",

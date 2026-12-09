@@ -15,6 +15,8 @@ export interface EngineConfig {
   dividendLikeMaxPct: number;
   /** config/limits.json engine.aggregate3_max_calls */
   aggregate3MaxCalls: number;
+  /** config/limits.json engine.announce_lookback_blocks: how far before a scheduled change its announcement is searched. */
+  announceLookbackBlocks: bigint;
 }
 
 export type ChangeKind = "distribution" | "ratio";
@@ -27,8 +29,13 @@ export interface MultiplierChange {
   before: bigint;
   after: bigint;
   kind: ChangeKind;
-  /** True when eth_getLogs found UIMultiplierUpdated for this token in `block`. */
+  /**
+   * True when a UIMultiplierUpdated log matches this change: one in `block` itself, or (a scheduled change) the log that
+   * announced newUIMultiplier = `after` with effectiveAt <= `timestamp`.
+   */
   logVerified: boolean;
+  /** Block of the matching log (equal to `block` for an immediate change); null when no log matched. */
+  announcedBlock?: bigint | null;
 }
 
 export interface TokenReading {

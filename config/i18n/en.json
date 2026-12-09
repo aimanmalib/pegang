@@ -204,7 +204,8 @@
     "notices": "Latest changes for this token",
     "unknown": "Pegang does not monitor a token with that symbol.",
     "verified": "Matched by an onchain multiplier log",
-    "unverified": "No matching log found yet"
+    "unverified": "Multiplier read on block {block}; announcement log not yet matched",
+    "announcedAt": "announced at block"
   },
   "tokens": {
     "title": "Tokenized stock tokens",

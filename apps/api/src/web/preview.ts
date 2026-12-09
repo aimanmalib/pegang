@@ -72,7 +72,7 @@ export async function previewServer(webDist: string | null, origin = "http://127
     const h = positions.holders.find((x) => x.token.toLowerCase() === token) as Holder;
     const before = BigInt(h.before);
     const after = BigInt(h.after);
-    const change = { token: token as Hex, block: BigInt(h.block), timestamp: blockTime(h.block), before, after, kind: classifyChange(before, after, limits.engine.dividend_like_max_pct), logVerified: true };
+    const change = { token: token as Hex, block: BigInt(h.block), timestamp: blockTime(h.block), before, after, kind: classifyChange(before, after, limits.engine.dividend_like_max_pct), logVerified: true, announcedBlock: BigInt(h.block) };
     saveBootstrap(db, token as Hex, BigInt(h.block) - 1000n, head, [change]);
     saveReading(db, { token: token as Hex, block: head, multiplier: after, newUIMultiplier: null, effectiveAt: null }, [], positions.measuredAt);
   }

@@ -11,6 +11,28 @@ import { useExplorer, useUi } from "../ui";
 // Wallet libraries load only when the Base Sepolia relay is on (meta.relay).
 const Follow = lazy(() => import("./Follow"));
 
+/** Under the change block: whether a UIMultiplierUpdated log matches the change, and where a scheduled one was announced. */
+function LogCheck({ c }: { c: TokenDetail["changes"][number] }) {
+  const { t } = useUi();
+  const ex = useExplorer();
+  if (!c.logVerified) return <span className="cell-sub log-check">{fill(t.token.unverified, { block: c.block })}</span>;
+  const announced = c.announcedBlock !== null && c.announcedBlock !== c.block ? c.announcedBlock : null;
+  return (
+    <span className="cell-sub log-check">
+      {t.token.verified}
+      {announced ? (
+        <>
+          {" "}
+          {t.token.announcedAt}{" "}
+          <Ext href={ex.block(announced)}>
+            <span className="mono">{announced}</span>
+          </Ext>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
 export function Token({ symbol }: { symbol: string }) {
   const { t } = useUi();
   const load = useApi<TokenDetail>(`/api/t/${encodeURIComponent(symbol)}`);
@@ -91,7 +113,7 @@ function TokenBody({ d }: { d: TokenDetail }) {
                     <Ext href={ex.block(c.block)}>
                       <span className="mono">{c.block}</span>
                     </Ext>
-                    <span className="sr-only">{c.logVerified ? t.token.verified : t.token.unverified}</span>
+                    <LogCheck c={c} />
                   </td>
                 </tr>
               ))}

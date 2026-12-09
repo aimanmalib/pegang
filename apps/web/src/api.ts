@@ -16,6 +16,8 @@ export interface ChangeView {
   after: string;
   kind: "distribution" | "ratio";
   logVerified: boolean;
+  /** Block of the matching multiplier log; earlier than `block` for a scheduled change, null when none matched. */
+  announcedBlock: string | null;
 }
 export interface TokenSummary {
   address: string;

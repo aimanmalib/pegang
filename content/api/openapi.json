@@ -146,14 +146,15 @@
       },
       "Change": {
         "type": "object",
-        "required": ["block", "timestamp", "before", "after", "kind", "logVerified"],
+        "required": ["block", "timestamp", "before", "after", "kind", "logVerified", "announcedBlock"],
         "properties": {
           "block": { "type": "string" },
           "timestamp": { "type": "integer" },
           "before": { "type": "string" },
           "after": { "type": "string" },
           "kind": { "type": "string", "enum": ["distribution", "ratio"] },
-          "logVerified": { "type": "boolean" }
+          "logVerified": { "type": "boolean", "description": "True when a UIMultiplierUpdated log matches the change: in its own block, or the log that announced a scheduled change." },
+          "announcedBlock": { "type": ["string", "null"], "description": "Block of the matching log; earlier than block for a scheduled change, null when no log matched." }
         }
       },
       "Pending": {

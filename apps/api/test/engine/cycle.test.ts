@@ -80,16 +80,16 @@ describe("engine cycles", () => {
       new Set([start + 120n]),
     );
 
-    const r1 = await pollMultipliers(db, c.readers, cfg, 6, now);
+    const r1 = await pollMultipliers(db, c.readers, cfg, 6, now, 0);
     expect(r1.bootstrapped).toEqual([A.toLowerCase(), B.toLowerCase()].sort());
     expect(r1.newChanges.map((x) => x.block)).toEqual([start + 120n]);
 
     c.setHead(start + 2000n);
-    const r2 = await pollMultipliers(db, c.readers, cfg, 6, now);
+    const r2 = await pollMultipliers(db, c.readers, cfg, 6, now, 0);
     expect(r2.newChanges).toHaveLength(1);
     expect(r2.newChanges[0]).toMatchObject({ block: start + 1333n, before: first, after: later, kind: "distribution", logVerified: false });
 
-    const r3 = await pollMultipliers(db, c.readers, cfg, 6, now);
+    const r3 = await pollMultipliers(db, c.readers, cfg, 6, now, 0);
     expect(r3.newChanges).toEqual([]);
     const stored = changesFor(db, A);
     expect(stored.map((x) => [x.block, x.logVerified])).toEqual([
@@ -110,7 +110,7 @@ describe("engine cycles", () => {
       },
       new Set(),
     );
-    const r = await pollMultipliers(db, c.readers, cfg, 1, now);
+    const r = await pollMultipliers(db, c.readers, cfg, 1, now, 0);
     expect(r.bootstrapped).toHaveLength(1);
     expect(r.pendingBootstrap).toBe(1);
   });

@@ -27,6 +27,8 @@ export interface ChangeView {
   after: string;
   kind: "distribution" | "ratio";
   logVerified: boolean;
+  /** Block of the matching UIMultiplierUpdated log; earlier than `block` for a scheduled change, null when none matched. */
+  announcedBlock: string | null;
 }
 
 export interface TokenDetail extends TokenSummary {
@@ -63,6 +65,7 @@ function changes(db: Db, address: Hex): ChangeView[] {
     after: c.after.toString(),
     kind: c.kind,
     logVerified: c.logVerified,
+    announcedBlock: c.announcedBlock == null ? null : c.announcedBlock.toString(),
   }));
 }
 
@@ -121,10 +124,11 @@ export interface FeedItem extends ChangeView {
 export function feed(db: Db, limit: number): FeedItem[] {
   const rows = db
     .prepare(
-      `SELECT c.*, t.symbol FROM multiplier_changes c JOIN tokens t ON t.address = c.address
+      `SELECT c.*, t.symbol, m.announced_block FROM multiplier_changes c JOIN tokens t ON t.address = c.address
+       LEFT JOIN change_log_match m ON m.address = c.address AND m.block = c.block
        ORDER BY c.timestamp DESC LIMIT ?`,
     )
-    .all(limit) as { address: Hex; symbol: string; block: string; timestamp: number; before: string; after: string; kind: ChangeView["kind"]; log_verified: number }[];
+    .all(limit) as { address: Hex; symbol: string; block: string; timestamp: number; before: string; after: string; kind: ChangeView["kind"]; log_verified: number; announced_block: string | null }[];
   return rows.map((r) => ({
     address: r.address,
     symbol: r.symbol,
@@ -134,6 +138,7 @@ export function feed(db: Db, limit: number): FeedItem[] {
     after: r.after,
     kind: r.kind,
     logVerified: r.log_verified === 1,
+    announcedBlock: r.announced_block ?? null,
   }));
 }
 

@@ -485,6 +485,12 @@ main p > a:only-child,
   display: block;
   color: var(--ink-soft);
 }
+.log-check {
+  max-width: 26ch;
+  margin-inline-start: auto;
+  white-space: normal;
+  line-height: 1.35;
+}
 .sort {
   font: inherit;
   color: inherit;

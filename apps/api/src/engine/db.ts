@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS multiplier_changes (
   log_verified INTEGER NOT NULL,
   PRIMARY KEY (address, block)
 );
+CREATE TABLE IF NOT EXISTS change_log_match (
+  address TEXT NOT NULL,
+  block TEXT NOT NULL,
+  announced_block TEXT,
+  PRIMARY KEY (address, block)
+);
 `;
 
 export function openDb(path: string): Db {
@@ -108,11 +114,33 @@ export function saveBootstrap(db: Db, address: Hex, createdBlock: bigint, head: 
   })();
 }
 
+/**
+ * A change row in multiplier_changes (layout unchanged since the first release, so a rolled-back image still writes it)
+ * and its log match in change_log_match (ADR 0054): a match row means the scheduled-change search ran; announced_block is
+ * the block of the matching log, null when none matched.
+ */
 export function insertChanges(db: Db, changes: MultiplierChange[]): void {
   const stmt = db.prepare("INSERT OR IGNORE INTO multiplier_changes VALUES (?, ?, ?, ?, ?, ?, ?)");
+  const match = db.prepare("INSERT OR IGNORE INTO change_log_match VALUES (?, ?, ?)");
   for (const c of changes) {
     stmt.run(c.token.toLowerCase(), c.block.toString(), c.timestamp, c.before.toString(), c.after.toString(), c.kind, c.logVerified ? 1 : 0);
+    match.run(c.token.toLowerCase(), c.block.toString(), c.announcedBlock == null ? null : c.announcedBlock.toString());
   }
+}
+
+const CHANGES = "SELECT c.*, m.announced_block FROM multiplier_changes c LEFT JOIN change_log_match m ON m.address = c.address AND m.block = c.block";
+
+/** Unverified changes the scheduled-change search has not run on (stored before ADR 0054), oldest first. */
+export function changesToRecheck(db: Db, limit: number): MultiplierChange[] {
+  return (db.prepare(`${CHANGES} WHERE c.log_verified = 0 AND m.address IS NULL ORDER BY CAST(c.block AS INTEGER) LIMIT ?`).all(limit) as ChangeRow[]).map(toChange);
+}
+
+export function saveLogMatch(db: Db, token: Hex, block: bigint, logVerified: boolean, announcedBlock: bigint | null): void {
+  const [a, b] = [token.toLowerCase(), block.toString()];
+  db.transaction(() => {
+    db.prepare("UPDATE multiplier_changes SET log_verified = ? WHERE address = ? AND block = ?").run(logVerified ? 1 : 0, a, b);
+    db.prepare("INSERT OR REPLACE INTO change_log_match VALUES (?, ?, ?)").run(a, b, announcedBlock === null ? null : announcedBlock.toString());
+  })();
 }
 
 /** Stores a reading and moves the history cursor to the reading block (same transaction as any new changes). */
@@ -127,25 +155,28 @@ export function saveReading(db: Db, r: TokenReading, changes: MultiplierChange[]
   })();
 }
 
+interface ChangeRow {
+  address: Hex;
+  block: string;
+  timestamp: number;
+  before: string;
+  after: string;
+  kind: MultiplierChange["kind"];
+  log_verified: number;
+  announced_block: string | null;
+}
+
+const toChange = (r: ChangeRow): MultiplierChange => ({
+  token: r.address,
+  block: BigInt(r.block),
+  timestamp: r.timestamp,
+  before: BigInt(r.before),
+  after: BigInt(r.after),
+  kind: r.kind,
+  logVerified: r.log_verified === 1,
+  announcedBlock: r.announced_block === null ? null : BigInt(r.announced_block),
+});
+
 export function changesFor(db: Db, address: Hex): MultiplierChange[] {
-  const rows = db
-    .prepare("SELECT * FROM multiplier_changes WHERE address = ? ORDER BY CAST(block AS INTEGER)")
-    .all(address.toLowerCase()) as {
-    address: Hex;
-    block: string;
-    timestamp: number;
-    before: string;
-    after: string;
-    kind: MultiplierChange["kind"];
-    log_verified: number;
-  }[];
-  return rows.map((r) => ({
-    token: r.address,
-    block: BigInt(r.block),
-    timestamp: r.timestamp,
-    before: BigInt(r.before),
-    after: BigInt(r.after),
-    kind: r.kind,
-    logVerified: r.log_verified === 1,
-  }));
+  return (db.prepare(`${CHANGES} WHERE c.address = ? ORDER BY CAST(c.block AS INTEGER)`).all(address.toLowerCase()) as ChangeRow[]).map(toChange);
 }

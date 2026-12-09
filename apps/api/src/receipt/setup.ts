@@ -49,7 +49,7 @@ export async function localReceipts(db: Db, local: { contracts: PassContracts; c
   const block = await client.getBlockNumber();
   const now = Math.floor(Date.now() / 1000);
   const after = (WAD * 10005n) / 10000n;
-  insertChanges(db, local.candidates.map((c) => ({ token: c.address, block, timestamp: now, before: WAD, after, kind: "distribution" as const, logVerified: true })));
+  insertChanges(db, local.candidates.map((c) => ({ token: c.address, block, timestamp: now, before: WAD, after, kind: "distribution" as const, logVerified: true, announcedBlock: block })));
   const attester = await client.readContract({ address: local.contracts.agent, abi: AGENT, functionName: "attester" });
   const wallet = createWalletClient({ transport: http(local.contracts.rpc) });
   const symbols = new Map(local.candidates.map((c) => [c.address.toLowerCase(), c.symbol]));

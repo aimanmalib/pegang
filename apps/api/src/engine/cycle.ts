@@ -1,7 +1,7 @@
 // One engine cycle each: token sync (Coinbase API) and multiplier poll (chain). The scheduler in index.ts calls these.
 import { fetchAllTokens, toTokenRow, type FetchJson } from "./coinbase.js";
-import { monitoredTokens, saveBootstrap, saveReading, tokenState, upsertTokens, type Db, type TokenRow } from "./db.js";
-import { bootstrapHistory, changesBetween, type ChainReaders } from "./history.js";
+import { changesToRecheck, monitoredTokens, saveBootstrap, saveLogMatch, saveReading, tokenState, upsertTokens, type Db, type TokenRow } from "./db.js";
+import { bootstrapHistory, changesBetween, matchMultiplierLog, type ChainReaders } from "./history.js";
 import { readTokenStates } from "./multicall.js";
 import { headBlock } from "./rpc.js";
 import type { EngineConfig, Hex, MultiplierChange } from "./types.js";
@@ -18,6 +18,8 @@ export interface PollResult {
   newChanges: MultiplierChange[];
   /** Monitored tokens still waiting for their one-time history (bounded per cycle). */
   pendingBootstrap: number;
+  /** Stored unverified changes matched again with the scheduled-change search this cycle (ADR 0054). */
+  rechecked: number;
 }
 
 /**
@@ -30,6 +32,7 @@ export async function pollMultipliers(
   cfg: EngineConfig,
   bootstrapPerCycle: number,
   now: Date,
+  recheckPerCycle: number,
 ): Promise<PollResult> {
   const head = await headBlock(readers.archive);
   const tokens = monitoredTokens(db);
@@ -53,5 +56,16 @@ export async function pollMultipliers(
     saveReading(db, reading, changes, now.toISOString());
     newChanges.push(...changes);
   }
-  return { head, bootstrapped, newChanges, pendingBootstrap: Math.max(0, fresh.length - bootstrapped.length) };
+  const rechecked = await recheckLogs(db, readers, cfg, recheckPerCycle);
+  return { head, bootstrapped, newChanges, pendingBootstrap: Math.max(0, fresh.length - bootstrapped.length), rechecked };
+}
+
+/** Changes stored before the scheduled-change search (ADR 0054) get that search once; at most `limit` per cycle. */
+export async function recheckLogs(db: Db, readers: ChainReaders, cfg: EngineConfig, limit: number): Promise<number> {
+  const rows = limit > 0 ? changesToRecheck(db, limit) : [];
+  for (const c of rows) {
+    const m = await matchMultiplierLog(readers, cfg, c.token, c);
+    saveLogMatch(db, c.token, c.block, m.logVerified, m.announcedBlock);
+  }
+  return rows.length;
 }

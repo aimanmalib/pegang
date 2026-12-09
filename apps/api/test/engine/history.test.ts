@@ -50,10 +50,23 @@ describe("multiplier history from recorded archive reads", () => {
     expect(found).not.toBe(BigInt(v.changes[0]!.block));
   });
 
+  it("records the change block itself as the announcement block of an immediate change", async () => {
+    const b = await run(loadSpike(), vectors.vectors[0]!.address);
+    expect(b?.changes[0]?.announcedBlock).toBe(b?.changes[0]?.block);
+  });
+
   it("marks a change without a UIMultiplierUpdated log as unverified", async () => {
     const fx = loadSpike();
     for (const c of fx.logs.calls) c.result = (c.result as { topics: string[] }[]).filter((l) => l.topics[0] !== cfg.uiMultiplierUpdatedTopic);
-    const b = await run(fx, vectors.vectors[0]!.address);
+    // The spike did not record the schedule getters; answer them as "no schedule" (zero), as NVDAc held before its change.
+    const recorded = recordedArchive(fx, head);
+    const schedule = new Set<string>([cfg.newUIMultiplierSelector, cfg.effectiveAtSelector]);
+    const archive = {
+      request: <T,>(method: string, params: unknown[]): Promise<T> =>
+        method === "eth_call" && schedule.has((params[0] as { data: string }).data) ? Promise.resolve(`0x${"0".repeat(64)}` as T) : recorded.request<T>(method, params),
+    };
+    const b = await bootstrapHistory({ archive, logs: recordedLogs(fx) }, cfg, vectors.vectors[0]!.address, head);
     expect(b?.changes[0]?.logVerified).toBe(false);
+    expect(b?.changes[0]?.announcedBlock).toBeNull();
   });
 });

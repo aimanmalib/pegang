@@ -28,6 +28,8 @@ export interface EngineLimits {
   price_max_addresses_per_call: number;
   price_max_calls_per_cycle: number;
   price_stop_after_refusal_s: number;
+  announce_lookback_blocks: number;
+  log_recheck_per_cycle: number;
 }
 
 export function engineConfig(mainnet: MainnetConfig, limits: EngineLimits): EngineConfig {
@@ -41,6 +43,7 @@ export function engineConfig(mainnet: MainnetConfig, limits: EngineLimits): Engi
     uiMultiplierUpdatedTopic: mainnet.topics.UIMultiplierUpdated,
     dividendLikeMaxPct: limits.dividend_like_max_pct,
     aggregate3MaxCalls: limits.aggregate3_max_calls,
+    announceLookbackBlocks: BigInt(limits.announce_lookback_blocks),
   };
 }
 
@@ -93,7 +96,7 @@ export function startEngine(d: EngineDeps): () => void {
     await syncTokens(d.db, d.fetchJson, d.mainnet.coinbaseApi, d.limits.coinbase_max_pages, new Date());
   });
   const multipliers = guard("multipliers", async () => {
-    const r = await pollMultipliers(d.db, d.readers, cfg, d.limits.bootstrap_tokens_per_cycle, new Date());
+    const r = await pollMultipliers(d.db, d.readers, cfg, d.limits.bootstrap_tokens_per_cycle, new Date(), d.limits.log_recheck_per_cycle);
     d.onPoll?.(r);
   });
   const prices = guard("prices", async () => {
