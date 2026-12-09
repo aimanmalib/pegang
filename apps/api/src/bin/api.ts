@@ -29,8 +29,7 @@ import { symbolMap } from "../web/read.js";
 import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
 import { mcpTexts } from "../mcp/routes.js";
-import { tokenDetail } from "../web/read.js";
-import { tokenEvents } from "../ask/events.js";
+import { tokenEvents, tokenInfo } from "../ask/events.js";
 import { openUsageDb } from "../usage/counter.js";
 import { usageFromConfig } from "../usage/setup.js";
 import { openIndexDb, SepoliaIndex } from "../sepolia/index-store.js";
@@ -140,7 +139,7 @@ const app = await buildServer({
     ? (ip) => ({
         answer: answerDeps(ask, chat, {
           wallet: async (a) => compute(a as Hex),
-          token: (s) => tokenDetail(db, s, Math.floor(Date.now() / 1000)),
+          token: (s) => tokenInfo(db, s, Math.floor(Date.now() / 1000)),
           events: (s) => tokenEvents(db, s, Math.floor(Date.now() / 1000), ask.events_notices),
         }),
         limits: ask,

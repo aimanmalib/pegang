@@ -74,7 +74,10 @@ export async function runTool(d: ToolDeps, name: string, rawArgs: string): Promi
       case "token_info":
       case "token_events": {
         const v = (name === "token_info" ? d.token : d.events)(str("symbol"));
-        return { text: json(v ?? { error: "unknown_token" }, d.maxChars), sources: pageSources(d.siteUrl, v) };
+        const sources = pageSources(d.siteUrl, v);
+        // The page URLs ride in the result so the answer can link them instead of naming the tool.
+        const r = record(v);
+        return { text: json(r ? { pages: sources, ...r } : { error: "unknown_token" }, d.maxChars), sources };
       }
       case "explain": {
         const hits = searchKb(d.kb, str("topic"), d.kbTop);
