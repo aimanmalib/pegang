@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  buildPost, checkPost, choosePost, dayNumber, fillTemplate, format, localDate, patternErrors, pick, placeholders, templateFor, textPatterns, xLength,
+  buildPost, checkPost, choosePost, dayNumber, fillTemplate, format, localDate, patternErrors, pick, placeholders, postWindow, templateFor, textPatterns, xLength,
 } from './daily.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -194,4 +194,32 @@ test('published posts carry an X status URL on the project account and at most o
   assert.deepEqual(checkPublished({ ...bip, posts: [...bip.posts, { ...twin, second: true }] }), []);
   assert.match(checkPublished({ ...bip, posts: [...bip.posts, { ...twin, sentAt: '2026-12-01T00:00:00Z', url: 'https://x.com/someone/status/1' }] }).join(), /url/);
   assert.match(checkPublished({ ...bip, submissionPost: { url: 'https://www.loom.com/share/x', sentAt: '2026-12-09T14:00:00Z' } }).join(), /submission post url/);
+});
+
+test('the daily post window opens on the post date and stays open into the next UTC day, clamped to the last working moment', () => {
+  const win = { startUtc: '13:00', deadline: 'next-day 12:00 UTC', notAfter: '2026-12-12T21:59:00Z', retryEachTick: true };
+  assert.deepEqual(postWindow('2026-12-10', win), { from: '2026-12-10T13:00:00Z', until: '2026-12-11T12:00:00Z', retryEachTick: true });
+  assert.equal(postWindow('2026-12-12', win).until, '2026-12-12T21:59:00Z');
+  assert.equal(postWindow('2026-12-10', { ...win, deadline: 'same-day 15:59 UTC' }).until, '2026-12-10T15:59:00Z');
+  for (const bad of [{ ...win, deadline: '15:59' }, { ...win, startUtc: '25:00' }, { ...win, deadline: 'same-day 12:00 UTC' }, undefined]) {
+    assert.throws(() => postWindow('2026-12-10', bad), /postWindow/);
+  }
+});
+
+test('the configured window gives a missed evening post the next morning before it closes, and the generator carries it', async () => {
+  const days = Object.values(bip.posts).filter((p) => p.date).map((p) => p.date).filter((d) => d >= '2026-12-10' && d < bip.closesAt.slice(0, 10));
+  assert.ok(days.length > 0);
+  for (const d of days) {
+    const { from, until } = postWindow(d, bip.postWindow);
+    const open = postWindow(d, { ...bip.postWindow, notAfter: undefined }).until;
+    if (Date.parse(open) <= Date.parse(bip.postWindow.notAfter)) {
+      assert.ok(Date.parse(until) > Date.parse(`${d}T00:00:00Z`) + 86400000, `${d}: window closes on the post date (${until})`);
+      assert.ok(Date.parse(until) - Date.parse(from) >= 12 * 3600000, `${d}: window shorter than 12 h`);
+    } else assert.equal(until, new Date(Date.parse(bip.postWindow.notAfter)).toISOString().replace('.000Z', 'Z'));
+    assert.ok(Date.parse(until) <= Date.parse(bip.closesAt));
+  }
+  const p = bip.posts.find((x) => x.date === days[0]);
+  const post = await buildPost({ date: p.date, now: Date.now(), fetchJson: fakeFetch });
+  assert.deepEqual(post.window, postWindow(p.date, bip.postWindow));
+  assert.equal(bip.postWindow.retryEachTick, true);
 });

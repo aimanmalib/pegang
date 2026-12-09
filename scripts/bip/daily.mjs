@@ -95,6 +95,22 @@ export function checkPost(text, { rules, forbidden, missing = [], measuredAt = {
 }
 
 /** The schedule entry for a date (or post number), and its template text for the flags that are on. */
+// The daily post task window in UTC from config/bip.json postWindow: opens at startUtc on the post date, closes at the
+// 'same-day'/'next-day' deadline, clamped to notAfter. Throws on a malformed window so a bad config never posts on old times.
+export function postWindow(date, win) {
+  const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
+  const m = /^(same-day|next-day) (\d{2}:\d{2}) UTC$/.exec(win?.deadline ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !hhmm.test(win?.startUtc ?? '') || !m || !hhmm.test(m[2])) {
+    throw new Error(`postWindow: bad window ${JSON.stringify(win)} for ${date}`);
+  }
+  const from = Date.parse(`${date}T${win.startUtc}:00Z`);
+  let until = Date.parse(`${date}T${m[2]}:00Z`) + (m[1] === 'next-day' ? DAY_MS : 0);
+  if (win.notAfter) until = Math.min(until, Date.parse(win.notAfter));
+  if (!(until > from)) throw new Error(`postWindow: window for ${date} closes before it opens`);
+  const iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
+  return { from: iso(from), until: iso(until), retryEachTick: win.retryEachTick === true };
+}
+
 export function choosePost(bip, flags, { date, n }) {
   const entry = n != null ? bip.posts.find((p) => p.n === n) : bip.posts.find((p) => p.date === date && !p.status);
   if (!entry) return null;
@@ -157,7 +173,10 @@ export async function buildPost({ date, n, now = Date.now(), fetchJson } = {}) {
   if (!chosen) return { date, ready: false, errors: [`no post scheduled for ${date}`] };
   const { entry, variant, media, held } = chosen;
   const postDate = date ?? localDate(now, bip.timezone);
-  const base = { n: entry.n, topic: entry.topic, date: postDate, day: dayNumber(postDate, bip.firstDay), variant: variant ?? null, media: media ?? null };
+  const base = {
+    n: entry.n, topic: entry.topic, date: postDate, day: dayNumber(postDate, bip.firstDay), variant: variant ?? null, media: media ?? null,
+    window: postWindow(postDate, bip.postWindow),
+  };
   if (held) return { ...base, ready: false, errors: [held] };
   const file = `docs/bip/${String(entry.n).padStart(2, '0')}-${entry.topic}.md`;
   const tpl = templateFor(read(file), variant);
