@@ -44,9 +44,9 @@ Symbols end in a lower-case `c`, for example NVDAc, AAPLc, TSLAc. Addresses are 
   shares.
 - No private data: Pegang reads public chain data only.
 
-## Example
+## Examples
 
-User: "What is the NVDAc multiplier now, and is a change scheduled?"
+A token. User: "What is the NVDAc multiplier now, and is a change scheduled?"
 
 ```
 GET {{publicUrl}}/v1/multiplier/NVDAc
@@ -54,3 +54,13 @@ GET {{publicUrl}}/v1/multiplier/NVDAc
 
 Answer with `multiplier` and the `readBlock` it was read at, the scheduled change in `pending` if it is not null, and the link
 `{{publicUrl}}/t/NVDAc`.
+
+A wallet the user gives. User: "How many share-equivalent units does 0x<address> hold?"
+
+```
+GET {{publicUrl}}/v1/wallet/0x<address>
+```
+
+For each entry in `tokens`, answer with `units` (share-equivalent units, not shares), the units added by distributions in
+`dividendUnits` and the block the answer carries. If `pendingTokens` is above 0, say that some tokens are not read yet. Link
+`{{publicUrl}}/w/0x<address>`, which is allowed here because the user gave the address.

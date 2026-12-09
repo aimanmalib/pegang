@@ -28,10 +28,14 @@ export function openApi(publicUrl: string, perMinute: number, dir = contentDir()
   return { ...doc, servers: [{ url: publicUrl }], "x-rate-limit": { per_ip_per_minute: perMinute } };
 }
 
-/** Agent documents built from the same values: the full skill and the read-only Bankr skill (PH 8.2 #7). */
+/** Agent documents built from the same values: the full skill, the read-only Bankr skill (PH 8.2 #7) and the files of its
+ * catalog submission (catalog.json, the README table row and the pull request text; ADR 0050). */
 export const SKILL_FILES = {
   skill: join("api", "skill.md"),
   bankr: join("bankr", "pegang", "SKILL.md"),
+  bankrCatalog: join("bankr", "pegang", "catalog.json"),
+  bankrRow: join("bankr", "catalog", "README-row.md"),
+  bankrPr: join("bankr", "catalog", "PR.md"),
 } as const;
 export type SkillFile = keyof typeof SKILL_FILES;
 

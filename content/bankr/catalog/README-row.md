@@ -1,0 +1,1 @@
+| [Pegang]({{publicUrl}}) | [pegang](pegang/) | Read-only data on Coinbase tokenized stocks on Base for wallets that already hold them: share-equivalent units, token multipliers and their changes, and multiplier notices. GET only, no key, no transactions. |
