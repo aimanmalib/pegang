@@ -17,7 +17,7 @@ function gecko(status: (call: number) => number, price = 10) {
   const urls: string[] = [];
   const get: HttpGet = async (url) => {
     urls.push(url);
-    const list = url.split("/multi/")[1]?.split(",") ?? [];
+    const list = url.split("/multi/")[1]?.split("?")[0]?.split(",") ?? [];
     const body = { data: list.map((a) => ({ attributes: { address: a, price_usd: String(price), total_reserve_in_usd: "5", volume_usd: { h24: "7" } } })) };
     return { status: status(urls.length), body };
   };
@@ -41,7 +41,7 @@ describe("GeckoTerminal multi", () => {
     const r = await pollPrices(db, g.get, api, tokens, l, 100);
     expect(r.calls).toBe(l.maxCalls);
     expect(r.skipped).toBe(5);
-    for (const u of g.urls) expect(u.split("/multi/")[1]?.split(",").length).toBeLessThanOrEqual(30);
+    for (const u of g.urls) expect(u.split("/multi/")[1]?.split("?")[0]?.split(",").length).toBeLessThanOrEqual(30);
     expect(r.stale).toBe(false);
   });
 

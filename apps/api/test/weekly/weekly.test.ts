@@ -32,7 +32,7 @@ function db(): Db {
 }
 
 function tick(d: Db, a: Hex, ts: number, pool: number, nav: number, reserve: number | null = 1000) {
-  d.prepare("INSERT INTO pool_ticks VALUES (?, ?, ?, ?, ?)").run(a, ts, pool, reserve, 50);
+  d.prepare("INSERT INTO pool_ticks (address, ts, pool_price, reserve_usd, volume_24h) VALUES (?, ?, ?, ?, ?)").run(a, ts, pool, reserve, 50);
   d.prepare("INSERT INTO nav_ticks VALUES (?, ?, ?, ?)").run(a, ts, nav, null);
 }
 
@@ -40,7 +40,7 @@ function loadRecorded(d: Db) {
   for (const t of REC.tokens) readToken(d, t.address, t.symbol, 100n, 10n ** 18n);
   const nav = new Map(REC.tokens.map((t) => [t.address, t.nav_price]));
   for (const [a, ts, pool, reserve, vol] of REC.ticks) {
-    d.prepare("INSERT INTO pool_ticks VALUES (?, ?, ?, ?, ?)").run(a, ts, pool, reserve, vol);
+    d.prepare("INSERT INTO pool_ticks (address, ts, pool_price, reserve_usd, volume_24h) VALUES (?, ?, ?, ?, ?)").run(a, ts, pool, reserve, vol);
     d.prepare("INSERT INTO nav_ticks VALUES (?, ?, ?, ?)").run(a, ts, nav.get(a)!, null);
   }
 }
@@ -148,7 +148,7 @@ describe("price cycle records the reference price at each pool tick", () => {
     const d = db();
     upsertTokens(d, [{ ...row(A, "NVDAc"), nav_price: 180.5, nav_price_updated_at: "2026-11-20T20:59:00Z" }, row(B, "AAPLc")], "2026-11-20T21:00:00Z");
     const body = { data: [A, B].map((a) => ({ attributes: { address: a, price_usd: "181", total_reserve_in_usd: "5000", volume_usd: { h24: "10" } } })) };
-    await pollPrices(d, async () => ({ status: 200, body }), "https://gt.test", [A, B], { maxPerCall: 30, maxCalls: 1, stopAfterRefusalS: 60 }, 1000);
+    await pollPrices(d, async () => ({ status: 200, body }), "https://gt.test", [A, B], { maxPerCall: 30, maxCalls: 1, stopAfterRefusalS: 60, onchainTopN: 0, discoveryIntervalS: 3600 }, 1000);
     expect(d.prepare("SELECT address, ts, nav_price, nav_updated_at FROM nav_ticks").all()).toEqual([{ address: A, ts: 1000, nav_price: 180.5, nav_updated_at: "2026-11-20T20:59:00Z" }]);
   });
 });

@@ -1,7 +1,7 @@
 {
   "$comment": "Thresholds, rate limits, model names and notice caps. Code reads these values; it does not hard-code them.",
   "engine": {
-    "$comment": "announce_lookback_blocks: a scheduled multiplier change (effectiveAt in the future) is announced by a UIMultiplierUpdated log before it takes effect; the engine bisects back at most this many blocks (about 7 days of 2 s Base blocks) for the block that set the schedule. log_recheck_per_cycle: stored changes that were checked only in their own block are checked again with that search, at most this many per multiplier poll.",
+    "$comment": "announce_lookback_blocks: a scheduled multiplier change (effectiveAt in the future) is announced by a UIMultiplierUpdated log before it takes effect; the engine bisects back at most this many blocks (about 7 days of 2 s Base blocks) for the block that set the schedule. log_recheck_per_cycle: stored changes that were checked only in their own block are checked again with that search, at most this many per multiplier poll. Prices (ADR 0055): price_rotate_per_cycle = GeckoTerminal calls per price cycle, each for up to price_max_addresses_per_call tokens that have a pool, oldest attempt first and then largest reserve; once per price_discovery_interval_s that call goes instead to tokens with no pool yet. A 403 or 429 pauses the host for price_stop_after_refusal_s, and meanwhile the price_onchain_top_n tokens with the largest reserve are read straight from their pool on chain (config/mainnet.json pricePools).",
     "dividend_like_max_pct": 5,
     "token_sync_interval_s": 600,
     "multiplier_poll_interval_s": 300,
@@ -10,8 +10,10 @@
     "bootstrap_tokens_per_cycle": 6,
     "price_poll_interval_s": 300,
     "price_max_addresses_per_call": 30,
-    "price_max_calls_per_cycle": 6,
+    "price_rotate_per_cycle": 1,
     "price_stop_after_refusal_s": 3600,
+    "price_onchain_top_n": 10,
+    "price_discovery_interval_s": 3600,
     "announce_lookback_blocks": 302400,
     "log_recheck_per_cycle": 3
   },

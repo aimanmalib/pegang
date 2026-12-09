@@ -14,7 +14,7 @@ export interface RecordedTicks {
 export function seedWeekly(db: Db, rec: RecordedTicks): void {
   openWeeklyTable(db);
   const nav = new Map(rec.tokens.map((t) => [t.address, t]));
-  const pool = db.prepare("INSERT OR REPLACE INTO pool_ticks VALUES (?, ?, ?, ?, ?)");
+  const pool = db.prepare("INSERT OR REPLACE INTO pool_ticks (address, ts, pool_price, reserve_usd, volume_24h) VALUES (?, ?, ?, ?, ?)");
   const ref = db.prepare("INSERT OR REPLACE INTO nav_ticks VALUES (?, ?, ?, ?)");
   db.transaction(() => {
     for (const [a, ts, price, reserve, vol] of rec.ticks) {

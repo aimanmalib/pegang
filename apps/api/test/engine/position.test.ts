@@ -91,7 +91,7 @@ describe("position details", () => {
   });
 
   it("uses the reference price when present and labels the source", () => {
-    const priced: PriceView = { token: h.token, nav: { price: 100, updatedAt: "t" }, pool: { price: 99, ts: 5, reserveUsd: null, volume24h: null, stale: true }, gap: -0.01 };
+    const priced: PriceView = { token: h.token, nav: { price: 100, updatedAt: "t" }, pool: { price: 99, ts: 5, reserveUsd: null, volume24h: null, stale: true, source: "gecko" }, gap: -0.01 };
     const ref = tokenPosition({ ...input(h), raw: 2n * 10n ** 8n, multiplier: 10n ** 18n, price: priced }, 0);
     expect(ref.price).toEqual({ usd: 100, source: "reference", at: "t", stale: false });
     expect(ref.valueUsd).toBe(200);

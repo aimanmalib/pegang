@@ -45,7 +45,9 @@
     "newUIMultiplier": "0xdc767007",
     "effectiveAt": "0x97a4064f",
     "balanceOf": "0x70a08231",
-    "decimals": "0x313ce567"
+    "decimals": "0x313ce567",
+    "slot0": "0x3850c7bd",
+    "getReserves": "0x0902f1ac"
   },
   "topics": {
     "UIMultiplierUpdated": "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
@@ -68,5 +70,17 @@
   "internalWallets": [
     "deployer",
     "attester"
-  ]
+  ],
+  "pricePools": {
+    "$comment": "On-chain pool reads when GeckoTerminal refuses (ADR 0055). kinds: GeckoTerminal dex id -> pool math; cl = concentrated liquidity slot0() sqrtPriceX96, v2 = constant product getReserves(). Only the dex measured as the top pool of the largest tokens (9 Dec 2026) is listed; a pool on any other dex is not read on chain. Aerodrome basic pools stay out because their stable pools do not price by reserve ratio. quotes: quote tokens counted at 1 USD; a pool quoted in anything else is not read on chain.",
+    "kinds": {
+      "aero-slipstream-base": "cl"
+    },
+    "quotes": {
+      "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+        "symbol": "USDC",
+        "decimals": 6
+      }
+    }
+  }
 }

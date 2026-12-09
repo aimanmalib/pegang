@@ -1,0 +1,403 @@
+{
+ "$comment": "Recorded 9 Dec 2026 22:15 UTC for ADR 0055 tests: GeckoTerminal tokens/multi with include=top_pools for NVDAc, GOOGLc, SNDKc, and one slot0() answer of the NVDAc/USDC Aerodrome Slipstream pool read on Base mainnet.",
+ "url": "https://api.geckoterminal.com/api/v2/networks/base/tokens/multi/<3 addresses>?include=top_pools",
+ "body": {
+  "data": [
+   {
+    "id": "base_0xb20000000000000000000078ee7ce2fe4908108c",
+    "type": "token",
+    "attributes": {
+     "address": "0xb20000000000000000000078ee7ce2fe4908108c",
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDAc",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/102175596/large/nvda_200x200.png?1787068801",
+     "coingecko_coin_id": "nvidia-coinbase-tokenized-stock",
+     "total_supply": "10171338499126.0",
+     "normalized_total_supply": "101713.38499126",
+     "price_usd": "131.7998697679",
+     "fdv_usd": "13405798.3776308",
+     "total_reserve_in_usd": "3293371.8980303286497908113910347851225556880415005434868",
+     "volume_usd": {
+      "h24": "36034338.3154903"
+     },
+     "market_cap_usd": "13152496.014051"
+    },
+    "relationships": {
+     "top_pools": {
+      "data": [
+       {
+        "id": "base_0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+        "type": "pool"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "base_0xb2000000000000000000002d0ba3164cc74f58b7",
+    "type": "token",
+    "attributes": {
+     "address": "0xb2000000000000000000002d0ba3164cc74f58b7",
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGLc",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/102175598/large/goog_200x200.png?1787068802",
+     "coingecko_coin_id": "alphabet-coinbase-tokenized-stock",
+     "total_supply": "3855980764318.0",
+     "normalized_total_supply": "38559.80764318",
+     "price_usd": "281.6963903745",
+     "fdv_usd": "10862158.6000867",
+     "total_reserve_in_usd": "1374535.2493522270352197717226939571435251357155356759754",
+     "volume_usd": {
+      "h24": "11116543.49182"
+     },
+     "market_cap_usd": "10877646.0874593"
+    },
+    "relationships": {
+     "top_pools": {
+      "data": [
+       {
+        "id": "base_0x16c70f04c3080a127486cdf5a4c33c066bbf47c3",
+        "type": "pool"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "base_0xb200000000000000000000397293cb8cda9a10c5",
+    "type": "token",
+    "attributes": {
+     "address": "0xb200000000000000000000397293cb8cda9a10c5",
+     "name": "Sandisk Corporation",
+     "symbol": "SNDKc",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/102178283/large/sndk-200.png?1789234014",
+     "coingecko_coin_id": "sandisk-coinbase-tokenized-stock",
+     "total_supply": "261903853669.0",
+     "normalized_total_supply": "2619.03853669",
+     "price_usd": "742.3018264591",
+     "fdv_usd": "1944116.41756121",
+     "total_reserve_in_usd": "564420.6563227451867489962202136135403351081783825415608",
+     "volume_usd": {
+      "h24": "18651574.0630277"
+     },
+     "market_cap_usd": "1976592.79425937"
+    },
+    "relationships": {
+     "top_pools": {
+      "data": [
+       {
+        "id": "base_0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+        "type": "pool"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "included": [
+   {
+    "id": "base_0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+    "type": "pool",
+    "attributes": {
+     "base_token_price_usd": "131.799869767923",
+     "base_token_price_native_currency": "0.087444548274738082",
+     "quote_token_price_usd": "0.99493568153336",
+     "quote_token_price_native_currency": "0.0006605435227761",
+     "base_token_price_quote_token": "132.3827200776",
+     "quote_token_price_base_token": "0.007553855967",
+     "address": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+     "name": "NVDAc / USDC 0.352%",
+     "pool_created_at": "2026-10-22T02:50:49Z",
+     "fdv_usd": "13405798.3776285",
+     "market_cap_usd": "13152496.0140487",
+     "price_change_percentage": {
+      "m5": "0",
+      "m15": "0",
+      "m30": "0",
+      "h1": "-0.831",
+      "h6": "-1.353",
+      "h24": "1.318"
+     },
+     "transactions": {
+      "m5": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "m15": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "m30": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "h1": {
+       "buys": 180,
+       "sells": 195,
+       "buyers": 97,
+       "sellers": 105,
+       "unique_traders": 166
+      },
+      "h6": {
+       "buys": 2517,
+       "sells": 2931,
+       "buyers": 529,
+       "sellers": 475,
+       "unique_traders": 667
+      },
+      "h24": {
+       "buys": 9830,
+       "sells": 10341,
+       "buyers": 940,
+       "sellers": 808,
+       "unique_traders": 1188
+      }
+     },
+     "volume_usd": {
+      "m5": "0.0",
+      "m15": "0.0",
+      "m30": "0.0",
+      "h1": "649461.357976211",
+      "h6": "7266660.65826762",
+      "h24": "28443032.3844351"
+     },
+     "reserve_in_usd": "4115377.3728"
+    },
+    "relationships": {
+     "base_token": {
+      "data": {
+       "id": "base_0xb20000000000000000000078ee7ce2fe4908108c",
+       "type": "token"
+      }
+     },
+     "quote_token": {
+      "data": {
+       "id": "base_0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+       "type": "token"
+      }
+     },
+     "dex": {
+      "data": {
+       "id": "aero-slipstream-base",
+       "type": "dex"
+      }
+     }
+    }
+   },
+   {
+    "id": "base_0x16c70f04c3080a127486cdf5a4c33c066bbf47c3",
+    "type": "pool",
+    "attributes": {
+     "base_token_price_usd": "281.696390374522",
+     "base_token_price_native_currency": "0.186983975109336767",
+     "quote_token_price_usd": "0.99493568153336",
+     "quote_token_price_native_currency": "0.0006605435227761",
+     "base_token_price_quote_token": "283.075934684",
+     "quote_token_price_base_token": "0.00353262103",
+     "address": "0x16c70f04c3080a127486cdf5a4c33c066bbf47c3",
+     "name": "GOOGLc / USDC 0.015%",
+     "pool_created_at": "2026-10-22T02:51:51Z",
+     "fdv_usd": "10861071.8353786",
+     "market_cap_usd": "10876557.7732199",
+     "price_change_percentage": {
+      "m5": "0",
+      "m15": "0",
+      "m30": "0",
+      "h1": "-0.591",
+      "h6": "-0.177",
+      "h24": "-0.684"
+     },
+     "transactions": {
+      "m5": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "m15": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "m30": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "h1": {
+       "buys": 114,
+       "sells": 74,
+       "buyers": 47,
+       "sellers": 44,
+       "unique_traders": 80
+      },
+      "h6": {
+       "buys": 1278,
+       "sells": 1365,
+       "buyers": 336,
+       "sellers": 309,
+       "unique_traders": 400
+      },
+      "h24": {
+       "buys": 3938,
+       "sells": 4474,
+       "buyers": 546,
+       "sellers": 541,
+       "unique_traders": 685
+      }
+     },
+     "volume_usd": {
+      "m5": "0.0",
+      "m15": "0.0",
+      "m30": "0.0",
+      "h1": "139032.218029165",
+      "h6": "2514371.36698672",
+      "h24": "9891625.32264456"
+     },
+     "reserve_in_usd": "1748079.7872"
+    },
+    "relationships": {
+     "base_token": {
+      "data": {
+       "id": "base_0xb2000000000000000000002d0ba3164cc74f58b7",
+       "type": "token"
+      }
+     },
+     "quote_token": {
+      "data": {
+       "id": "base_0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+       "type": "token"
+      }
+     },
+     "dex": {
+      "data": {
+       "id": "aero-slipstream-base",
+       "type": "dex"
+      }
+     }
+    }
+   },
+   {
+    "id": "base_0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+    "type": "pool",
+    "attributes": {
+     "base_token_price_usd": "742.301826459112",
+     "base_token_price_native_currency": "0.493074585485262901",
+     "quote_token_price_usd": "0.99493568153336",
+     "quote_token_price_native_currency": "0.0006605435227761",
+     "base_token_price_quote_token": "746.4679744538",
+     "quote_token_price_base_token": "0.001339642201",
+     "address": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "name": "SNDKc / USDC 0.177%",
+     "pool_created_at": "2026-10-22T02:50:53Z",
+     "fdv_usd": "1944116.41756118",
+     "market_cap_usd": "1976592.79425934",
+     "price_change_percentage": {
+      "m5": "0",
+      "m15": "0",
+      "m30": "0",
+      "h1": "-0.865",
+      "h6": "-0.684",
+      "h24": "4.391"
+     },
+     "transactions": {
+      "m5": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "m15": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "m30": {
+       "buys": 0,
+       "sells": 0,
+       "buyers": 0,
+       "sellers": 0,
+       "unique_traders": 0
+      },
+      "h1": {
+       "buys": 349,
+       "sells": 342,
+       "buyers": 136,
+       "sellers": 147,
+       "unique_traders": 208
+      },
+      "h6": {
+       "buys": 4833,
+       "sells": 5108,
+       "buyers": 411,
+       "sellers": 429,
+       "unique_traders": 490
+      },
+      "h24": {
+       "buys": 14046,
+       "sells": 14880,
+       "buyers": 529,
+       "sellers": 555,
+       "unique_traders": 637
+      }
+     },
+     "volume_usd": {
+      "m5": "0.0",
+      "m15": "0.0",
+      "m30": "0.0",
+      "h1": "359614.198724673",
+      "h6": "5410135.7387916",
+      "h24": "18611622.0785108"
+     },
+     "reserve_in_usd": "1055026.5902"
+    },
+    "relationships": {
+     "base_token": {
+      "data": {
+       "id": "base_0xb200000000000000000000397293cb8cda9a10c5",
+       "type": "token"
+      }
+     },
+     "quote_token": {
+      "data": {
+       "id": "base_0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+       "type": "token"
+      }
+     },
+     "dex": {
+      "data": {
+       "id": "aero-slipstream-base",
+       "type": "dex"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "slot0": {
+  "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+  "token": "0xb20000000000000000000078ee7ce2fe4908108c",
+  "tokenDecimals": 8,
+  "result": "0x0000000000000000000000000000000000000000dc4ef21db00fe82413acd5c1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4440000000000000000000000000000000000000000000000000000000000000559000000000000000000000000000000000000000000000000000000000000151900000000000000000000000000000000000000000000000000000000000015190000000000000000000000000000000000000000000000000000000000000001"
+ }
+}
