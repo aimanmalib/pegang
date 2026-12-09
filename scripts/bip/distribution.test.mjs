@@ -155,6 +155,21 @@ test('distribution log: entries have a known kind; telegram goes once per commun
   for (const e of tg) assert.ok(readJson('config/bip.json').communities[e.community], e.community);
   const authors = loggedAuthors(log).map((a) => a.toLowerCase());
   assert.equal(new Set(authors).size, authors.length);
-  for (const e of log.entries.filter((x) => x.kind === 'reply')) assert.match(e.target, /^https:\/\/x\.com\/\w+\/status\/\d+$/);
+  const cfg = readJson('config/bip.json');
+  const ours = cfg.showcase.match.handles.map((h) => h.toLowerCase());
+  const templates = new Set(cfg.distribution.replyTemplates.map((t) => t.id));
+  const perDay = {};
+  for (const e of log.entries.filter((x) => x.kind === 'reply')) {
+    const target = e.target.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);
+    assert.ok(target, e.target);
+    assert.equal(target[1].toLowerCase(), e.author.toLowerCase(), 'target status belongs to the logged author');
+    const url = e.url.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);
+    assert.ok(url && ours.includes(url[1].toLowerCase()), `reply url is on the project account: ${e.url}`);
+    assert.ok(templates.has(e.template), e.template);
+    assert.ok(!Number.isNaN(Date.parse(e.sentAt)), e.sentAt);
+    const day = e.sentAt.slice(0, 10);
+    perDay[day] = (perDay[day] ?? 0) + 1;
+  }
+  for (const [day, n] of Object.entries(perDay)) assert.ok(n <= cfg.distribution.repliesPerDay, `${day}: ${n} replies`);
   assert.ok(!/0x[0-9a-fA-F]{40}/.test(JSON.stringify(log)), 'no wallet addresses');
 });

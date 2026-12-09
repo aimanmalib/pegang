@@ -82,3 +82,4 @@
 - 2026-12-08 H7b fix: submission post now measured by X weighting against bip.json rules (266 of 270) and flagged on the paste page when over; traction slots no longer read "1 agent notices".
 - 2026-12-09 TM5: reply selection filter in distribution.mjs (selectReplies + CLI select, tests), docs/bip/log.json with the one Bankr group message, ADR 0044.
 - 2026-12-09 TM5 fix: replies only on posts naming NVDAc or SNDKc (eligibleSymbols, monitored) or multiplier/dividend; general tokenized stock phrases dropped; ADR 0045.
+- 2026-12-09 TM5: docs/bip/log.json records the three 9 Dec replies (target, author, our reply url, sentAt, template); the log test checks the target author, that the reply url is on the project account, known templates and at most repliesPerDay per day.

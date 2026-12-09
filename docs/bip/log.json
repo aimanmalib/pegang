@@ -7,6 +7,30 @@
       "messageId": 1037,
       "sentAt": "2026-12-08T16:35:35Z",
       "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "reply",
+      "target": "https://x.com/neqro_61/status/2130323125006934277",
+      "author": "neqro_61",
+      "url": "https://x.com/aimanmalib_/status/2130460394850541851",
+      "sentAt": "2026-12-09T00:31:54Z",
+      "template": "token"
+    },
+    {
+      "kind": "reply",
+      "target": "https://x.com/URSAprotocol/status/2130148324544287020",
+      "author": "URSAprotocol",
+      "url": "https://x.com/aimanmalib_/status/2130460780055392500",
+      "sentAt": "2026-12-09T00:33:26Z",
+      "template": "wallet"
+    },
+    {
+      "kind": "reply",
+      "target": "https://x.com/Kenzodadon3/status/2129981445238067522",
+      "author": "Kenzodadon3",
+      "url": "https://x.com/aimanmalib_/status/2130460991251157486",
+      "sentAt": "2026-12-09T00:34:17Z",
+      "template": "follow"
     }
   ]
 }
