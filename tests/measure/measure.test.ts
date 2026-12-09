@@ -5,10 +5,10 @@ import { describeBase, percentile, rankRecipients } from "../../scripts/measure/
 // @ts-expect-error plain ES module script without types
 import { coldSection, statsSection, walletSection } from "../../scripts/measure/render.mjs";
 // @ts-expect-error plain ES module script without types
-import { optionalStats, pickStats, pickSymbols, recordStats, statsFile } from "../../scripts/measure/stats.mjs";
+import { importStats, optionalStats, pickStats, pickSymbols, recordStats, statsFile } from "../../scripts/measure/stats.mjs";
 // @ts-expect-error plain ES module script without types
 import { dayIndex, isOk, projectWallets, recordRun, runFile } from "../../scripts/measure/wallet-cold.mjs";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -139,6 +139,34 @@ describe("measure helpers", () => {
       const md = readFileSync(join(root, "docs/MEASURED.md"), "utf8");
       expect(md).toContain("| 2026-12-07T18:30:05.000Z | https://site.example | 100 | 9 | 4 | 0 |");
       expect(md).toContain("| 2026-12-07T18:30:41.000Z | https://site.example | 118 | 9 | 5 | 0 |");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+  it("daily reads saved outside the repo are imported once; a misnamed or foreign file is refused (J2e)", () => {
+    const root = mkdtempSync(join(tmpdir(), "pegang-stats-"));
+    try {
+      mkdirSync(join(root, "evidence/measured"), { recursive: true });
+      mkdirSync(join(root, "docs"));
+      mkdirSync(join(root, "daily"));
+      const a = { at: "2026-12-10T00:15:07.000Z", base: "https://site.example", latestBlock: "200", tokensMonitored: 9, notices: 6, noticesOnchain: 1, script: "scripts/measure/stats.mjs" };
+      const f = join(root, "daily", statsFile(a.at));
+      writeFileSync(f, JSON.stringify(a));
+      expect(importStats(root, [f])).toEqual(["stats-20261210-001507.json"]);
+      expect(importStats(root, [f])).toEqual([]);
+      expect(readFileSync(join(root, "docs/MEASURED.md"), "utf8")).toContain("| 2026-12-10T00:15:07.000Z | https://site.example | 200 | 9 | 6 | 1 |");
+      const wrong = join(root, "daily", "stats-20261210-000000.json");
+      writeFileSync(wrong, JSON.stringify(a));
+      expect(() => importStats(root, [wrong])).toThrow(/named after its time/);
+      const b = { ...a, at: "2026-12-10T00:16:00.000Z", script: "other" };
+      const g = join(root, "daily", statsFile(b.at));
+      writeFileSync(g, JSON.stringify(b));
+      expect(() => importStats(root, [g])).toThrow(/stats.mjs/);
+      const c: Record<string, unknown> = { ...a, at: "2026-12-10T00:17:00.000Z" };
+      delete c.notices;
+      const h = join(root, "daily", statsFile(String(c.at)));
+      writeFileSync(h, JSON.stringify(c));
+      expect(() => importStats(root, [h])).toThrow(/notices missing/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

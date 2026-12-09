@@ -1,9 +1,13 @@
 // Headline counts for the README and the submission form: one read of the live /api/stats and /v1/tokens (header `x-pegang-measure: 1`, so usage counts leave it out).
 // Usage: node scripts/measure/stats.mjs <base-url>
 //   -> a NEW evidence/measured/stats-<YYYYMMDD>-<HHMMSS>.json per run (flag wx: never replaces an earlier run) and docs/MEASURED.md.
+//        node scripts/measure/stats.mjs <base-url> --out-dir <dir>
+//   -> the same file in <dir> only (the daily job runs this, so the working tree stays clean between builder sessions).
+//        node scripts/measure/stats.mjs --import <file>...
+//   -> records reads made with --out-dir into evidence/measured/ and docs/MEASURED.md; a read already recorded is skipped.
 // The block number is the latest Base block the engine had read when it answered (latestBlock in /api/stats).
-import { writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderMeasured } from './render.mjs';
 
@@ -58,9 +62,33 @@ export function recordStats(root, out) {
   return file;
 }
 
+/**
+ * Records reads saved with --out-dir. Each file must be a stats read named after its own timestamp; a read already in
+ * evidence/measured/ is skipped, so the import can run again. Returns the names recorded.
+ */
+export function importStats(root, files) {
+  const done = [];
+  for (const f of files) {
+    const out = JSON.parse(readFileSync(f, 'utf8'));
+    if (typeof out?.at !== 'string' || basename(f) !== statsFile(out.at)) throw new Error(`${f}: not a stats read named after its time`);
+    pickStats(out, out.at, out.base);
+    if (out.script !== 'scripts/measure/stats.mjs') throw new Error(`${f}: not written by stats.mjs`);
+    if (existsSync(join(root, 'evidence/measured', basename(f)))) continue;
+    recordStats(root, out);
+    done.push(basename(f));
+  }
+  return done;
+}
+
 async function main() {
-  const [base] = process.argv.slice(2);
-  if (!base) throw new Error('usage: stats.mjs <base-url>');
+  const args = process.argv.slice(2);
+  if (args[0] === '--import') {
+    console.log(JSON.stringify({ recorded: importStats(ROOT, args.slice(1)) }));
+    return;
+  }
+  const [base] = args;
+  const i = args.indexOf('--out-dir');
+  if (!base || base.startsWith('--') || (i >= 0 && !args[i + 1])) throw new Error('usage: stats.mjs <base-url> [--out-dir <dir>] | --import <file>...');
   const res = await fetch(`${base}/api/stats`, { headers: { 'x-pegang-measure': '1', accept: 'application/json' } });
   if (!res.ok) throw new Error(`stats: HTTP ${res.status}`);
   const out = pickStats(await res.json(), new Date().toISOString(), base);
@@ -68,7 +96,8 @@ async function main() {
   if (!tok.ok) throw new Error(`tokens: HTTP ${tok.status}`);
   out.symbols = pickSymbols(await tok.json());
   console.log(JSON.stringify(out));
-  recordStats(ROOT, out);
+  if (i >= 0) writeFileSync(join(args[i + 1], statsFile(out.at)), JSON.stringify(out, null, 1) + '\n', { flag: 'wx' });
+  else recordStats(ROOT, out);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

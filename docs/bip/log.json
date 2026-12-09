@@ -1,5 +1,5 @@
 {
-  "$comment": "Distribution log (TM5, KP25). One entry per reply or community message the owner's account actually sent. kind reply: target = the x.com status replied to, author = its handle (never the same author twice in the Quest), url = our reply. kind telegram: community = key in config/bip.json communities, messageId = the one message in that group. No reader counts, no wallet addresses.",
+  "$comment": "Distribution log (TM5, KP25). One entry per reply or community message the owner's account actually sent. kind reply: target = the x.com status replied to, author = its handle (never the same author twice in the Quest), url = our reply. kind telegram: community = key in config/bip.json communities, messageId = the one message in that group. No reader counts, no wallet addresses. kind skipped: channel (telegram:<community>, discord:<server>, farcaster:<channel>) left out once with a reason (no account, no login, or rules that forbid project posts); a skipped channel is never also sent to.",
   "entries": [
     {
       "kind": "telegram",
@@ -31,6 +31,18 @@
       "url": "https://x.com/aimanmalib_/status/2130460991251157486",
       "sentAt": "2026-12-09T00:34:17Z",
       "template": "follow"
+    },
+    {
+      "kind": "skipped",
+      "channel": "farcaster:/base",
+      "reason": "no account: the owner has no Farcaster account and none is created for the Quest",
+      "at": "2026-12-09T16:15:00Z"
+    },
+    {
+      "kind": "skipped",
+      "channel": "discord:base",
+      "reason": "no login: no Discord sign-in is held for the owner, none is created, and the Quest page lists no Discord link",
+      "at": "2026-12-09T16:15:00Z"
     }
   ]
 }

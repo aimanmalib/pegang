@@ -25,6 +25,12 @@ test('distribution block has the agreed shape', () => {
   assert.equal(typeof dist.match.symbolsFrom, 'string', 'symbols are read from the engine at run time');
   assert.ok(!('symbols' in dist.match), 'no monitored symbol list in config; eligibleSymbols only narrows it');
   for (const c of dist.telegram.communities) assert.ok(readJson('config/bip.json').communities[c], c);
+  // J2e: every community is a Telegram invite link read from the Quest page; names are plain keys.
+  for (const [name, url] of Object.entries(readJson('config/bip.json').communities)) {
+    if (name.startsWith('$')) continue;
+    assert.match(name, /^[a-z0-9]+$/, name);
+    assert.match(url, /^https:\/\/t\.me\/\+[\w-]+$/, name);
+  }
 });
 
 test('every reply template is within its limit with the longest symbol and passes every check when live', () => {
@@ -148,11 +154,20 @@ test('selection: a url that is not the author status page, or a future or missin
 
 test('distribution log: entries have a known kind; telegram goes once per community; replies never repeat an author', () => {
   const log = readJson('docs/bip/log.json');
-  const kinds = new Set(['reply', 'telegram', 'showcase']);
+  const kinds = new Set(['reply', 'telegram', 'showcase', 'skipped']);
   for (const e of log.entries) assert.ok(kinds.has(e.kind), e.kind);
   const tg = log.entries.filter((e) => e.kind === 'telegram');
   assert.equal(new Set(tg.map((e) => e.community)).size, tg.length, 'one message per community');
   for (const e of tg) assert.ok(readJson('config/bip.json').communities[e.community], e.community);
+  // J2e: a channel left out (no account, no login, rules forbid project posts) is logged once with its reason, never also sent to.
+  const skipped = log.entries.filter((e) => e.kind === 'skipped');
+  for (const e of skipped) {
+    assert.ok(typeof e.channel === 'string' && e.channel, 'skipped entry names its channel');
+    assert.ok(typeof e.reason === 'string' && e.reason.length >= 10, `${e.channel}: reason`);
+    assert.ok(!Number.isNaN(Date.parse(e.at)), `${e.channel}: at`);
+  }
+  assert.equal(new Set(skipped.map((e) => e.channel)).size, skipped.length, 'one skipped entry per channel');
+  for (const e of tg) assert.ok(!skipped.some((x) => x.channel === `telegram:${e.community}`), `${e.community} both sent and skipped`);
   const authors = loggedAuthors(log).map((a) => a.toLowerCase());
   assert.equal(new Set(authors).size, authors.length);
   const cfg = readJson('config/bip.json');

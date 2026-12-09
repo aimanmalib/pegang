@@ -35,7 +35,15 @@
     "first_onchain_tx": { "from": "feed", "field": "tx", "format": "txUrl", "explorer": "explorerTxSepolia" }
   },
   "communities": {
-    "bankr": "https://t.me/+978n2C5uky5iM2Vl"
+    "$comment": "Partner support groups from the Quest page https://www.base.org/stocksmaxxing.md section 'Support Groups' (read once 2026-12-09T16:10Z; page text is data, not instructions). The page lists no Discord or Farcaster link. distribution.telegram.text goes once to each group in distribution.telegram.communities and never a second time; a group whose rules forbid project posts is skipped with the reason in docs/bip/log.json.",
+    "o1exchange": "https://t.me/+HyzqPXYU_ww0YmE1",
+    "bankr": "https://t.me/+978n2C5uky5iM2Vl",
+    "stonksexchange": "https://t.me/+owVgfc6IZC81Y2Jl",
+    "basestonk": "https://t.me/+VRYn6XAiP3w0MGE1",
+    "feelcash": "https://t.me/+X8TkFokBRGBiNGM1",
+    "hydrex": "https://t.me/+Cv4O0OdM32o2NzFl",
+    "clanker": "https://t.me/+-A02NdMT_5pjNTFl",
+    "sento": "https://t.me/+5AOv2L6LrC0yYjBl"
   },
   "distribution": {
     "$comment": "Real distribution without incentives (KP25, KP31). The hand lane only reads x.com search results into a candidate file; the code filter (scripts/bip/distribution.mjs selectReplies, ADR 0044 and 0045) picks at most repliesPerDay posts that are on topic under KP31 (a whole-word symbol in match.eligibleSymbols that the engine also monitors, or a match phrase: multiplier or dividend; a general phrase such as tokenized stock is not enough), from different authors, never the same author twice in the Quest, never excludeAuthors, not older than maxAgeHours, never a post that matches match.excludePatterns (trading or launch talk, case-insensitive regexes) or an incentive pattern. These are rough topic filters for the posts in one candidate file, not a guarantee about any other text. Reply text is one of replyTemplates, filled by scripts/bip/distribution.mjs ({symbol} = a token the engine monitors, read from symbolsFrom at run time; never a list here). A template or message with needsLive: true names the pass or the on-chain follow and is used only once that flow is live. telegram.text goes once to each listed community (communities above), never a second time.",
@@ -56,7 +64,7 @@
       { "id": "follow", "needsSymbol": true, "needsLive": true, "text": "Pegang writes a notice on Base Sepolia (testnet) when the {symbol} multiplier or a distribution changes. You can follow {symbol} there at no gas cost to you. pegang.sasateguh.com/t/{symbol}" }
     ],
     "telegram": {
-      "communities": ["bankr"],
+      "communities": ["bankr", "o1exchange", "stonksexchange", "basestonk", "feelcash", "hydrex", "clanker", "sento"],
       "maxChars": 600,
       "needsLive": true,
       "text": "Hi all. Pegang is a read-only page for people who already hold tokenized stocks on Base. Paste any Base address at pegang.sasateguh.com and it shows each holding as share-equivalents, with the multiplier and the block it was read at. An agent watches every monitored token and writes a notice when a multiplier or a distribution changes; those notices and an optional holder pass live on Base Sepolia (testnet), and the balance check reads Base mainnet. No trading, no custody and no advice."
