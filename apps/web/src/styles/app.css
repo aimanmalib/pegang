@@ -496,10 +496,12 @@ main p > a:only-child,
 .ledger tr.log-row > td {
   padding-top: var(--space-1);
 }
+.table-wrap:has(.log-row) {
+  container-type: inline-size;
+}
 .log-check {
-  /* Fills the full-width row without adding to the table's width, so it wraps instead of widening the table. */
-  width: 0;
-  min-width: 100%;
+  /* Wraps within the visible box even when the table scrolls sideways, and never widens the table. */
+  max-width: min(60ch, calc(100cqi - 2 * var(--space-3)));
   white-space: normal;
 }
 .sort {
