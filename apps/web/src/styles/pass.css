@@ -184,7 +184,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  margin-block: var(--space-4) var(--space-5);
   max-width: 100%;
 }
 .wallet-next > a {

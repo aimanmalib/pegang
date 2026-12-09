@@ -97,6 +97,14 @@ CULPRIT_JS = """
 """
 
 
+# Screens down the page to the bottom of the second wallet next-step button (1 = first screen); None when not exactly two.
+NEXT_JS = """() => {
+  const a = [...document.querySelectorAll('.wallet-next a')];
+  if (a.length !== 2) return null;
+  return Math.max(...a.map((x) => x.getBoundingClientRect().bottom + window.scrollY)) / window.innerHeight;
+}"""
+
+
 def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -145,6 +153,7 @@ def main(out: Path) -> int:
         with sync_playwright() as p:
             if live:
                 pages = live_pages(p, base)
+            mint_ui = bool(p.request.new_context().get(f"{base}/api/meta").json().get("mintUi"))
             only = {k for k in os.environ.get("PEGANG_PAGES", "").split(",") if k}
             if only:
                 pages = [(k, path) for k, path in pages if k in only]
@@ -196,6 +205,15 @@ def main(out: Path) -> int:
                             failures.append(f"{tag}: contrast {bad[:3]}")
                         if key in SHOT and name != "webkit-320":
                             page.screenshot(path=str(out / f"pegang-{key}-{lang}-{name}.png"), full_page=True)
+                        if key == "wallet" and mint_ui:
+                            # P14: with mint_ui on, the pass and follow buttons show within the first screen or after one scroll.
+                            far = page.evaluate(NEXT_JS)
+                            # The one-scroll rule is for the iPhone 13 screen (844 px) and desktop; at 320 x 640 only presence counts.
+                            if far is None or (far > 2 and name != "webkit-320"):
+                                failures.append(f"{tag}: pass/follow buttons missing or beyond one scroll ({far})")
+                            elif name == "webkit-iphone13":
+                                page.locator(".wallet-next").scroll_into_view_if_needed()
+                                page.screenshot(path=str(out / f"pegang-wallet-next-{lang}-{name}.png"))
                         if key == "wallet":
                             page.evaluate("window.scrollTo(0, 400)")
                             figs = page.locator("main details.fig summary")

@@ -93,3 +93,4 @@
 - 2026-12-09 P20t: Base Sepolia test funding check for two other test projects' gas wallets; both already held more than 0.039 ETH at block 69569534, so no transfer was sent; recorded in evidence/sepolia.md (deployer 0.0326 ETH).
 - 2026-12-09 P15: daily post window in config/bip.json postWindow (13:00 UTC to next day 12:00 UTC, never after 12 Dec 21:59 UTC); daily.mjs returns it as window and the daily job uses it; daily.test.mjs 16/16 (old same-day 15:59 deadline turns it red); ADR 0051.
 - 2026-12-09 P14: wallet page /w shows Take the free Holder Pass (/pass) and Follow <symbol> (/t/<symbol>, largest holding by value, else first) when mint_ui is on; old line when off; apps/web/test/wallet-next.test.ts 4/4 (removing the flag check turns it red); ADR 0052.
+- 2026-12-09 P14 check: e2e/web_shots.py fails when /w (mint_ui on) lacks the two next-step buttons or, on iPhone 13 and desktop, they sit beyond one scroll; space under the buttons.
