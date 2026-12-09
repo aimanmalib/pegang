@@ -26,7 +26,7 @@ function seeded(announcedBlock: bigint | null) {
   saveBootstrap(db, TOKEN, 59_000_000n, 60_000_000n, [change]);
   openNoticeTables(db);
   const base = { token: TOKEN, symbol: "SNDKc", before: WAD.toString(), after: (8n * WAD).toString(), source: "chain" as const };
-  insertNotice(db, { ...base, kind: 2, ref: "1795150800", block: "59674150", timestamp: 1794900000, effectiveAt: "1795150800" }, "posted", "2026-12-01T00:00:00Z");
+  insertNotice(db, { ...base, kind: 2, ref: "1795150800", block: "59675037", timestamp: 1794900000, effectiveAt: "1795150800" }, "posted", "2026-12-01T00:00:00Z");
   insertNotice(db, { ...base, kind: 3, ref: "59802122", block: "59802122", timestamp: 1795150800 }, "posted", "2026-12-04T00:00:00Z");
   return db;
 }
@@ -43,7 +43,8 @@ describe("token_events plain values", () => {
     const e = tokenEvents(seeded(59_674_150n), "SNDKc", 1_800_000_000, 5)!;
     expect(e.changes[0]).toMatchObject({ multiplierBefore: "1", multiplierAfter: "8", type: t.ratio });
     expect(e.notices.map((n) => n.what)).toEqual([t.kinds["3"], t.kinds["2"]]);
-    expect(e.notices[1]).toMatchObject({ multiplierBefore: "1", multiplierAfter: "8", block: "59674150", takesEffect: "2026-11-20T05:00:00.000Z" });
+    expect(e.notices[1]).toMatchObject({ multiplierBefore: "1", multiplierAfter: "8", seenAtBlock: "59675037", takesEffect: "2026-11-20T05:00:00.000Z" });
+    expect(e.notices[0]).toMatchObject({ changedAtBlock: "59802122" });
     expect(plainMultiplier("1500000000000000000")).toBe("1.5");
   });
 

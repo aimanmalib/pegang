@@ -64,7 +64,9 @@ export function plainNotice(n: { id: number; kind: number; createdAt: string; bo
     noticedAt: n.createdAt,
     multiplierBefore: multipliers ? plainMultiplier(d.before) : null,
     multiplierAfter: multipliers ? plainMultiplier(d.after) : null,
-    block: d.block ?? null,
+    // Kind 3 carries the block the change took effect in; the others the block Pegang read the token at (for a
+    // scheduled update that is after its announcement, so it is never called the announcement block).
+    ...(kind === "3" ? { changedAtBlock: d.block ?? null } : { seenAtBlock: d.block ?? null }),
     takesEffect: isoOf(d.effectiveAt),
   };
 }
