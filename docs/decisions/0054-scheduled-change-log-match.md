@@ -19,7 +19,9 @@ log. SNDKc 1 -> 8 is such a change: announced at block 59,674,150 (log data: old
 - The match goes into a new side table `change_log_match (address, block, announced_block)`; `multiplier_changes` keeps
   its seven-column layout, so the previous image (positional inserts) still runs after a rollback. A change with no match
   row was stored before this decision: each multiplier poll rechecks at most `engine.log_recheck_per_cycle` unverified
-  ones once and writes their match row (announced_block null when nothing matched).
+  ones once and writes their match row (announced_block null when nothing matched). A refused or failed read (the logs
+  host answers HTTP 403 "archive requests require a personal token" for old blocks such as GOOGLc 51,310,619) leaves that
+  row unverified, marks it searched so the host is not asked again (D11), and does not stop the multiplier poll.
 - The token page shows the result under the change block: the matched line plus "announced at block N" for a scheduled
   change, or "Multiplier read on block N; announcement log not yet matched". `/api/t`, `/v1` and `openapi.json` carry
   `announcedBlock`.

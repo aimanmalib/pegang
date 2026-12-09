@@ -20,6 +20,8 @@ export interface PollResult {
   pendingBootstrap: number;
   /** Stored unverified changes matched again with the scheduled-change search this cycle (ADR 0054). */
   rechecked: number;
+  /** Of those, rechecks a host refused or failed; they stay unverified and are not tried again. */
+  recheckFailed: number;
 }
 
 /**
@@ -56,16 +58,24 @@ export async function pollMultipliers(
     saveReading(db, reading, changes, now.toISOString());
     newChanges.push(...changes);
   }
-  const rechecked = await recheckLogs(db, readers, cfg, recheckPerCycle);
-  return { head, bootstrapped, newChanges, pendingBootstrap: Math.max(0, fresh.length - bootstrapped.length), rechecked };
+  const r = await recheckLogs(db, readers, cfg, recheckPerCycle);
+  return { head, bootstrapped, newChanges, pendingBootstrap: Math.max(0, fresh.length - bootstrapped.length), rechecked: r.rechecked, recheckFailed: r.failed };
 }
 
-/** Changes stored before the scheduled-change search (ADR 0054) get that search once; at most `limit` per cycle. */
-export async function recheckLogs(db: Db, readers: ChainReaders, cfg: EngineConfig, limit: number): Promise<number> {
+/**
+ * Changes stored before the scheduled-change search (ADR 0054) get that search once; at most `limit` per cycle.
+ * A refused or failed read (the logs host answers 403 for old blocks) leaves that change unverified and marks it searched,
+ * so the host is not asked again and the multiplier poll still completes.
+ */
+export async function recheckLogs(db: Db, readers: ChainReaders, cfg: EngineConfig, limit: number): Promise<{ rechecked: number; failed: number }> {
   const rows = limit > 0 ? changesToRecheck(db, limit) : [];
+  let failed = 0;
   for (const c of rows) {
-    const m = await matchMultiplierLog(readers, cfg, c.token, c);
+    const m = await matchMultiplierLog(readers, cfg, c.token, c).catch(() => {
+      failed += 1;
+      return { logVerified: false, announcedBlock: null };
+    });
     saveLogMatch(db, c.token, c.block, m.logVerified, m.announcedBlock);
   }
-  return rows.length;
+  return { rechecked: rows.length, failed };
 }

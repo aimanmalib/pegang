@@ -92,9 +92,34 @@ describe("scheduled multiplier change: announcement log", () => {
     const db = openDb(":memory:");
     insertChanges(db, [{ token: fx.token, block: change.block, timestamp: change.timestamp, before: BigInt(fx.change.before), after: change.after, kind: "ratio", logVerified: false }]);
     db.prepare("DELETE FROM change_log_match").run(); // as stored before ADR 0054
-    expect(await recheckLogs(db, readers(), cfg, 3)).toBe(1);
+    expect(await recheckLogs(db, readers(), cfg, 3)).toEqual({ rechecked: 1, failed: 0 });
     expect(changesFor(db, fx.token)[0]).toMatchObject({ logVerified: true, announcedBlock: 59_674_150n });
-    expect(await recheckLogs(db, readers(), cfg, 3)).toBe(0);
+    expect(await recheckLogs(db, readers(), cfg, 3)).toEqual({ rechecked: 0, failed: 0 });
+  });
+
+  it("a host refusing an older row (HTTP 403) does not stop the recheck of the next one, and is not asked again", async () => {
+    const db = openDb(":memory:");
+    const OLD = "0xb2000000000000000000002d0ba3164cc74f58b7" as Hex; // GOOGLc, block 51310619: the logs host answered 403 (9 Dec 2026)
+    insertChanges(db, [
+      { token: OLD, block: 51_310_619n, timestamp: 1, before: 10n ** 18n, after: 10n ** 18n + 1n, kind: "distribution", logVerified: false },
+      { token: fx.token, block: change.block, timestamp: change.timestamp, before: BigInt(fx.change.before), after: change.after, kind: "ratio", logVerified: false },
+    ]);
+    db.prepare("DELETE FROM change_log_match").run();
+    const r = readers();
+    const real = r.logs.request.bind(r.logs);
+    let refused = 0;
+    r.logs.request = async <T,>(m: string, p: unknown[]) => {
+      if ((p[0] as { address: string }).address === OLD) {
+        refused += 1;
+        throw new Error("base-rpc.publicnode.com answered HTTP 403");
+      }
+      return real<T>(m, p);
+    };
+    expect(await recheckLogs(db, r, cfg, 3)).toEqual({ rechecked: 2, failed: 1 });
+    expect(changesFor(db, fx.token)[0]).toMatchObject({ logVerified: true, announcedBlock: 59_674_150n });
+    expect(changesFor(db, OLD)[0]).toMatchObject({ logVerified: false, announcedBlock: null });
+    expect(await recheckLogs(db, r, cfg, 3)).toEqual({ rechecked: 0, failed: 0 });
+    expect(refused).toBe(1);
   });
 
   it("opens a database from before ADR 0054: the old row is due for a recheck, and old-layout inserts still work (rollback)", () => {
