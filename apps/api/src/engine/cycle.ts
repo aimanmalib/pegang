@@ -20,7 +20,7 @@ export interface PollResult {
   pendingBootstrap: number;
   /** Stored unverified changes matched again with the scheduled-change search this cycle (ADR 0054). */
   rechecked: number;
-  /** Of those, rechecks a host refused or failed; they stay unverified and are not tried again. */
+  /** Of those, rechecks every host refused or failed; they stay due and are tried again on a later poll. */
   recheckFailed: number;
 }
 
@@ -64,18 +64,16 @@ export async function pollMultipliers(
 
 /**
  * Changes stored before the scheduled-change search (ADR 0054) get that search once; at most `limit` per cycle.
- * A refused or failed read (the logs host answers 403 for old blocks) leaves that change unverified and marks it searched,
- * so the host is not asked again and the multiplier poll still completes.
+ * A read that every host refused or failed leaves that change due for a later poll (a resting host is skipped by the
+ * queue), and the multiplier poll still completes.
  */
 export async function recheckLogs(db: Db, readers: ChainReaders, cfg: EngineConfig, limit: number): Promise<{ rechecked: number; failed: number }> {
   const rows = limit > 0 ? changesToRecheck(db, limit) : [];
   let failed = 0;
   for (const c of rows) {
-    const m = await matchMultiplierLog(readers, cfg, c.token, c).catch(() => {
-      failed += 1;
-      return { logVerified: false, announcedBlock: null };
-    });
-    saveLogMatch(db, c.token, c.block, m.logVerified, m.announcedBlock);
+    const m = await matchMultiplierLog(readers, cfg, c.token, c).catch(() => null);
+    if (m) saveLogMatch(db, c.token, c.block, m.logVerified, m.announcedBlock);
+    else failed += 1;
   }
   return { rechecked: rows.length, failed };
 }

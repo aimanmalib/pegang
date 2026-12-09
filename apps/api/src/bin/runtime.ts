@@ -42,7 +42,7 @@ export interface Readers {
 
 /**
  * Head reads go to the primary host then each fallback within one request; archive reads walk rpc.archive; logs go to the
- * logs host (ADR 0031). One client per URL, so a host that answered 403/429 rests for head and archive reads alike.
+ * logs host, then the archive hosts (ADR 0031, ADR 0054). One client per URL, so a host that answered 403/429 rests for head and archive reads alike.
  */
 export function productionReaders(mainnet: MainnetConfig): Readers {
   const limits = loadConfig<{ rpc: QueueLimits }>("limits").rpc;
@@ -55,7 +55,9 @@ export function productionReaders(mainnet: MainnetConfig): Readers {
     return made;
   };
   const wallet = queuedReaders(client(mainnet.rpc.primary), mainnet.rpc.fallbacks.map(client), limits, undefined, { archive: mainnet.rpc.archive.map(client) });
-  const logs = queuedReaders(httpRpc(mainnet.rpc.logs, fetch, limits.timeout_ms), [], limits).head;
+  // eth_getLogs: the logs host first, then the archive hosts. The logs host answers 403 for blocks outside its recent
+  // window (GOOGLc 51,310,619, measured 9 Dec 2026); base.drpc.org answers those (ADR 0054).
+  const logs = queuedReaders(client(mainnet.rpc.logs), mainnet.rpc.archive.map(client), limits).head;
   return { wallet, chain: { archive: wallet.archive, logs } };
 }
 

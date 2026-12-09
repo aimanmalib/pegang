@@ -24,7 +24,9 @@ from playwright.sync_api import sync_playwright
 REPO = Path(__file__).resolve().parent.parent
 WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
 PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("bankr", "/bankr"), ("ask", "/ask"), ("inbox", "/inbox"), ("pass", "/pass"), ("passpage", f"/p/{WALLET}")]
-SHOT = {"home", "wallet", "token", "club", "feed", "notice", "docs", "bankr", "weekly", "ask", "pass", "stats"}
+# On a deploy also /t/SNDKc: its 1 -> 8 change took effect blocks after the log that announced it (P17, ADR 0054).
+LIVE_EXTRA = [("tokensched", "/t/SNDKc")]
+SHOT = {"home", "wallet", "token", "tokensched", "club", "feed", "notice", "docs", "bankr", "weekly", "ask", "pass", "stats"}
 
 CONTRAST_JS = """
 () => {
@@ -136,7 +138,7 @@ def live_pages(p, base: str) -> list[tuple[str, str]]:
     onchain = [n for n in notices if n.get("tx")]
     pick = (onchain or notices)[:1]
     live = {"notice": f"/n/{pick[0]['id']}" if pick else None, "weekly": f"/weekly/{weekly[0]['date']}" if weekly else "/weekly"}
-    return [(k, live.get(k, path)) for k, path in PAGES if live.get(k, path)]
+    return [(k, live.get(k, path)) for k, path in PAGES if live.get(k, path)] + LIVE_EXTRA
 
 
 def main(out: Path) -> int:
@@ -205,6 +207,12 @@ def main(out: Path) -> int:
                             failures.append(f"{tag}: contrast {bad[:3]}")
                         if key in SHOT and name != "webkit-320":
                             page.screenshot(path=str(out / f"pegang-{key}-{lang}-{name}.png"), full_page=True)
+                        if key in ("token", "tokensched"):
+                            # P17: every multiplier change row says, in visible text, whether a log matched it.
+                            bare = page.evaluate("""() => [...document.querySelectorAll('table.ledger tbody tr')]
+                              .filter((r) => { const n = r.querySelector('.log-check'); return !n || !n.innerText.trim() || n.getBoundingClientRect().height === 0; }).length""")
+                            if bare:
+                                failures.append(f"{tag}: {bare} change rows without a visible log check")
                         if key == "wallet" and mint_ui:
                             # P14: with mint_ui on, the pass and follow buttons show within the first screen or after one scroll.
                             far = page.evaluate(NEXT_JS)

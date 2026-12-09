@@ -97,7 +97,7 @@ describe("scheduled multiplier change: announcement log", () => {
     expect(await recheckLogs(db, readers(), cfg, 3)).toEqual({ rechecked: 0, failed: 0 });
   });
 
-  it("a host refusing an older row (HTTP 403) does not stop the recheck of the next one, and is not asked again", async () => {
+  it("a refused older row (HTTP 403) does not stop the recheck of the next one and stays due for a later poll", async () => {
     const db = openDb(":memory:");
     const OLD = "0xb2000000000000000000002d0ba3164cc74f58b7" as Hex; // GOOGLc, block 51310619: the logs host answered 403 (9 Dec 2026)
     insertChanges(db, [
@@ -118,8 +118,9 @@ describe("scheduled multiplier change: announcement log", () => {
     expect(await recheckLogs(db, r, cfg, 3)).toEqual({ rechecked: 2, failed: 1 });
     expect(changesFor(db, fx.token)[0]).toMatchObject({ logVerified: true, announcedBlock: 59_674_150n });
     expect(changesFor(db, OLD)[0]).toMatchObject({ logVerified: false, announcedBlock: null });
-    expect(await recheckLogs(db, r, cfg, 3)).toEqual({ rechecked: 0, failed: 0 });
-    expect(refused).toBe(1);
+    expect(changesToRecheck(db, 3).map((c) => c.token)).toEqual([OLD]);
+    expect(await recheckLogs(db, r, cfg, 3)).toEqual({ rechecked: 1, failed: 1 });
+    expect(refused).toBe(2);
   });
 
   it("opens a database from before ADR 0054: the old row is due for a recheck, and old-layout inserts still work (rollback)", () => {
