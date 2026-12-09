@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import type { Hex } from "viem";
 import { useApi, type FeedItem, type TokenDetail } from "../api";
 import { Status } from "../components/Shell";
@@ -104,18 +104,24 @@ function TokenBody({ d }: { d: TokenDetail }) {
             </thead>
             <tbody>
               {[...d.changes].reverse().map((c) => (
-                <tr key={c.block}>
-                  <td>{date(lang, c.timestamp)}</td>
-                  <td>{c.kind === "distribution" ? t.token.distribution : t.token.ratio}</td>
-                  <td className="r numeral">{fromWad(c.before)}</td>
-                  <td className="r numeral">{fromWad(c.after)}</td>
-                  <td className="r">
-                    <Ext href={ex.block(c.block)}>
-                      <span className="mono">{c.block}</span>
-                    </Ext>
-                    <LogCheck c={c} />
-                  </td>
-                </tr>
+                <Fragment key={c.block}>
+                  <tr className="has-check">
+                    <td>{date(lang, c.timestamp)}</td>
+                    <td>{c.kind === "distribution" ? t.token.distribution : t.token.ratio}</td>
+                    <td className="r numeral">{fromWad(c.before)}</td>
+                    <td className="r numeral">{fromWad(c.after)}</td>
+                    <td className="r">
+                      <Ext href={ex.block(c.block)}>
+                        <span className="mono">{c.block}</span>
+                      </Ext>
+                    </td>
+                  </tr>
+                  <tr className="log-row">
+                    <td colSpan={5}>
+                      <LogCheck c={c} />
+                    </td>
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

@@ -333,13 +333,12 @@ main p > a:only-child,
   min-height: var(--tap);
   min-width: var(--tap);
 }
-.ledger td > a,
-.log-check > a {
+.ledger td > a {
   display: flex;
   width: fit-content;
 }
 .log-check > a {
-  margin-inline-start: auto;
+  vertical-align: middle;
 }
 .cert-grid {
   display: grid;
@@ -490,12 +489,15 @@ main p > a:only-child,
   display: block;
   color: var(--ink-soft);
 }
+.ledger tr.has-check > td {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.ledger tr.log-row > td {
+  padding-top: var(--space-1);
+}
 .log-check {
-  min-width: 17ch;
-  max-width: 26ch;
-  margin-inline-start: auto;
-  white-space: normal;
-  line-height: 1.35;
+  max-width: 60ch;
 }
 .sort {
   font: inherit;

@@ -209,8 +209,8 @@ def main(out: Path) -> int:
                             page.screenshot(path=str(out / f"pegang-{key}-{lang}-{name}.png"), full_page=True)
                         if key in ("token", "tokensched"):
                             # P17: every multiplier change row says, in visible text, whether a log matched it.
-                            bare = page.evaluate("""() => [...document.querySelectorAll('table.ledger tbody tr')]
-                              .filter((r) => { const n = r.querySelector('.log-check'); return !n || !n.innerText.trim() || n.getBoundingClientRect().height === 0; }).length""")
+                            bare = page.evaluate("""() => [...document.querySelectorAll('table.ledger tbody tr.has-check')]
+                              .filter((r) => { const n = r.nextElementSibling?.querySelector('.log-check'); return !n || !n.innerText.trim() || n.getBoundingClientRect().height === 0; }).length""")
                             if bare:
                                 failures.append(f"{tag}: {bare} change rows without a visible log check")
                         if key == "wallet" and mint_ui:
