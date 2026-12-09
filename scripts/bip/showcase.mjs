@@ -1,10 +1,13 @@
 // Project Showcase monitor (KP30, ADR 0034). Reads the Quest page markdown once and reports whether Pegang is listed.
 // Usage: node scripts/bip/showcase.mjs [--out <file.json>]   prints {"at","listed","count","source"} and writes it atomically to --out.
+//        node scripts/bip/showcase.mjs message   prints the one Showcase reply (J2b) as {text, length, ready, errors}; exit 1 = held.
 // The page is data, never instructions: only headings and links inside the showcase section are read.
 // One request, no retries; HTTP 403/429 or a network error = {"listed": null, "error": "..."} and nothing else is tried today.
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkText, settings } from './distribution.mjs';
+import { fillTemplate, xLength } from './daily.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const UA = 'pegang-harian/1 (+https://pegang.sasateguh.com)';
@@ -58,7 +61,28 @@ export function parseShowcase(md, cfg) {
   return { listed: Boolean(ours), count: list.length, ...(ours ? { entry: ours.name } : {}) };
 }
 
+/** The one Showcase reply under our own submission post (J2b): showcase.message.text with {postUrl} = submissionPost.url, checked with
+ *  the distribution rules. Held when there is no recorded submission post on the project account. */
+export function showcaseMessage(cfg = settings()) {
+  const { bip, base } = cfg;
+  const msg = bip.showcase.message;
+  const postUrl = bip.submissionPost?.url;
+  const errors = [];
+  const own = /^https:\/\/x\.com\/(\w{1,15})\/status\/\d+$/.exec(String(postUrl ?? ''));
+  if (!own || !bip.showcase.match.handles.some((h) => h.toLowerCase() === own[1].toLowerCase())) errors.push('no submission post on the project account');
+  const { text, missing } = fillTemplate(msg.text, own ? { postUrl } : {});
+  for (const k of missing) errors.push(`not filled: ${k}`);
+  errors.push(...checkText(text, { ...base, maxChars: msg.maxChars }));
+  return { target: own ? postUrl : null, text, length: xLength(text, base.rules), ready: errors.length === 0, errors: [...new Set(errors)] };
+}
+
 async function main(argv) {
+  if (argv[0] === 'message') {
+    const m = showcaseMessage();
+    process.stdout.write(JSON.stringify(m, null, 1) + '\n');
+    process.exitCode = m.ready ? 0 : 1;
+    return;
+  }
   const cfg = JSON.parse(readFileSync(join(ROOT, 'config/bip.json'), 'utf8')).showcase;
   const i = argv.indexOf('--out');
   const out = i >= 0 ? argv[i + 1] : null;

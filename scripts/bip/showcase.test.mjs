@@ -50,3 +50,20 @@ test('config carries the showcase block with our name, host and handle', () => {
   assert.ok(s.match.names.length && s.match.hosts.length && s.match.handles.length);
   assert.ok(s.section && s.sectionEnd);
 });
+
+test('showcase message (J2b): fills the recorded submission post, passes the reply rules, held without a post on our account', async () => {
+  const { showcaseMessage } = await import('./showcase.mjs');
+  const { settings } = await import('./distribution.mjs');
+  const cfg = settings();
+  const m = showcaseMessage(cfg);
+  assert.equal(m.ready, true, m.errors.join('; '));
+  assert.equal(m.target, cfg.bip.submissionPost.url);
+  assert.ok(m.text.includes(cfg.bip.submissionPost.url));
+  assert.ok(m.text.includes('@buildonbase') && m.length <= cfg.bip.showcase.message.maxChars);
+  const none = showcaseMessage({ ...cfg, bip: { ...cfg.bip, submissionPost: undefined } });
+  assert.equal(none.ready, false);
+  const other = showcaseMessage({ ...cfg, bip: { ...cfg.bip, submissionPost: { url: 'https://x.com/someoneelse/status/1' } } });
+  assert.deepEqual(other.errors.includes('no submission post on the project account'), true);
+  const claim = showcaseMessage({ ...cfg, bip: { ...cfg.bip, showcase: { ...cfg.bip.showcase, message: { ...cfg.bip.showcase.message, text: 'The only agent for this. {postUrl}' } } } });
+  assert.equal(claim.ready, false);
+});

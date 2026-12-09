@@ -148,7 +148,7 @@ test('selection: a url that is not the author status page, or a future or missin
 
 test('distribution log: entries have a known kind; telegram goes once per community; replies never repeat an author', () => {
   const log = readJson('docs/bip/log.json');
-  const kinds = new Set(['reply', 'telegram']);
+  const kinds = new Set(['reply', 'telegram', 'showcase']);
   for (const e of log.entries) assert.ok(kinds.has(e.kind), e.kind);
   const tg = log.entries.filter((e) => e.kind === 'telegram');
   assert.equal(new Set(tg.map((e) => e.community)).size, tg.length, 'one message per community');
@@ -171,5 +171,13 @@ test('distribution log: entries have a known kind; telegram goes once per commun
     perDay[day] = (perDay[day] ?? 0) + 1;
   }
   for (const [day, n] of Object.entries(perDay)) assert.ok(n <= cfg.distribution.repliesPerDay, `${day}: ${n} replies`);
+  const sc = log.entries.filter((e) => e.kind === 'showcase');
+  assert.ok(sc.length <= 1, 'one Showcase message in the Quest');
+  for (const e of sc) {
+    assert.equal(e.target, cfg.submissionPost.url, 'Showcase reply sits under our submission post');
+    const url = e.url.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);
+    assert.ok(url && ours.includes(url[1].toLowerCase()), `showcase url is on the project account: ${e.url}`);
+    assert.ok(!Number.isNaN(Date.parse(e.sentAt)), e.sentAt);
+  }
   assert.ok(!/0x[0-9a-fA-F]{40}/.test(JSON.stringify(log)), 'no wallet addresses');
 });
