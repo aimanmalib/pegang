@@ -1,6 +1,7 @@
 // Open Graph and Twitter tags injected into index.html (PRD 4.12, ADR 0023): crawlers do not run the web app.
 // /p/<address> gets its holder card, /t/<symbol> its title; every other HTML page gets the site preview (title, line, site card).
 // Titles come from the language files; image URLs are absolute (limits.json web.public_url + web.og.image_path).
+// The same line also goes out as the plain meta description, which search engines and link checkers read (ADR 0053).
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export interface OgText {
@@ -45,9 +46,9 @@ export function ogTags(path: string, publicUrl: string, text: OgText, site: Site
   } else {
     tags = { "og:title": text.siteTitle, ...siteCard, "og:url": `${publicUrl}${SAFE_PATH.test(pathname) ? pathname : "/"}` };
   }
-  Object.assign(tags, { "og:description": text.description, "og:site_name": text.siteName, "og:type": "website", "twitter:card": "summary_large_image" });
+  Object.assign(tags, { description: text.description, "og:description": text.description, "og:site_name": text.siteName, "og:type": "website", "twitter:card": "summary_large_image" });
   return Object.entries(tags)
-    .map(([k, v]) => `<meta ${k.startsWith("twitter:") ? "name" : "property"}="${k}" content="${esc(v)}">`)
+    .map(([k, v]) => `<meta ${k.startsWith("og:") ? "property" : "name"}="${k}" content="${esc(v)}">`)
     .join("");
 }
 

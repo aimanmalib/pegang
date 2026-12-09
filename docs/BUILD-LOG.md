@@ -95,3 +95,4 @@
 - 2026-12-09 P14: wallet page /w shows Take the free Holder Pass (/pass) and Follow <symbol> (/t/<symbol>, largest holding by value, else first) when mint_ui is on; old line when off; apps/web/test/wallet-next.test.ts 4/4 (removing the flag check turns it red); ADR 0052.
 - 2026-12-09 P14 check: e2e/web_shots.py fails when /w (mint_ui on) lacks the two next-step buttons or, on iPhone 13 and desktop, they sit beyond one scroll; space under the buttons.
 - 2026-12-09 MC1: evidence/mcp-directories.md records the MCP directory state: Smithery skipped (accounts and API keys shut down 31 Oct, no submit path with an existing account), Glama pending one submission, mcp.so paid only, PulseMCP paused; nothing listed yet.
+- 2026-12-09 P18: every HTML page also carries <meta name="description"> with the og:description line (ADR 0053); og.test.ts fails without it.

@@ -43,6 +43,7 @@ describe("site link preview tags", () => {
       const t = ogTags(path, URL_, text, og);
       expect(meta(t, "og:title")).toBe(text.siteTitle);
       expect(meta(t, "og:description")).toBe(text.description);
+      expect(t).toContain(`<meta name="description" content="${text.description}">`);
       expect(meta(t, "og:image")).toBe(`${URL_}${og.image_path}`);
       expect(meta(t, "og:image:width")).toBe(String(og.width));
       expect(meta(t, "og:image:height")).toBe(String(og.height));
@@ -74,6 +75,7 @@ describe("site link preview tags", () => {
       const head = r.body.slice(0, r.body.indexOf("</head>"));
       expect(meta(head, "og:image")).toBe(`${URL_}${og.image_path}`);
       expect(meta(head, "twitter:card")).toBe("summary_large_image");
+      expect(head).toMatch(/<meta name="description" content="[^"]+">/);
     }
   });
 });
