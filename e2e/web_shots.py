@@ -213,6 +213,10 @@ def main(out: Path) -> int:
                               .filter((r) => { const n = r.nextElementSibling?.querySelector('.log-check'); return !n || !n.innerText.trim() || n.getBoundingClientRect().height === 0; }).length""")
                             if bare:
                                 failures.append(f"{tag}: {bare} change rows without a visible log check")
+                            # The log check row wraps; it must not widen the history table past the iPhone 13 screen.
+                            wide = page.evaluate("() => [...document.querySelectorAll('.table-wrap')].filter((w) => w.querySelector('tr.log-row') && w.scrollWidth > w.clientWidth + 1).length")
+                            if wide and name != "webkit-320":
+                                failures.append(f"{tag}: history table wider than its box")
                         if key == "wallet" and mint_ui:
                             # P14: with mint_ui on, the pass and follow buttons show within the first screen or after one scroll.
                             far = page.evaluate(NEXT_JS)

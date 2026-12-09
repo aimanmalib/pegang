@@ -497,7 +497,10 @@ main p > a:only-child,
   padding-top: var(--space-1);
 }
 .log-check {
-  max-width: 60ch;
+  /* Fills the full-width row without adding to the table's width, so it wraps instead of widening the table. */
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
 }
 .sort {
   font: inherit;
