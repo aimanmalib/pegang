@@ -1,0 +1,546 @@
+{
+  "at": "2026-12-09T23:57:09.402Z",
+  "base": "https://pegang.sasateguh.com",
+  "script": "scripts/measure/prices.mjs",
+  "tokens": 236,
+  "priced": 75,
+  "buckets": {
+    "upTo1h": 71,
+    "from1hTo6h": 0,
+    "from6hTo24h": 1,
+    "over24h": 3
+  },
+  "stale": 4,
+  "sources": {
+    "gecko": 75,
+    "onchain": 0
+  },
+  "oldestS": 826117,
+  "list": [
+    {
+      "symbol": "AAPLc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "AMDc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "AMZNc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "ANTc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "BUDc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "CBRSc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "DJTc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "GOOGLc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "HTZc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "METAc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "MSFTc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "MSTRc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "MUc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NVAXc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NVDAc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NVOc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "ORCLc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "PLTRc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "RKLBc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SNDKc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SOUNc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SPCXc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "TSLAc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "ULc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "VALEc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "WENc",
+      "asOf": "2026-12-09T23:56:07.000Z",
+      "ageS": 62,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "ARMc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "BIDUc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "BILIc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "BRK.Bc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "CRCLc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "CRWVc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "DUOLc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "GMEc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "HSAIc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "INFYc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "LIc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "MRNAc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NIOc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NOKc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "PDDc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "PFEc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "PMc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "PYPLc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "QUBTc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "RBLXc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "RDDTc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SANc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SAPc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SEc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SKHYc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SNOWc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "SONYc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "UBERc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "WDCc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "WRDc",
+      "asOf": "2026-12-09T23:51:07.000Z",
+      "ageS": 362,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "AAOIc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "ADBEc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "AVGOc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "BEc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "HIMSc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "HOODc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "INTCc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "KOc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "LITEc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "LLYc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "MCDc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "MRVLc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NFLXc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "NOWc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "TTWOc",
+      "asOf": "2026-12-09T23:46:07.000Z",
+      "ageS": 662,
+      "stale": false,
+      "source": "gecko"
+    },
+    {
+      "symbol": "PTONc",
+      "asOf": "2026-12-09T13:32:05.000Z",
+      "ageS": 37504,
+      "stale": true,
+      "source": "gecko"
+    },
+    {
+      "symbol": "ASTSc",
+      "asOf": "2026-12-02T15:29:05.000Z",
+      "ageS": 635284,
+      "stale": true,
+      "source": "gecko"
+    },
+    {
+      "symbol": "BMNRc",
+      "asOf": "2026-12-02T08:23:59.000Z",
+      "ageS": 660790,
+      "stale": true,
+      "source": "gecko"
+    },
+    {
+      "symbol": "CAKEc",
+      "asOf": "2026-11-30T10:28:32.000Z",
+      "ageS": 826117,
+      "stale": true,
+      "source": "gecko"
+    }
+  ]
+}
