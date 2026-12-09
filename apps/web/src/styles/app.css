@@ -491,6 +491,7 @@ main p > a:only-child,
   color: var(--ink-soft);
 }
 .log-check {
+  min-width: 17ch;
   max-width: 26ch;
   margin-inline-start: auto;
   white-space: normal;
