@@ -47,6 +47,7 @@ Progress posts published from the project account on X, oldest first. The list i
 
 <!-- bip:start -->
 - 2026-12-09: [Day 25](https://x.com/aimanmalib_/status/2130649211217781212)
+- 2026-12-09: [Submission post](https://x.com/aimanmalib_/status/2130664564530520267)
 <!-- bip:end -->
 
 ## What works today
