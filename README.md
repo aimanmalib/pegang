@@ -2,6 +2,8 @@
 
 <h1 align="center">Pegang</h1>
 
+<p align="center"><!-- video:start --><a href="https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2">▶︎ Demo video (116 s)</a><!-- video:end --></p>
+
 <p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Live app status"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, Agentic Stock Finance track"></p>
 
 <p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
@@ -31,11 +33,21 @@ Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance trac
 | --- | --- |
 | **Traction, 50 %**: real usage, verified onchain | Not on Base mainnet yet. On Base Sepolia (testnet) the mirror contracts [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) and [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) record Holder Passes, token follows and agent notices, every transaction with Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) counts distinct wallets with a pass or a follow, lists the project wallets it leaves out, and shows agent notices apart as agent work. Audit on 8 December 2026 at Base Sepolia block 69120528 ([`evidence/measured/sepolia-audit-20261208-1606.json`](evidence/measured/sepolia-audit-20261208-1606.json)): 0 wallets with a pass or a follow, and 1 agent notice, the [JNJc multiplier change](https://base-sepolia.blockscout.com/tx/0x157c51463a0f17c2acb39d87928878661e3e5a65114443165e68317e98b1ffde) (agent work, not a user). Off chain, counted without keeping any address from 7 December 2026: 0 wallet lookups, 0 API calls from programs and 0 MCP calls in the last 7 days, with our own measuring left out ([`/v1/stats`](https://pegang.sasateguh.com/v1/stats), `usage`). How to recount, including a CDP SQL query: [`docs/hantar/TRACTION.md`](docs/hantar/TRACTION.md). |
 | **Product, 25 %**: utility, creativity, execution | [A real holder wallet](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (screens below), [NVDAc token page](https://pegang.sasateguh.com/t/NVDAc), [agent notices](https://pegang.sasateguh.com/feed), the read-only API for other agents ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), and [Tests and numbers](#tests-and-numbers). |
-| **Build in public, 25 %**: dated progress posts and community growth | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), one dated line per build step since 15 November 2026, and the commit history. Drafts of the progress posts, each with the measurement behind its numbers, are in [`docs/bip/`](docs/bip/). This README links no published post and claims no community numbers. |
+| **Build in public, 25 %**: dated progress posts and community growth | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), one dated line per build step since 15 November 2026, and the commit history. Drafts of the progress posts, each with the measurement behind its numbers, are in [`docs/bip/`](docs/bip/). Published posts on X are linked under [Build in public](#build-in-public). This README claims no community numbers. |
 
 To run it yourself, see [Quick start](#quick-start): one command from a fresh clone.
 
 <p align="center"><img src="evidence/submission/02-wallet.png" width="620" alt="Wallet page on the live site, desktop: one NVDAc holding with token units, share-equivalent units, value, units from dividend events and the pool against the reference price, each with its Base block"> <img src="evidence/submission/06-wallet-iphone13.png" width="182" alt="The same wallet page on an iPhone 13 (WebKit)"></p>
+
+## Build in public
+
+Progress posts published from the project account on X, oldest first. The list is written by
+[`scripts/bip/readme-bip.mjs`](scripts/bip/readme-bip.mjs) from `config/bip.json`; every build step is dated in
+[`docs/BUILD-LOG.md`](docs/BUILD-LOG.md).
+
+<!-- bip:start -->
+- 2026-12-09: [Day 25](https://x.com/aimanmalib_/status/2130649211217781212)
+<!-- bip:end -->
 
 ## What works today
 

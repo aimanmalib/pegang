@@ -69,6 +69,10 @@
     "sectionEnd": "## Frequently Asked Questions",
     "match": { "names": ["Pegang"], "hosts": ["pegang.sasateguh.com"], "handles": ["aimanmalib_"] }
   },
+  "readme": {
+    "$comment": "Read by scripts/bip/readme-bip.mjs, which writes the demo video line and the dated list of sent posts (posts with status sent and a url, then submissionPost) between the video and bip markers in README.md and README.ms.md. demoVideo.url = the Loom link of the 115.6 s demo (hantar.json video[0].loom, TM6b); labels come from config/i18n readmeBip.",
+    "demoVideo": { "url": "https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2", "seconds": 116 }
+  },
   "posts": [
     { "n": 1, "date": "2026-11-17", "topic": "start", "status": "skipped" },
     { "n": 2, "date": "2026-11-19", "topic": "multiplier-facts", "status": "skipped" },

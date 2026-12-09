@@ -636,5 +636,11 @@
     "clubs": "Clubs",
     "contractName": "Pegang Holder Pass (Base Sepolia testnet)",
     "contractDescription": "Free, non-transferable passes for holders of tokenized stock tokens, issued on Base Sepolia, a test network. No value, no rights in any company, not investment advice."
+  },
+  "readmeBip": {
+    "demoVideo": "Demo video ({seconds} s)",
+    "day": "Day {day}",
+    "submission": "Submission post",
+    "none": "No post is published yet."
   }
 }

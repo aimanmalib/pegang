@@ -2,6 +2,8 @@
 
 <h1 align="center">Pegang</h1>
 
+<p align="center"><!-- video:start --><a href="https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2">▶︎ Video demo (116 s)</a><!-- video:end --></p>
+
 <p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Status aplikasi hidup"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, trek Agentic Stock Finance"></p>
 
 <p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
@@ -30,11 +32,21 @@ Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Fina
 | --- | --- |
 | **Traction, 50 %**: penggunaan sebenar, disahkan onchain | Belum di Base mainnet. Di Base Sepolia (testnet), kontrak cermin [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) dan [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) merekod Holder Pass, ikutan token dan notis ejen, setiap transaksi dengan Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) mengira dompet berbeza yang ada pas atau ikutan, menyenaraikan dompet projek yang dikecualikan, dan memapar notis ejen secara berasingan sebagai kerja ejen. Audit 8 Disember 2026 pada blok Base Sepolia 69120528 ([`evidence/measured/sepolia-audit-20261208-1606.json`](evidence/measured/sepolia-audit-20261208-1606.json)): 0 dompet dengan pas atau ikutan, dan 1 notis ejen, iaitu [perubahan multiplier JNJc](https://base-sepolia.blockscout.com/tx/0x157c51463a0f17c2acb39d87928878661e3e5a65114443165e68317e98b1ffde) (kerja ejen, bukan pengguna). Di luar rantaian, dikira tanpa menyimpan sebarang alamat sejak 7 Disember 2026: 0 carian dompet, 0 panggilan API daripada program dan 0 panggilan MCP dalam 7 hari lepas, tanpa ukuran kami sendiri ([`/v1/stats`](https://pegang.sasateguh.com/v1/stats), `usage`). Cara mengira semula, termasuk pertanyaan CDP SQL: [`docs/hantar/TRACTION.md`](docs/hantar/TRACTION.md). |
 | **Product, 25 %**: kegunaan, kreativiti, pelaksanaan | [Dompet pemegang sebenar](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (skrin di bawah), [halaman token NVDAc](https://pegang.sasateguh.com/t/NVDAc), [notis ejen](https://pegang.sasateguh.com/feed), API baca sahaja untuk ejen lain ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), dan [Ujian dan angka](#ujian-dan-angka). |
-| **Build in public, 25 %**: pos kemajuan bertarikh dan pertumbuhan komuniti | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), satu baris bertarikh bagi setiap langkah binaan sejak 15 November 2026, dan sejarah komit. Draf pos kemajuan, setiap satu dengan ukuran di sebalik angkanya, ada dalam [`docs/bip/`](docs/bip/). README ini tidak memautkan sebarang pos yang diterbitkan dan tidak mendakwa angka komuniti. |
+| **Build in public, 25 %**: pos kemajuan bertarikh dan pertumbuhan komuniti | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), satu baris bertarikh bagi setiap langkah binaan sejak 15 November 2026, dan sejarah komit. Draf pos kemajuan, setiap satu dengan ukuran di sebalik angkanya, ada dalam [`docs/bip/`](docs/bip/). Pos yang diterbitkan di X dipautkan di bawah [Bina secara terbuka](#bina-secara-terbuka). README ini tidak mendakwa angka komuniti. |
 
 Untuk menjalankannya sendiri, lihat [Mula pantas](#mula-pantas): satu arahan dari klon baharu.
 
 <p align="center"><img src="evidence/submission/02-wallet.png" width="620" alt="Halaman dompet di laman hidup, desktop: satu pegangan NVDAc dengan unit token, unit setara saham, nilai, unit dari peristiwa dividen dan kolam berbanding harga rujukan, setiap satu dengan blok Base"> <img src="evidence/submission/06-wallet-iphone13.png" width="182" alt="Halaman dompet yang sama di iPhone 13 (WebKit)"></p>
+
+## Bina secara terbuka
+
+Pos kemajuan yang diterbitkan dari akaun projek di X, yang terawal dahulu. Senarai ini ditulis oleh
+[`scripts/bip/readme-bip.mjs`](scripts/bip/readme-bip.mjs) daripada `config/bip.json`; setiap langkah binaan bertarikh dalam
+[`docs/BUILD-LOG.md`](docs/BUILD-LOG.md).
+
+<!-- bip:start -->
+- 2026-12-09: [Hari 25](https://x.com/aimanmalib_/status/2130649211217781212)
+<!-- bip:end -->
 
 ## Apa yang berfungsi hari ini
 
