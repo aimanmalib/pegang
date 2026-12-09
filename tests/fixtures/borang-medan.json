@@ -1,0 +1,204 @@
+{
+ "$comment": "Fields of the final Stocks Maxxing Season submission form (Google Form), in form order, read on 9 Dec 2026. Labels, required flags and options are copied from the form; 'section' is the matching '## ' heading in docs/hantar/BORANG.md. No answers here.",
+ "readOn": "2026-12-09",
+ "fields": [
+  {
+   "section": "Legal name",
+   "label": "Your full Legal Name (for prize distribution purposes)",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "Telegram handle",
+   "label": "Your Telegram handle",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "Twitter handle",
+   "label": "Your Twitter handle",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "Project name",
+   "label": "Project name",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "One liner",
+   "label": "One liner on your project",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Project socials",
+   "label": "Project socials: X / LinkedIn / etc.",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "Builder Code",
+   "label": "Your Project's Builder Code",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "Entry type",
+   "label": "Entry type",
+   "type": "radio",
+   "required": true,
+   "options": [
+    "Build New",
+    "Level Up"
+   ]
+  },
+  {
+   "section": "Primary Base track",
+   "label": "Primary Base track",
+   "type": "radio",
+   "required": true,
+   "options": [
+    "Meme and Community Economies",
+    "Agentic Stock Finance",
+    "Programmable Stock Markets"
+   ]
+  },
+  {
+   "section": "Final Partner",
+   "label": "Final Partner you are submitting with (if applicable)",
+   "type": "radio",
+   "required": true,
+   "options": [
+    "o1 Exchange",
+    "Bankr",
+    "Stonks Exchange",
+    "Feel.cash",
+    "Base Stonk",
+    "Hydropump by Hydrex",
+    "Clanker",
+    "Sento",
+    "None"
+   ]
+  },
+  {
+   "section": "Deployment status",
+   "label": "Deployment status",
+   "type": "radio",
+   "required": true,
+   "options": [
+    "Live on Base Mainnet",
+    "Base Sepolia Testnet (not judged less favorably)",
+    "Live on another chain, migrating to Base"
+   ]
+  },
+  {
+   "section": "Tokenized Stocks Integrated",
+   "label": "Tokenized Stocks Integrated (select all that apply)",
+   "type": "checkbox",
+   "required": true,
+   "options": [
+    "NVDAc",
+    "AAPLc",
+    "METAc",
+    "GOOGLc",
+    "AMZNc",
+    "TSLAc",
+    "MSFTc",
+    "SPXCc",
+    "SNDKc",
+    "MSTRc"
+   ],
+   "other": true
+  },
+  {
+   "section": "Contract addresses on Base",
+   "label": "App / Protocol Contract Address(es) on Base (write \"N/A\" if does not apply)",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "Project token and pool",
+   "label": "Project Token Contract Address + Stock-Paired Pool / LP Address(es) on Base (if your project has a token; write \"N/A\" if none)",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Token launch date",
+   "label": "Token Launch Date (if you have a token )",
+   "type": "date",
+   "required": false
+  },
+  {
+   "section": "Project Details",
+   "label": "Project Details : \n\n(i) Who is the user, what problem do you solve?\n(ii) What is unique about your build?\n(iii) What have you shipped and when? \n(iv) How does your project integrate tokenized stocks and utilize them? \n\nFor Level Up, if applicable, please also provide the original token prior functionality and what you shipped and added during Stocks Maxxing.",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Core metrics and analytics source",
+   "label": "List core metrics during the campaign period dates and your analytics source link\n\nMetrics to include: \n- total volume during campaign \n- number of unique holders\n- total number of transactions\n- DAUs / WAUs\n- Average transaction per user\n- Others relevant to your project",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Live product URL",
+   "label": "Live product URL",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "GitHub repo or technical docs",
+   "label": "Github Repo / technical docs link",
+   "type": "short",
+   "required": true
+  },
+  {
+   "section": "X submission post URL",
+   "label": "Public X submission post URL tagging @buildonbase",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Top 3 Build in Public progress posts",
+   "label": "Share your top 3 Build in Public progress Tweets",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Support needed",
+   "label": "If you win, what support do you need the most in order to continue scaling your project?",
+   "type": "paragraph",
+   "required": true
+  },
+  {
+   "section": "Contact details consent",
+   "label": "May we collect, store and use your contact details to process your final submission and communications around the same?",
+   "type": "radio",
+   "required": true,
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "section": "Official Rules read",
+   "label": "You have read the Official Rules and Conditions: https://www.base.org/stocksmaxxing/rules",
+   "type": "radio",
+   "required": true,
+   "options": [
+    "Yes"
+   ]
+  },
+  {
+   "section": "Conditions accepted",
+   "label": "You agree to the following conditions: \n\nVoid where prohibited. 18+. Ends December 12, 2026, 11:59pm EST. Base may update the conditions for eligibility at any time. All participants are subject to internal policy review. Winners and prize allocations will be selected at the sole discretion of Base and partners where applicable and notified via email. Winners will be subject to identity verification and applicable tax obligations. Any projects that enable trading for U.S. users are not in scope\nYour privacy is important to us, and we implement appropriate safeguards to protect your data. For more information about how Coinbase handles your personal data, please read our Privacy Policy.\n\nPrivacy Disclaimer: Please do not send any sensitive or private information (e.g., social security numbers, account information, user IDs, passwords etc.) using this form.",
+   "type": "checkbox",
+   "required": true,
+   "options": [
+    "Yes, I have read and accept the above conditions"
+   ]
+  }
+ ]
+}

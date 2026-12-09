@@ -3,23 +3,28 @@ import { describe, expect, it } from "vitest";
 import { readJson } from "../config/lib.js";
 
 // docs/hantar/BORANG.md is the submission form draft (H7a). Its numbers are named slots filled on submission day; these checks
-// keep the slots named, the two traction versions apart, and the text free of stale numbers and first/only claims.
+// keep the slots named, the fields in form order, and the text free of stale numbers and first/only claims.
 const borang = readFileSync(new URL("../../docs/hantar/BORANG.md", import.meta.url), "utf8");
 
-// Slots that are not measures in config/bip.json: values only known on submission day (owner's form ID and posts, contract data).
+// Slots that are not measures in config/bip.json: values only known on generation day (audit, usage, posts, owner details).
 const submissionDaySlots = [
-  // Version S (Base Sepolia testnet): filled from scripts/chain/audit-sepolia.mjs on submission day.
+  // Base Sepolia audit (scripts/chain/audit-sepolia.mjs).
   "audit_date",
   "audit_block",
   "distinct_users",
   "agent_notices",
-  "demo_post_url",
-  "post_urls",
-  "contracts_date",
-  "agent_address",
-  "pass_address",
-  "onchain_notices",
-  "receipts",
+  "passes",
+  "followers",
+  // Site stats (scripts/measure/stats.mjs): 7-day usage and the monitored symbols that tick the form boxes.
+  "lookups_7d",
+  "api_7d",
+  "mcp_7d",
+  "stocks_ticked",
+  // Posts (config/bip.json) and the owner's details (fact register, page only).
+  "submission_post_url",
+  "top_posts",
+  "legal_name",
+  "telegram_handle",
 ];
 
 const sections = (): Map<string, string> => {
@@ -40,31 +45,11 @@ describe("submission form draft", () => {
     for (const s of slots) expect(known.has(s), `unknown slot {${s}}`).toBe(true);
   });
 
-  it("lists the expected fields, with traction and limitations in both versions", () => {
+  it("follows the final form: no old version sections or project ID", () => {
     const names = [...sections().keys()];
-    for (const f of [
-      "Project name",
-      "Track",
-      "Entry type",
-      "Project ID",
-      "Builder Code",
-      "Live product",
-      "Demo",
-      "Posts",
-      "One or two sentences",
-      "What was built during the Quest Period",
-    ])
-      expect(names).toContain(f);
-    expect(names.filter((n) => n.startsWith("Traction, version A"))).toHaveLength(1);
-    expect(names.filter((n) => n.startsWith("Traction, version B"))).toHaveLength(1);
-    expect(names).toContain("Limitations, version A");
-    expect(names).toContain("Limitations, version B");
-    expect(names).toContain("Limitations, version S");
-    expect(names[0]).toBe("Submission post");
-  });
-
-  it("marks exactly one version for use", () => {
-    expect([...borang.matchAll(/\*\*Use version ([ABS])\*\*/g)]).toHaveLength(1);
+    expect(names[0]).toBe("Legal name");
+    expect(names.at(-1)).toBe("Submission post");
+    expect(borang).not.toMatch(/Use version|version [ABS]\b|Project ID/);
   });
 
   it("the traction method lists every project wallet and only event signatures the contracts declare", () => {
@@ -84,28 +69,17 @@ describe("submission form draft", () => {
     for (const sig of used) expect(declared.has(sig), sig).toBe(true);
   });
 
-  it("project ID is the recorded Apply outcome, not a slot", () => {
-    const id = sections().get("Project ID") ?? "";
-    expect(id).not.toMatch(/\{project_id\}/);
-    expect(id).toMatch(/^None issued\./);
+  it("metrics are labelled testnet, claim nothing on Base mainnet and keep agent notices apart from users", () => {
+    const m = sections().get("Core metrics and analytics source") ?? "";
+    expect(m).toContain("Base Sepolia testnet");
+    expect(m).toContain("Project wallets are left out");
+    expect(m).toMatch(/Agent notices are the agent's own work and are never added to the wallet counts/);
+    expect(sections().get("Deployment status")).toMatch(/^Base Sepolia Testnet/);
   });
 
-  it("version S traction is labelled testnet, claims nothing on Base mainnet and keeps agent notices apart from users", () => {
-    const s = sections().get("Traction, version S (use when only the Base Sepolia testnet contracts are live)") ?? "";
-    expect(s).toMatch(/^Not on Base mainnet\./);
-    expect(s).toContain("Base Sepolia (testnet)");
-    expect(s).toMatch(/agent notices: \{agent_notices\} \(agent work,\s+not users\)/);
-    expect(s).toContain("Project wallets are excluded");
-  });
-
-  it("version A traction is built from chain slots and version B claims nothing on chain", () => {
-    const s = sections();
-    const a = [...s].find(([k]) => k.startsWith("Traction, version A"))![1];
-    const b = [...s].find(([k]) => k.startsWith("Traction, version B"))![1];
-    for (const slot of ["{agent_address}", "{pass_address}", "{pass_holders}", "{onchain_notices}"]) expect(a).toContain(slot);
-    expect(a).toMatch(/Project wallets are excluded/);
-    expect(b).not.toMatch(/\{(agent_address|pass_address|pass_holders|onchain_notices|receipts)\}/);
-    expect(b).toMatch(/do not generate usage/);
+  it("the owner's details are slots, never values", () => {
+    expect(sections().get("Legal name")).toMatch(/^\{legal_name\}/);
+    expect(sections().get("Telegram handle")).toMatch(/^\{telegram_handle\}/);
   });
 
   it("has no spelled-out stale numbers, first/only claims or long dashes", () => {

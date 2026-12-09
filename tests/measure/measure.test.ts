@@ -5,7 +5,7 @@ import { describeBase, percentile, rankRecipients } from "../../scripts/measure/
 // @ts-expect-error plain ES module script without types
 import { coldSection, statsSection, walletSection } from "../../scripts/measure/render.mjs";
 // @ts-expect-error plain ES module script without types
-import { pickStats, recordStats, statsFile } from "../../scripts/measure/stats.mjs";
+import { optionalStats, pickStats, pickSymbols, recordStats, statsFile } from "../../scripts/measure/stats.mjs";
 // @ts-expect-error plain ES module script without types
 import { dayIndex, isOk, projectWallets, recordRun, runFile } from "../../scripts/measure/wallet-cold.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -113,6 +113,15 @@ describe("measure helpers", () => {
     expect(() => pickStats({ ...body, notices: undefined }, r.at, "https://site.example")).toThrow(/notices/);
     expect(statsSection([r])).toContain("| 2026-12-07T18:30:05.123Z | https://site.example | 555 | 9 | 4 | 0 |");
     expect(statsSection([])).toBe("");
+  });
+
+  it("stats keeps the form counts only when present, and the monitored symbols sorted (J2d)", () => {
+    const usage = { last7d: { wallet_lookups: 2, v1_calls_program: 0, mcp_calls: 1 } };
+    expect(optionalStats({ distributions: 13, ratioChanges: 0, usage })).toEqual({ distributions: 13, ratioChanges: 0, usage7d: usage.last7d });
+    expect(optionalStats({ distributions: null })).toEqual({});
+    expect(pickSymbols([{ symbol: "NVDAc" }, { symbol: "AAPLc" }, { symbol: "NVDAc" }])).toEqual(["AAPLc", "NVDAc"]);
+    expect(() => pickSymbols([])).toThrow(/empty/);
+    expect(() => pickSymbols([{ name: "x" }])).toThrow(/symbol/);
   });
 
   it("live counts: two reads in the same minute both stay and both render (fixture reads)", () => {

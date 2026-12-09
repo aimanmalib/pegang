@@ -1,0 +1,10 @@
+{
+  "$comment": "Final submission form (J2d). scripts/hantar/fill.mjs fills docs/hantar/BORANG.md from measured files and writes the paste-ready page. 'owner' slots are read at generation time from the owner's fact register (command 'fakta dapat <id> <key>') and written into the generated page only, never into the repo. 'stockOptions' are the form's tokenized stock boxes; a box is ticked only when the engine monitors that symbol on the day (/v1/tokens symbols in the newest evidence/measured/stats-*.json). 'stockAliases' maps a form label to the symbol the engine reports when the form spells it differently (the form lists SPXCc, Coinbase lists SPCXc). 'topPosts' = how many sent progress posts go into the top posts field, newest first; the submission post is never one of them.",
+  "owner": {
+    "legal_name": { "fakta": ["pemilik", "nama_penuh"] },
+    "telegram_handle": { "fakta": ["telegram", "nama_pengguna"], "prefix": "@" }
+  },
+  "stockOptions": ["NVDAc", "AAPLc", "METAc", "GOOGLc", "AMZNc", "TSLAc", "MSFTc", "SPXCc", "SNDKc", "MSTRc"],
+  "stockAliases": { "SPXCc": "SPCXc" },
+  "topPosts": 3
+}

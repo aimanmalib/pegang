@@ -1,12 +1,14 @@
-// Paste-ready submission page (H7b). Fills the slots of docs/hantar/BORANG.md from the newest measurement files and writes one
-// self-contained HTML page with a copy button per field.
-// Usage: node scripts/hantar/fill.mjs [--version S|A|B] [--video <file>] [--out <file.html>] [--json]
-//   --version  traction and limitations version to include (default: the one BORANG.md marks with "**Use version X**")
+// Paste-ready submission page (H7b, J2d). Fills the slots of docs/hantar/BORANG.md (one section per field of the final form, in
+// form order) from the newest measurement files and writes one self-contained HTML page with a copy button per field.
+// Usage: node scripts/hantar/fill.mjs [--video <file>] [--out <file.html>] [--json]
 //   --out      written atomically (temporary file, then rename); without it the HTML goes to stdout
 //   --video    path of the demo video file to attach to the submission post (shown as its own field)
-//   --json     print {version, fields, missing, measuredAt} instead of HTML
-// Numbers come only from evidence/measured/ (sepolia-audit-*.json, stats-*.json) and published post URLs from config/bip.json.
-// A slot with no measured value stays in braces and is listed in `missing`; nothing is guessed.
+//   --json     print {fields, missing, measuredAt, over} instead of HTML (the owner's details are masked)
+// Numbers come only from evidence/measured/ (sepolia-audit-*.json, stats-*.json), post URLs from config/bip.json, and the owner's
+// legal name and Telegram handle from the owner's fact register (config/submission.json owner), into the page only.
+// A slot with no value stays in braces and is listed in `missing`; nothing is guessed. Exit 1 while any field is unfilled or a
+// post is too long for X.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,11 +38,6 @@ export function pasteValue(body) {
   return { value: first.replace(/\s*\n\s*/g, ' ').trim(), note: rest.join('\n\n').trim() };
 }
 
-/** The version BORANG.md marks for use, or null. */
-export function markedVersion(md) {
-  return /\*\*Use version ([ABS])\*\*/.exec(md)?.[1] ?? null;
-}
-
 /** Newest file in dir whose name starts with prefix and ends with .json (names carry a sortable UTC stamp). */
 export function newest(dir, prefix) {
   const names = readdirSync(dir).filter((n) => n.startsWith(prefix) && n.endsWith('.json')).sort();
@@ -59,23 +56,72 @@ export function stampOf(file) {
   return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] ?? '00'}Z` : null;
 }
 
+/** Posts with status sent and an X status URL, oldest first (sentAt, else the planned date). */
+export function sentPosts(bip) {
+  const sent = (bip?.posts ?? []).filter((p) => p.status === 'sent' && typeof p.url === 'string' && /\/status\/\d+/.test(p.url));
+  return sent.sort((x, y) => String(x.sentAt ?? x.date).localeCompare(String(y.sentAt ?? y.date)));
+}
+
+/**
+ * Form boxes to tick: the options whose symbol (after aliases, form label -> engine symbol) the engine monitored that day.
+ * Without a measured symbol list nothing is ticked and the slot stays missing.
+ */
+export function tickedStocks(options, aliases, symbols) {
+  if (!Array.isArray(symbols) || !symbols.length) return null;
+  const have = new Set(symbols);
+  return (options ?? []).filter((o) => have.has(aliases?.[o] ?? o));
+}
+
 /** Slot values from the measurement objects. Unknown or absent values are left out (the slot stays visible). */
-export function slotValues({ audit, auditAt, stats, bip }) {
+export function slotValues({ audit, auditAt, stats, bip, submission = {}, owner = {} }) {
   const v = {};
+  const put = (k, x) => {
+    if (x !== undefined && x !== null && x !== '') v[k] = String(x);
+  };
   if (audit) {
     if (auditAt) v.audit_date = longDate(auditAt);
-    v.audit_block = String(audit.toBlock);
-    v.distinct_users = String(audit.distinctUsers);
-    v.agent_notices = String(audit.notices);
+    put('audit_block', audit.toBlock);
+    put('distinct_users', audit.distinctUsers);
+    put('agent_notices', audit.notices);
+    put('passes', audit.passes);
+    put('followers', audit.followers);
   }
   if (stats) {
-    if (stats.tokensMonitored != null) v.tokens = String(stats.tokensMonitored);
-    if (stats.notices != null) v.notices = String(stats.notices);
+    put('tokens', stats.tokensMonitored);
+    put('notices', stats.notices);
+    put('distributions', stats.distributions);
+    put('ratio_changes', stats.ratioChanges);
+    put('lookups_7d', stats.usage7d?.wallet_lookups);
+    put('api_7d', stats.usage7d?.v1_calls_program);
+    put('mcp_7d', stats.usage7d?.mcp_calls);
+    const ticked = tickedStocks(submission.stockOptions, submission.stockAliases, stats.symbols);
+    if (ticked?.length) v.stocks_ticked = ticked.join(', ');
   }
-  const sent = (bip?.posts ?? []).filter((p) => p.status === 'sent' && typeof p.url === 'string' && /\/status\/\d+/.test(p.url));
-  sent.sort((a, b) => String(a.sentAt ?? a.date).localeCompare(String(b.sentAt ?? b.date)));
+  const sent = sentPosts(bip);
   if (sent.length) v.post_urls = sent.map((p) => p.url).join('\n');
+  const top = sent.filter((p) => p.url !== bip?.submissionPost?.url).reverse().slice(0, submission.topPosts ?? 3);
+  if (top.length) v.top_posts = top.map((p) => p.url).join('\n');
+  put('submission_post_url', bip?.submissionPost?.url);
+  for (const [k, x] of Object.entries(owner)) put(k, x);
   return v;
+}
+
+/**
+ * The owner's details for the page, read from the fact register by command (config/submission.json owner: {slot: {fakta: [id,
+ * key], prefix}}; one record with 'nilai' from --json). A value that cannot be read stays absent; nothing is printed or written anywhere but the page.
+ */
+export function ownerValues(spec, run = (args) => execFileSync('fakta', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) {
+  const out = {};
+  for (const [slot, { fakta, prefix = '' }] of Object.entries(spec ?? {})) {
+    try {
+      const rows = JSON.parse(run(['dapat', ...fakta, '--json']));
+      const value = Array.isArray(rows) && rows.length === 1 && typeof rows[0]?.nilai === 'string' ? rows[0].nilai.trim() : '';
+      if (value && !value.includes('\n')) out[slot] = value.startsWith(prefix) ? value : prefix + value;
+    } catch {
+      /* not readable here: the slot stays missing and the page says so */
+    }
+  }
+  return out;
 }
 
 /** Replaces {slot} with its value; returns the text and the slots that had no value. */
@@ -98,17 +144,19 @@ export function xCheck(value, rules) {
   return { length, max: rules.maxChars, over: length > rules.maxChars };
 }
 
-/** Fields for one version: every section except the traction and limitations of other versions. */
-export function build(md, values, version, rules = null) {
+/** Marker for a field that is left blank on purpose (an optional form field). */
+export const EMPTY = '(empty)';
+
+/** One field per BORANG.md section, in order. A field with no value that is not marked (empty) counts as missing. */
+export function build(md, values, rules = null) {
   const fields = [];
   const missing = [];
   for (const [title, body] of sections(md)) {
-    const v = /^(Traction|Limitations), version ([ABS])\b/.exec(title);
-    if (v && v[2] !== version) continue;
     const { value, note } = pasteValue(body);
-    const f = fill(value, values);
+    const f = fill(value === EMPTY ? '' : value, values);
+    if (!f.text && value !== EMPTY) f.missing.push(title);
     for (const k of f.missing) if (!missing.includes(k)) missing.push(k);
-    const field = { title: v ? v[1] : title, value: f.text, note, missing: f.missing };
+    const field = { title, value: f.text, note, missing: f.missing };
     if (rules && X_FIELDS.includes(title)) field.x = xCheck(f.text, rules);
     fields.push(field);
   }
@@ -118,7 +166,7 @@ export function build(md, values, version, rules = null) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** One page, no storage, copy through a temporary textarea and execCommand (works from a local file). */
-export function html({ fields, missing, version, measuredAt }) {
+export function html({ fields, missing, measuredAt }) {
   const rows = fields
     .map(
       (f, i) => `<section><h2>${esc(f.title)}</h2><pre id="f${i}">${esc(f.value)}</pre>` +
@@ -143,7 +191,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid 
 button{font:inherit;background:#ff2f00;color:#fff;border:0;border-radius:6px;padding:.35rem .9rem;cursor:pointer}
 .n{margin-left:.75rem;color:#555;font-size:.9rem}.g{color:#444;font-size:.92rem}.w{color:#9a1c00;font-weight:600}
 </style></head><body>
-<h1>Pegang: submission fields (version ${esc(version)})</h1>
+<h1>Pegang: submission fields</h1>
 <p>Measured: ${when}</p>
 ${missing.length ? `<p class="w">Slots without a measured value: ${missing.map(esc).join(', ')}</p>` : ''}
 ${rows}
@@ -162,39 +210,40 @@ function main(argv) {
     return i >= 0 ? argv[i + 1] : undefined;
   };
   const md = readFileSync(join(ROOT, 'docs/hantar/BORANG.md'), 'utf8');
-  const version = arg('--version') ?? markedVersion(md);
-  if (!['A', 'B', 'S'].includes(version ?? '')) {
-    console.error('fill.mjs: no version (pass --version S|A|B or mark one in BORANG.md)');
-    return 2;
-  }
   const dir = join(ROOT, 'evidence/measured');
   const auditFile = newest(dir, 'sepolia-audit-');
   const statsFile = newest(dir, 'stats-');
   const audit = auditFile ? JSON.parse(readFileSync(auditFile, 'utf8')) : null;
   const stats = statsFile ? JSON.parse(readFileSync(statsFile, 'utf8')) : null;
   const bip = JSON.parse(readFileSync(join(ROOT, 'config/bip.json'), 'utf8'));
+  const submission = JSON.parse(readFileSync(join(ROOT, 'config/submission.json'), 'utf8'));
+  const owner = ownerValues(submission.owner);
   const auditAt = auditFile ? stampOf(auditFile) : null;
-  const values = slotValues({ audit, auditAt, stats, bip });
-  const { fields, missing } = build(md, values, version, bip.rules);
+  const values = slotValues({ audit, auditAt, stats, bip, submission, owner });
+  const { fields, missing } = build(md, values, bip.rules);
   const over = fields.filter((f) => f.x?.over).map((f) => `${f.title} ${f.x.length} > ${f.x.max}`);
   if (over.length) console.error(`fill.mjs: too long for X: ${over.join('; ')}`);
   const video = arg('--video');
-  if (video) fields.splice(1, 0, { title: 'Video file to attach', value: video, note: '', missing: [] });
+  if (video) fields.push({ title: 'Video file to attach to the submission post', value: video, note: '', missing: [] });
   const measuredAt = { 'Base Sepolia audit': auditAt, 'site stats': stats?.at ?? null };
+  const rc = over.length || missing.length ? 1 : 0;
+  if (missing.length) console.error(`fill.mjs: unfilled: ${missing.join(', ')}`);
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ version, fields, missing, measuredAt, over }, null, 1));
-    return over.length ? 1 : 0;
+    const masked = new Set(Object.values(owner));
+    const shown = fields.map((f) => ({ ...f, value: [...masked].reduce((t, x) => t.split(x).join('(private)'), f.value) }));
+    console.log(JSON.stringify({ fields: shown, missing, measuredAt, over }, null, 1));
+    return rc;
   }
-  const page = html({ fields, missing, version, measuredAt });
+  const page = html({ fields, missing, measuredAt });
   const out = arg('--out');
   if (!out) process.stdout.write(page);
   else {
     const tmp = `${out}.tmp-${process.pid}`;
     writeFileSync(tmp, page);
     renameSync(tmp, out);
-    console.error(`fill.mjs: wrote ${out} (version ${version}, missing: ${missing.join(', ') || 'none'})`);
+    console.error(`fill.mjs: wrote ${out} (missing: ${missing.join(', ') || 'none'})`);
   }
-  return over.length ? 1 : 0;
+  return rc;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
