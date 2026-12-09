@@ -25,8 +25,13 @@ export function sections(md) {
     });
 }
 
-/** The paste value of a section is its first paragraph, joined into one line; the rest is guidance for the person pasting. */
+/**
+ * The paste value of a section is its first paragraph, joined into one line; the rest is guidance for the person pasting.
+ * A section that opens with a fenced block pastes the block as written, line breaks kept (a post with paragraphs).
+ */
 export function pasteValue(body) {
+  const fenced = /^```[^\n]*\n([\s\S]*?)\n```[ \t]*(?:\n|$)/.exec(body);
+  if (fenced) return { value: fenced[1].trim(), note: body.slice(fenced[0].length).trim() };
   const [first = '', ...rest] = body.split(/\n\s*\n/);
   return { value: first.replace(/\s*\n\s*/g, ' ').trim(), note: rest.join('\n\n').trim() };
 }

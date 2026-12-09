@@ -83,3 +83,4 @@
 - 2026-12-09 TM5: reply selection filter in distribution.mjs (selectReplies + CLI select, tests), docs/bip/log.json with the one Bankr group message, ADR 0044.
 - 2026-12-09 TM5 fix: replies only on posts naming NVDAc or SNDKc (eligibleSymbols, monitored) or multiplier/dividend; general tokenized stock phrases dropped; ADR 0045.
 - 2026-12-09 TM5: docs/bip/log.json records the three 9 Dec replies (target, author, our reply url, sentAt, template); the log test checks the target author, that the reply url is on the project account, known templates and at most repliesPerDay per day.
+- 2026-12-09 SP7 + J2a: the 9 Dec progress post is recorded in config/bip.json (url, sentAt; 8 Dec skipped with reason) and a test holds published URLs to the project account and one progress post a day; the submission post in BORANG.md is the three-paragraph text with the video attached, and fill.mjs pastes a fenced section with its line breaks (266 of 270 on X).

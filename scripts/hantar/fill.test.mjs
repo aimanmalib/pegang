@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, fill, html, markedVersion, newest, slotValues, stampOf, xCheck } from './fill.mjs';
+import { build, fill, html, markedVersion, newest, pasteValue, slotValues, stampOf, xCheck } from './fill.mjs';
 
 const MD = `# Draft
 
@@ -104,6 +104,7 @@ test('the real draft: version S fills every slot but the demo post, and the post
   assert.deepEqual(missing.filter((k) => k !== 'post_urls'), ['demo_post_url']);
   const field = fields.find((f) => f.title === 'Submission post');
   assert.match(field.value, /@buildonbase #StocksMaxxing/);
+  assert.equal(field.value.split('\n\n').length, 3, 'the post keeps its three paragraphs');
   assert.equal(field.x.length, xLength(field.value, bip.rules));
   assert.ok(!field.x.over, `post is ${field.x.length} on X, limit ${bip.rules.maxChars}`);
   assert.ok(field.x.length <= bip.rules.maxChars);
@@ -123,4 +124,10 @@ test('a post over rules.maxChars by X weighting is flagged on the page, links we
   const page = html({ fields, missing: [], version: 'S', measuredAt: {} });
   assert.match(page, /Too long for X: 35 &gt; 30/);
   assert.match(page, /35 of 30 characters as X counts them/);
+});
+
+test('a section that opens with a fenced block pastes the block with its line breaks, the rest is guidance', () => {
+  const body = '```\nLine one.\n\nLine two\nstill two.\n```\n\nGuidance for the owner.';
+  assert.deepEqual(pasteValue(body), { value: 'Line one.\n\nLine two\nstill two.', note: 'Guidance for the owner.' });
+  assert.deepEqual(pasteValue('First line\nsame paragraph.\n\nNote.'), { value: 'First line same paragraph.', note: 'Note.' });
 });

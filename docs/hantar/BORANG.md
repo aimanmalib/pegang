@@ -15,12 +15,17 @@ applies only if the contracts are on Base mainnet before submission; version B o
 
 ## Submission post
 
-Pegang is for people who already hold tokenized stocks on Base. Paste a wallet: see your share count after the multiplier and
-each dividend paid. It flagged an 8x SNDKc change 7 hours early. @buildonbase #StocksMaxxing pegang.sasateguh.com
-https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2
+```
+Pegang is for people who already hold tokenized stocks on Base.
 
-Posted from the owner's X account with the demo video v3 file attached. The lead time is the `proof` notice on `/api/stats`
-(SNDKc, 25417 s before the change took effect, read on 8 December 2026).
+On 1 Oct a distribution raised the NVDAc multiplier to 1.000538. Balances did not change. Pegang reads 236 tokens every 5 min and says what changed.
+
+@buildonbase #StocksMaxxing pegang.sasateguh.com
+```
+
+Posted once from the owner's X account on 9 December 2026 with the demo video v3 file attached (not a link). The multiplier is the
+1 October change on `/api/t/NVDAc` and the token count is `tokensMonitored` on `/api/stats`, both read on 9 December 2026. This post
+is the submission post, separate from the daily progress posts.
 
 ## Project name
 

@@ -164,3 +164,34 @@ test('posts 14 and 15 name Base Sepolia (testnet); the notice link goes to Block
   const m = bip.measures.first_onchain_tx;
   assert.match(bip[m.explorer], /^https:\/\/base-sepolia\.blockscout\.com\/tx\/$/);
 });
+
+// Published posts are recorded with their X URL on the project account; one progress post a day unless 'second' marks a real update.
+const STATUS_URL = new RegExp(`^https://x\\.com/(${bip.showcase.match.handles.join('|')})/status/\\d+$`);
+const checkPublished = (b) => {
+  const errors = [];
+  const perDay = {};
+  for (const p of b.posts.filter((x) => x.status === 'sent' && (x.url || x.sentAt))) {
+    if (!STATUS_URL.test(p.url ?? '')) errors.push(`post ${p.n}: url ${p.url}`);
+    if (Number.isNaN(Date.parse(p.sentAt))) errors.push(`post ${p.n}: sentAt ${p.sentAt}`);
+    else (perDay[localDate(Date.parse(p.sentAt), b.timezone)] ??= []).push(p);
+  }
+  for (const [day, ps] of Object.entries(perDay)) {
+    if (ps.length > 2 || (ps.length === 2 && !ps.some((p) => p.second))) errors.push(`${day}: ${ps.length} progress posts`);
+  }
+  for (const p of b.posts.filter((x) => x.status === 'skipped' && x.date >= '2026-12-08')) if (!p.reason) errors.push(`post ${p.n}: skipped without reason`);
+  if (b.submissionPost) {
+    if (!STATUS_URL.test(b.submissionPost.url ?? '')) errors.push(`submission post url ${b.submissionPost.url}`);
+    if (Number.isNaN(Date.parse(b.submissionPost.sentAt))) errors.push('submission post sentAt');
+  }
+  return errors;
+};
+
+test('published posts carry an X status URL on the project account and at most one progress post a day', () => {
+  assert.deepEqual(checkPublished(bip), []);
+  const sent = bip.posts.find((p) => p.status === 'sent' && p.url);
+  const twin = { ...sent, n: 99 };
+  assert.match(checkPublished({ ...bip, posts: [...bip.posts, twin] }).join(), /2 progress posts/);
+  assert.deepEqual(checkPublished({ ...bip, posts: [...bip.posts, { ...twin, second: true }] }), []);
+  assert.match(checkPublished({ ...bip, posts: [...bip.posts, { ...twin, sentAt: '2026-12-01T00:00:00Z', url: 'https://x.com/someone/status/1' }] }).join(), /url/);
+  assert.match(checkPublished({ ...bip, submissionPost: { url: 'https://www.loom.com/share/x', sentAt: '2026-12-09T14:00:00Z' } }).join(), /submission post url/);
+});
