@@ -40,7 +40,7 @@ async function main(base) {
   const stamp = out.at.slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
   const file = join(ROOT, 'evidence', 'measured', `prices-${stamp}.json`);
   writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`, { flag: 'wx' });
-  const { list, ...summary } = out;
+  const summary = Object.fromEntries(Object.entries(out).filter(([k]) => k !== 'list'));
   console.log(JSON.stringify({ file: file.slice(ROOT.length + 1), ...summary }));
 }
 
