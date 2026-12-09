@@ -43,6 +43,19 @@
       "channel": "discord:base",
       "reason": "no login: no Discord sign-in is held for the owner, none is created, and the Quest page lists no Discord link",
       "at": "2026-12-09T16:15:00Z"
+    },
+    {
+      "kind": "telegram",
+      "community": "basestonk",
+      "messageId": 2738,
+      "sentAt": "2026-12-09T16:37:21Z",
+      "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "showcase",
+      "target": "https://x.com/aimanmalib_/status/2130664564530520267",
+      "url": "https://x.com/aimanmalib_/status/2130702875483591088",
+      "sentAt": "2026-12-09T16:35:26Z"
     }
   ]
 }
