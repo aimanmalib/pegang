@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkText, matchPost, reply, settings, telegram } from './distribution.mjs';
+import { checkText, loggedAuthors, matchPost, reply, selectReplies, settings, telegram } from './distribution.mjs';
 import { xLength } from './daily.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -77,4 +77,75 @@ test('topic match: phrases and whole-word symbols from the engine list', () => {
   assert.deepEqual(matchPost('watching $NVDAc today', cfg, ['NVDAc', 'AAPLc']), { match: true, by: 'symbol', symbol: 'NVDAc' });
   assert.equal(matchPost('NVDAcx is not a symbol', cfg, ['NVDAc']).match, false);
   assert.equal(matchPost('gm builders', cfg, ['NVDAc']).match, false);
+});
+
+// Selection from one candidate file (TM5). Fixture posts are made up here; real candidate files stay out of the repo.
+const NOW = '2026-12-09T00:00:00Z';
+const post = (handle, teks, hoursAgo, id = String(1000 + Math.round(hoursAgo * 10))) => ({
+  url: `https://x.com/${handle}/status/${id}`, pengarang: `Name ${handle} @${handle}`, teks,
+  masa: new Date(Date.parse(NOW) - hoursAgo * 3600e3).toISOString(),
+});
+const SYMBOLS = ['AAPLc', 'NVDAc', 'SNDKc'];
+
+test('selection: on topic, newest first, one per author, within age, never excluded or seen authors', () => {
+  const c = [
+    post('alpha', 'Gap today: NVDAc +0.2% vs NAV', 1),
+    post('alpha', 'SNDKc again', 2),
+    post('beta', 'my tokenized stock list', 3),
+    post('gamma', 'gm builders', 4),
+    post('delta', 'SNDKc multiplier note', 100),
+    post('aimanmalib_', 'NVDAc', 1.5),
+    post('seen1', 'NVDAc', 5),
+    post('eps', 'Leveraged longs on SNDKc', 6),
+    post('zeta', 'NVDAc airdrop soon', 7),
+  ];
+  const { picked, skipped } = selectReplies(c, { now: NOW, symbols: SYMBOLS, seenAuthors: ['Seen1'], live: true }, cfg);
+  assert.deepEqual(picked.map((p) => p.author), ['alpha', 'beta']);
+  assert.equal(picked[0].symbol, 'NVDAc');
+  assert.match(picked[0].text, /\/t\/NVDAc\b|pegang\.sasateguh\.com$/);
+  assert.equal(picked[1].template, 'wallet', 'a phrase-only post gets the template without a symbol');
+  const why = Object.fromEntries(skipped.map((s) => [s.url.split('/')[3] + s.url.slice(-4), s.reason]));
+  assert.ok(Object.values(why).includes('author already has a reply'));
+  assert.ok(Object.values(why).includes('off topic'));
+  assert.ok(Object.values(why).includes('older than maxAgeHours'));
+  assert.ok(Object.values(why).includes('excluded author'));
+  assert.ok(Object.values(why).some((r) => r.startsWith('excluded topic')), 'trading talk');
+  assert.ok(Object.values(why).filter((r) => r.startsWith('excluded topic')).length >= 2, 'incentive talk too');
+  for (const p of picked) assert.deepEqual(reply({ id: p.template, symbol: p.symbol ?? undefined, live: true }, cfg).text, p.text);
+});
+
+test('selection: earliest monitored symbol is linked, the daily limit holds and needsLive waits for live', () => {
+  const many = Array.from({ length: dist.repliesPerDay + 3 }, (_, i) => post(`u${i}`, `AAPLc then NVDAc ${i}`, i + 1));
+  const live = selectReplies(many, { now: NOW, symbols: SYMBOLS, live: true }, cfg);
+  assert.equal(live.picked.length, dist.repliesPerDay);
+  assert.ok(live.picked.every((p) => p.symbol === null || p.symbol === 'AAPLc'));
+  assert.ok(live.skipped.some((s) => s.reason === 'daily limit reached'));
+  assert.ok(live.picked.some((p) => dist.replyTemplates.find((t) => t.id === p.template).needsLive), 'templates rotate');
+  const held = selectReplies(many, { now: NOW, symbols: SYMBOLS, live: false }, cfg);
+  assert.ok(held.picked.every((p) => !dist.replyTemplates.find((t) => t.id === p.template).needsLive));
+});
+
+test('selection: a url that is not the author status page, or a future or missing time, is refused', () => {
+  const bad = [
+    { ...post('alpha', 'NVDAc', 1), url: 'https://x.com/other/status/1' },
+    { ...post('beta', 'NVDAc', 1), url: 'https://evil.example/beta/status/1' },
+    { ...post('gamma', 'NVDAc', 1), masa: 'yesterday' },
+    post('delta', 'NVDAc', -2),
+  ];
+  const { picked, skipped } = selectReplies(bad, { now: NOW, symbols: SYMBOLS, live: true }, cfg);
+  assert.equal(picked.length, 0);
+  assert.deepEqual(skipped.map((s) => s.reason).sort(), ['author does not match the url', 'no valid time', 'no valid time', 'not an x.com status url']);
+});
+
+test('distribution log: entries have a known kind; telegram goes once per community; replies never repeat an author', () => {
+  const log = readJson('docs/bip/log.json');
+  const kinds = new Set(['reply', 'telegram']);
+  for (const e of log.entries) assert.ok(kinds.has(e.kind), e.kind);
+  const tg = log.entries.filter((e) => e.kind === 'telegram');
+  assert.equal(new Set(tg.map((e) => e.community)).size, tg.length, 'one message per community');
+  for (const e of tg) assert.ok(readJson('config/bip.json').communities[e.community], e.community);
+  const authors = loggedAuthors(log).map((a) => a.toLowerCase());
+  assert.equal(new Set(authors).size, authors.length);
+  for (const e of log.entries.filter((x) => x.kind === 'reply')) assert.match(e.target, /^https:\/\/x\.com\/\w+\/status\/\d+$/);
+  assert.ok(!/0x[0-9a-fA-F]{40}/.test(JSON.stringify(log)), 'no wallet addresses');
 });

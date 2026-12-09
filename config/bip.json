@@ -38,15 +38,16 @@
     "bankr": "https://t.me/+978n2C5uky5iM2Vl"
   },
   "distribution": {
-    "$comment": "Real distribution without incentives (KP25, KP31). The hand lane only reads x.com search results into a candidate file; the code filter (dalaman/tangan/edar.py) picks at most repliesPerDay posts that match, from different authors, never the same author twice in the Quest, never excludeAuthors, not older than maxAgeHours. Reply text is one of replyTemplates, filled by scripts/bip/distribution.mjs ({symbol} = a token the engine monitors, read from symbolsFrom at run time; never a list here). A template or message with needsLive: true names the pass or the on-chain follow and is used only once that flow is live. telegram.text goes once to each listed community (communities above), never a second time.",
+    "$comment": "Real distribution without incentives (KP25, KP31). The hand lane only reads x.com search results into a candidate file; the code filter (dalaman/tangan/edar.py) picks at most repliesPerDay posts that match, from different authors, never the same author twice in the Quest, never excludeAuthors, not older than maxAgeHours, never a post that matches match.excludePatterns (trading or launch talk, case-insensitive regexes) or an incentive pattern. These are rough topic filters for the posts in one candidate file, not a guarantee about any other text. Reply text is one of replyTemplates, filled by scripts/bip/distribution.mjs ({symbol} = a token the engine monitors, read from symbolsFrom at run time; never a list here). A template or message with needsLive: true names the pass or the on-chain follow and is used only once that flow is live. telegram.text goes once to each listed community (communities above), never a second time.",
     "repliesPerDay": 5,
     "maxAgeHours": 72,
     "maxChars": 240,
     "symbolMaxChars": 12,
-    "excludeAuthors": ["aimanmalib_"],
+    "excludeAuthors": ["aimanmalib_", "base", "buildonbase", "coinbase"],
     "match": {
       "phrases": ["tokenized stock", "xStock", "stock token", "multiplier", "dividend"],
-      "symbolsFrom": "/v1/tokens"
+      "symbolsFrom": "/v1/tokens",
+      "excludePatterns": ["\\bleverag", "\\bliquidations?\\b", "\\bpump\\b", "\\bpresale\\b", "\\bCA:"]
     },
     "replyTemplates": [
       { "id": "token", "needsSymbol": true, "text": "Pegang reads {symbol} on Base: the multiplier behind each share-equivalent, every change it has seen and the block it read. Read-only, nothing to connect. pegang.sasateguh.com/t/{symbol}" },

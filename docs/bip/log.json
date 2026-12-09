@@ -1,0 +1,12 @@
+{
+  "$comment": "Distribution log (TM5, KP25). One entry per reply or community message the owner's account actually sent. kind reply: target = the x.com status replied to, author = its handle (never the same author twice in the Quest), url = our reply. kind telegram: community = key in config/bip.json communities, messageId = the one message in that group. No reader counts, no wallet addresses.",
+  "entries": [
+    {
+      "kind": "telegram",
+      "community": "bankr",
+      "messageId": 1037,
+      "sentAt": "2026-12-08T16:35:35Z",
+      "text": "distribution.telegram.text"
+    }
+  ]
+}

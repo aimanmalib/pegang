@@ -80,3 +80,4 @@
 - 2026-12-08 TM6b: public Loom link for demo v3 recorded in the submission form draft (HTTP 200 and oEmbed 115.6 s, 1920x1440, checked without signing in).
 - 2026-12-08 H7b: submission material measured on the day (Base Sepolia audit at block 69120528: 0 wallets, 1 agent notice, the first real one; 171 notices, 236 tokens); README traction row with the live counts and off-chain usage; form draft marks version S, adds the submission post and Limitations S; docs/hantar/TRACTION.md explains the count with a CDP SQL query; scripts/hantar/fill.mjs fills the draft from evidence/measured into one paste-ready page.
 - 2026-12-08 H7b fix: submission post now measured by X weighting against bip.json rules (266 of 270) and flagged on the paste page when over; traction slots no longer read "1 agent notices".
+- 2026-12-09 TM5: reply selection filter in distribution.mjs (selectReplies + CLI select, tests), docs/bip/log.json with the one Bankr group message, ADR 0044.

@@ -3,6 +3,8 @@
 // Usage: node scripts/bip/distribution.mjs reply --template <id> [--symbol <SYMBOL>] [--live]
 //        node scripts/bip/distribution.mjs telegram [--live]
 //        node scripts/bip/distribution.mjs match --text <post text> --symbols <A,B,...>
+//        node scripts/bip/distribution.mjs select --candidates <file> --symbols <A,B,...> [--seen <a,b>] [--now <ISO>] [--live]
+//          (authors in docs/bip/log.json are always treated as seen)
 // --live = the pass / on-chain follow flow is live (SP5 done); without it a needsLive template is held.
 // Prints one JSON object; exit 0 = ready, exit 1 = held (errors say why).
 import { readFileSync } from 'node:fs';
@@ -59,14 +61,73 @@ export function telegram({ live = false }, { bip, dist, base } = settings()) {
   return { communities: t.communities, text: t.text, length: t.text.length, ready: errors.length === 0, errors };
 }
 
-/** Whether a candidate post is on topic: a match phrase, or a monitored symbol as a whole word (symbols come from the engine). */
+/** Whether a candidate post is on topic. A monitored symbol (whole word, from the engine) wins, earliest in the text, so the
+ *  reply can link that exact token page; otherwise a match phrase. */
 export function matchPost(text, { dist } = settings(), symbols = []) {
-  const lower = String(text).toLowerCase();
+  const s = String(text);
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let best = null;
+  for (const sym of symbols) {
+    const m = new RegExp(`(^|[^\\w$])\\$?${esc(sym)}(?![\\w])`).exec(s);
+    if (m && (!best || m.index < best.index)) best = { index: m.index, symbol: sym };
+  }
+  if (best) return { match: true, by: 'symbol', symbol: best.symbol };
+  const lower = s.toLowerCase();
   const phrase = dist.match.phrases.find((p) => lower.includes(p.toLowerCase()));
-  if (phrase) return { match: true, by: 'phrase', phrase };
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const symbol = symbols.find((s) => new RegExp(`(^|[^\\w$])\\$?${esc(s)}(?![\\w])`).test(String(text)));
-  return symbol ? { match: true, by: 'symbol', symbol } : { match: false };
+  return phrase ? { match: true, by: 'phrase', phrase } : { match: false };
+}
+
+const STATUS_URL = /^https:\/\/x\.com\/(\w{1,15})\/status\/(\d{1,25})$/;
+const handleOf = (author) => (String(author ?? '').match(/@(\w{1,15})\s*$/) || [])[1];
+
+/** Picks today's replies from one candidate file (KP25, KP31). Pure: the caller passes the time, the monitored symbols and every
+ *  author already replied to in the Quest (log + pending items). Newest first; at most repliesPerDay, one per author. Symbol posts
+ *  rotate through the templates that fit (token page, wallet, follow when live); phrase-only posts get the wallet template. */
+export function selectReplies(candidates, { now, symbols = [], seenAuthors = [], live = false }, cfg = settings()) {
+  const { dist, base } = cfg;
+  const nowMs = Date.parse(now);
+  if (!Number.isFinite(nowMs)) throw new Error('selectReplies: now must be an ISO time');
+  const seen = new Set([...seenAuthors, ...dist.excludeAuthors].map((a) => a.toLowerCase()));
+  const own = new Set(dist.excludeAuthors.map((a) => a.toLowerCase()));
+  const exclude = [...(dist.match.excludePatterns ?? []), ...base.incentive].map((p) => new RegExp(p, 'i'));
+  const usable = (t) => !t.needsLive || live;
+  const symbolTemplates = dist.replyTemplates.filter(usable);
+  const phraseTemplates = dist.replyTemplates.filter((t) => usable(t) && !t.needsSymbol);
+  const sorted = [...candidates].sort((a, b) => (Date.parse(b?.masa) || 0) - (Date.parse(a?.masa) || 0));
+  const picked = [];
+  const skipped = [];
+  for (const c of sorted) {
+    const url = String(c?.url ?? '');
+    const skip = (reason) => skipped.push({ url, reason });
+    const m = STATUS_URL.exec(url);
+    const handle = handleOf(c?.pengarang);
+    if (!m) { skip('not an x.com status url'); continue; }
+    if (!handle || handle.toLowerCase() !== m[1].toLowerCase()) { skip('author does not match the url'); continue; }
+    if (own.has(handle.toLowerCase())) { skip('excluded author'); continue; }
+    if (seen.has(handle.toLowerCase())) { skip('author already has a reply'); continue; }
+    const at = Date.parse(c?.masa);
+    if (!Number.isFinite(at) || at > nowMs) { skip('no valid time'); continue; }
+    if (nowMs - at > dist.maxAgeHours * 3600e3) { skip('older than maxAgeHours'); continue; }
+    const text = String(c?.teks ?? '');
+    const hit = exclude.find((r) => r.test(text));
+    if (hit) { skip(`excluded topic: ${hit.source}`); continue; }
+    const topic = matchPost(text, cfg, symbols);
+    if (!topic.match) { skip('off topic'); continue; }
+    if (picked.length >= dist.repliesPerDay) { skip('daily limit reached'); continue; }
+    const pool = topic.by === 'symbol' ? symbolTemplates : phraseTemplates;
+    if (!pool.length) { skip('no template usable'); continue; }
+    const tpl = pool[picked.length % pool.length];
+    const r = reply({ id: tpl.id, symbol: topic.symbol, live }, cfg);
+    if (!r.ready) { skip(`reply held: ${r.errors.join('; ')}`); continue; }
+    seen.add(handle.toLowerCase());
+    picked.push({ target: url, author: handle, postedAt: c.masa, template: tpl.id, symbol: tpl.needsSymbol ? topic.symbol : null, text: r.text, length: r.length });
+  }
+  return { picked, skipped };
+}
+
+/** Authors already replied to, from docs/bip/log.json entries of kind reply. */
+export function loggedAuthors(log) {
+  return (log?.entries ?? []).filter((e) => e.kind === 'reply' && e.author).map((e) => e.author);
 }
 
 function main(argv) {
@@ -76,6 +137,13 @@ function main(argv) {
   if (argv[0] === 'reply') out = reply({ id: arg('--template'), symbol: arg('--symbol'), live });
   else if (argv[0] === 'telegram') out = telegram({ live });
   else if (argv[0] === 'match') out = { ...matchPost(arg('--text') ?? '', settings(), (arg('--symbols') ?? '').split(',').filter(Boolean)), ready: true, errors: [] };
+  else if (argv[0] === 'select') {
+    const log = JSON.parse(readFileSync(join(ROOT, 'docs', 'bip', 'log.json'), 'utf8'));
+    const seenAuthors = [...loggedAuthors(log), ...(arg('--seen') ?? '').split(',').filter(Boolean)];
+    const candidates = JSON.parse(readFileSync(arg('--candidates'), 'utf8'));
+    const symbols = (arg('--symbols') ?? '').split(',').filter(Boolean);
+    out = { ...selectReplies(candidates, { now: arg('--now') ?? new Date().toISOString(), symbols, seenAuthors, live }), ready: true, errors: [] };
+  }
   else throw new Error('usage: node scripts/bip/distribution.mjs reply --template <id> [--symbol S] [--live] | telegram [--live] | match --text T --symbols A,B');
   console.log(JSON.stringify(out));
   return out.ready ? 0 : 1;
