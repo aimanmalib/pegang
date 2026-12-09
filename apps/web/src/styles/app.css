@@ -321,6 +321,7 @@ a:hover {
 /* Stand-alone links (a whole paragraph, a table cell, a source line) get a full touch target. */
 main p > a:only-child,
 .ledger td > a,
+.log-check > a,
 .fig-note li > a,
 .feed-meta > a,
 .feed-text > a,
@@ -332,9 +333,13 @@ main p > a:only-child,
   min-height: var(--tap);
   min-width: var(--tap);
 }
-.ledger td > a {
+.ledger td > a,
+.log-check > a {
   display: flex;
   width: fit-content;
+}
+.log-check > a {
+  margin-inline-start: auto;
 }
 .cert-grid {
   display: grid;
