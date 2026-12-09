@@ -175,7 +175,9 @@
     "explainUnits": "Unit setara saham = unit token × multiplier semasa.",
     "explainDividend": "Agihan dicerminkan dengan menaikkan multiplier, jadi token yang dipegang dikira lebih banyak unit. Pegang menjumlahkan unit tambahan bagi setiap agihan yang dilalui dompet sambil memegang.",
     "another": "Cari dompet lain",
-    "passSoon": "Holder Pass dibuka apabila kontrak hidup."
+    "passSoon": "Holder Pass dibuka apabila kontrak hidup.",
+    "takePass": "Ambil Holder Pass percuma",
+    "follow": "Ikut {symbol}"
   },
   "token": {
     "title": "{symbol} di Pegang",

@@ -180,3 +180,14 @@
 .follow .btn-quiet {
   justify-self: start;
 }
+.wallet-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  max-width: 100%;
+}
+.wallet-next > a {
+  max-width: 100%;
+  text-align: center;
+}

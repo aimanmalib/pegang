@@ -175,7 +175,9 @@
     "explainUnits": "Share-equivalent units = token units × the current multiplier.",
     "explainDividend": "A distribution is reflected by raising the multiplier, so held tokens count for more units. Pegang adds up the extra units for each distribution the wallet held through.",
     "another": "Look up another wallet",
-    "passSoon": "Holder Pass opens when the contract goes live."
+    "passSoon": "Holder Pass opens when the contract goes live.",
+    "takePass": "Take the free Holder Pass",
+    "follow": "Follow {symbol}"
   },
   "token": {
     "title": "{symbol} on Pegang",

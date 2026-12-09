@@ -5,6 +5,7 @@ import { fill } from "../i18n";
 import { dateTime, fromRaw, isWallet, num, pct, short, usd } from "../format";
 import { Link } from "../router";
 import { useExplorer, useUi } from "../ui";
+import { followSymbol } from "../wallet-next";
 import "../styles/pass.css";
 
 export function Wallet({ address }: { address: string }) {
@@ -50,8 +51,8 @@ export function Wallet({ address }: { address: string }) {
   );
 }
 
-function Holdings({ view }: { view: WalletView }) {
-  const { t, lang } = useUi();
+export function Holdings({ view }: { view: WalletView }) {
+  const { t, lang, meta } = useUi();
   const n = view.tokens.length;
   const summary = n === 0 ? t.wallet.summaryNone : n === 1 ? t.wallet.summaryOne : t.wallet.summary;
   return (
@@ -71,10 +72,29 @@ function Holdings({ view }: { view: WalletView }) {
           <p>{t.wallet.explainUnits}</p>
           <p>{t.wallet.explainDividend}</p>
           <p>{t.position.notCounted}</p>
-          <p>{t.wallet.passSoon}</p>
+          {meta?.mintUi ? null : <p>{t.wallet.passSoon}</p>}
         </div>
       ) : null}
+      {n > 0 && meta?.mintUi ? <NextSteps symbol={followSymbol(view)} /> : null}
     </>
+  );
+}
+
+// With the pass flow on (flags.json mint_ui, read through /api/meta) a holder gets the two next steps instead of the
+// "opens when live" line; with it off the old line stays (ADR 0052).
+function NextSteps({ symbol }: { symbol: string | null }) {
+  const { t } = useUi();
+  return (
+    <div className="wallet-next">
+      <Link to="/pass" className="btn-main">
+        {t.wallet.takePass}
+      </Link>
+      {symbol ? (
+        <Link to={`/t/${symbol}`} className="btn-quiet">
+          {fill(t.wallet.follow, { symbol })}
+        </Link>
+      ) : null}
+    </div>
   );
 }
 
