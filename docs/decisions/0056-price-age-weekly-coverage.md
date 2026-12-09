@@ -12,9 +12,11 @@ readings for the whole weekend (10 tokens had readings, all with holes over 1 h)
 case. `/api/weekly/<date>` then answered 404 too, so the page said "There is no report for this date" with no reason.
 
 ## Decision
-- `limits.json engine.price_stale_after_s` (3600). `priceView(db, token, nowS)` marks `pool.stale` when the last cycle
-  failed or the tick is older than that; `pool.asOf` is the tick time (ISO). Callers that serve pages or the API pass
-  the clock; engine-only callers do not, and keep the old meaning.
+- `limits.json engine.price_stale_after_s` (3600). `priceView(db, token, nowS)` marks `pool.stale` when the tick is
+  older than that; `pool.asOf` is the tick time (ISO). Age alone decides: since ADR 0055 a refused GeckoTerminal call
+  pauses the host but the largest pools are still read on chain, so "the last cycle failed" no longer means "old"
+  (measured after this deploy: every price tagged stale, the newest read 3 minutes earlier). Callers that serve pages
+  or the API pass the clock; engine-only callers do not, and keep the failed-cycle meaning.
 - `/v1/tokens`, `/v1/token/<id>` and `/api/tokens` carry `priceAsOf`, `priceStale` and `priceSource` (`gecko` or
   `onchain`, from ADR 0055), all null with no pool price; `content/api/openapi.json` documents them. `/v1/wallet` and
   the MCP `wallet_units` tool get the same age check through `prices` and each position's `price.stale`.

@@ -229,8 +229,8 @@ export interface PriceView {
   /** Coinbase reference price and its timestamp (null when the API gives none). */
   nav: { price: number; updatedAt: string | null } | null;
   /**
-   * Latest pool tick. `asOf` is the tick time (ISO); `stale` when the last cycle could not refresh prices or, when the
-   * caller passes the current time, the tick is older than limits.json engine.price_stale_after_s.
+   * Latest pool tick. `asOf` is the tick time (ISO). `stale`: when the caller passes the current time, the tick is older
+   * than limits.json engine.price_stale_after_s; without it, the last cycle could not refresh prices (engine use).
    */
   pool: { price: number; ts: number; asOf: string; reserveUsd: number | null; volume24h: number | null; stale: boolean; source: PriceSource } | null;
   /** pool / nav - 1, only when both exist. */
@@ -257,7 +257,8 @@ export function priceView(db: Db, token: Hex, nowS?: number, staleAfterS?: numbe
         asOf: isoOf(tick.ts),
         reserveUsd: tick.reserve_usd,
         volume24h: tick.volume_24h,
-        stale: status(db).stale === 1 || (nowS !== undefined && nowS - tick.ts > (staleAfterS ?? priceStaleAfterS())),
+        // With the clock, age decides: a refused GeckoTerminal call no longer means old prices (the on-chain fallback, ADR 0055).
+        stale: nowS === undefined ? status(db).stale === 1 : nowS - tick.ts > (staleAfterS ?? priceStaleAfterS()),
         source: (tick.source === "onchain" ? "onchain" : "gecko") as PriceSource,
       }
     : null;

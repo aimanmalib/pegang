@@ -69,6 +69,10 @@ describe("GeckoTerminal multi", () => {
     expect(priceView(db, t).pool).toMatchObject({ asOf: "1970-01-01T00:01:40.000Z", stale: false, source: "gecko" });
     expect(priceView(db, t, 100 + 3600, 3600).pool?.stale).toBe(false);
     expect(priceView(db, t, 100 + 3601, 3600).pool?.stale).toBe(true);
+    // A refused call flags the cycle, but with the clock a fresh tick is not stale (ADR 0056).
+    await pollPrices(db, gecko(() => 429, 99).get, api, [t], l, 200);
+    expect(priceView(db, t).pool?.stale).toBe(true);
+    expect(priceView(db, t, 200, 3600).pool?.stale).toBe(false);
   });
 
   it("gap = pool / reference - 1 only when the reference exists", async () => {
