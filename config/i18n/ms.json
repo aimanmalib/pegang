@@ -76,7 +76,8 @@
     "notLive": "Kontrak Holder Pass dan notis di rantaian belum dipasang.",
     "agent": "Rekod ejen Pegang, notis sejak {date}",
     "agentOnchain": "Dihantar ke rantaian setakat ini: {n}",
-    "noticeTimes": "Masa yang disimpan bersama notis {id}; jurangnya dikira daripadanya"
+    "noticeTimes": "Masa yang disimpan bersama notis {id}; jurangnya dikira daripadanya",
+    "poolOnchain": "Dibaca dari kontrak kolam di Base"
   },
   "home": {
     "title": "Pegang: ejen untuk orang yang sudah memegang",
@@ -148,7 +149,9 @@
       "connectA": "Tidak. Tampal mana-mana alamat awam di Base. Halaman dompet hanya membaca data rantaian awam.",
       "apiQ": "Bolehkah ejen atau aplikasi menggunakan data yang sama?",
       "apiA": "Boleh. Data baca-sahaja yang sama tersedia sebagai JSON di bawah /v1, terbuka kepada mana-mana asal, dengan fail OpenAPI dan kemahiran ejen di halaman API."
-    }
+    },
+    "factPrices": "Harga kolam berusia bawah {minutes} minit",
+    "factPricesValue": "{fresh} daripada {total}"
   },
   "wallet": {
     "title": "Dompet {address}",
@@ -596,7 +599,16 @@
     "post": "Laporan hujung minggu Pegang {date}: {count} token diliputi. {widest} Fakta dari data yang direkod, bukan nasihat. {url}",
     "postToken": "Jurang kolam {symbol} antara {min} hingga {max} berbanding harga rujukan.",
     "postQuiet": "Laporan hujung minggu Pegang {date}: {count} token diliputi, kolam kekal pada harga rujukan. Fakta dari data yang direkod, bukan nasihat. {url}",
-    "link": "Laporan mingguan"
+    "link": "Laporan mingguan",
+    "postNone": "Laporan hujung minggu Pegang {date}: tiada token mempunyai bacaan sepanjang hujung minggu, jadi tiada jurang dilaporkan. {missing} token disenaraikan bersama lubang dalam bacaannya. {url}",
+    "notCoveredTitle": "Token tanpa bacaan hujung minggu penuh",
+    "notCoveredLead": "Token dikira hanya bila bacaannya tiada lubang lebih lama daripada {minutes} minit. Token ini ada bacaan tetapi tidak cukup:",
+    "reasonGap": "{symbol}: {ticks} bacaan, lubang terpanjang {h} j {m} min",
+    "reasonNoReference": "{symbol}: tiada harga rujukan pada hujung minggu",
+    "reasonNoPool": "{symbol}: tiada harga kolam pada hujung minggu",
+    "noTokensCovered": "Tiada token mempunyai bacaan sepanjang hujung minggu, jadi laporan ini tiada angka jurang.",
+    "pending": "Laporan untuk {date} dibina pada Isnin itu jam 13:00 UTC.",
+    "noReadings": "Tiada laporan untuk {date}: Pegang tidak merekod sebarang harga pada hujung minggu itu."
   },
   "askPage": {
     "title": "Tanya Pegang",
@@ -646,5 +658,9 @@
     "day": "Hari {day}",
     "submission": "Pos hantaran",
     "none": "Belum ada pos yang diterbitkan."
+  },
+  "price": {
+    "asOf": "setakat {time}",
+    "old": "Lebih lama daripada {minutes} minit"
   }
 }

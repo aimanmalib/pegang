@@ -1,6 +1,7 @@
 import { useRetryingApi, type TokenPosition, type WalletView } from "../api";
 import { Status } from "../components/Shell";
 import { Ext, Figure } from "../components/Source";
+import { AsOf } from "../components/AsOf";
 import { fill } from "../i18n";
 import { dateTime, fromRaw, isWallet, num, pct, short, usd } from "../format";
 import { Link } from "../router";
@@ -132,6 +133,7 @@ function Holding({ p, gap, block, symbol }: { p: TokenPosition; gap: number | nu
         <dt>{t.wallet.value}</dt>
         <dd>
           <Figure className="numeral" value={p.valueUsd === null ? <span className="muted">{t.wallet.noPrice}</span> : usd(lang, p.valueUsd)} lines={priceLines(p, t, lang)} />
+          {p.price ? <AsOf className="dd-sub" at={p.price.at} /> : null}
         </dd>
         <dt>{fill(t.wallet.eventsHeld, { held: p.eventsHeld, total: p.distributions })}</dt>
         <dd>

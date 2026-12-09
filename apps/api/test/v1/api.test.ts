@@ -45,8 +45,7 @@ writeFileSync(join(dist, "index.html"), "<!doctype html><head><title>t</title></
 afterAll(() => rmSync(dist, { recursive: true, force: true }));
 
 const v1 = v1Deps();
-async function server(perMinute = 1000) {
-  const db = seeded();
+async function server(perMinute = 1000, db = seeded()) {
   const app = await buildServer({
     db,
     lookup: walletLookup({ ...loadConfig<{ lookup: LookupLimits }>("limits").lookup, per_ip_per_minute: 1000, cache_s: 60 }, async (w) => ({ wallet: w, block: "130", tokens: [held], noteKey: "position.notCounted" })),
@@ -149,6 +148,25 @@ describe("/v1 behaviour", () => {
     expect(third.statusCode).toBe(429);
     expect(Number(third.headers["retry-after"])).toBeGreaterThan(0);
     expect((await app.inject({ url: "/v1/tokens", remoteAddress: "198.51.100.9" })).statusCode).toBe(200);
+  });
+
+  it("/v1/tokens and /v1/token/<symbol> carry priceAsOf, priceStale and priceSource from the pool tick", async () => {
+    const app = await server();
+    const none = (await app.inject({ url: "/v1/tokens" })).json() as Record<string, unknown>[];
+    expect(none[0]).toMatchObject({ priceAsOf: null, priceStale: null, priceSource: null });
+    // The server clock is 2000: a tick at 1000 is fresh, one at 2000 - stale limit - 1 is stale.
+    const limit = loadConfig<{ engine: { price_stale_after_s: number } }>("limits").engine.price_stale_after_s;
+    for (const [ts, stale] of [[1000, false], [2000 - limit - 1, true]] as const) {
+      const db = seeded();
+      db.prepare("INSERT INTO pool_ticks (address, ts, pool_price, reserve_usd, volume_24h) VALUES (?, ?, 12, 1000, 10)").run(TOKEN, ts);
+      db.prepare("INSERT INTO price_status (id, stale, last_ok_at, paused_until) VALUES (1, 0, ?, NULL)").run(ts);
+      const one = await server(1000, db);
+      const list = (await one.inject({ url: "/v1/tokens" })).json() as Record<string, unknown>[];
+      const detail = (await one.inject({ url: "/v1/token/NVDAc" })).json() as Record<string, unknown>;
+      for (const t of [list[0]!, detail]) expect(t).toMatchObject({ priceAsOf: new Date(ts * 1000).toISOString(), priceStale: stale, priceSource: "gecko" });
+      const st = (await one.inject({ url: "/api/stats" })).json() as { prices: unknown };
+      expect(st.prices).toEqual({ total: 1, fresh: stale ? 0 : 1, newestAsOf: new Date(ts * 1000).toISOString(), staleAfterS: limit });
+    }
   });
 
   it("keeps POST /v1/receipt out of open CORS", async () => {

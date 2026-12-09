@@ -1,4 +1,5 @@
 import type { Stats } from "../api";
+import { AsOf } from "../components/AsOf";
 import { Figure } from "../components/Source";
 import { date, num, isWallet } from "../format";
 import { fill } from "../i18n";
@@ -49,6 +50,13 @@ export function HomeFacts({ s }: { s: Stats | null }) {
             <Figure value={s ? num(lang, s.distributions) : "…"} lines={[t.source.multiplier, block]} />
             <span className="fact-label">{t.home.factDistributions}</span>
           </div>
+          {s?.prices && s.prices.total > 0 ? (
+            <div className="fact">
+              <AsOf at={s.prices.newestAsOf} />
+              <Figure value={fill(t.home.factPricesValue, { fresh: num(lang, s.prices.fresh), total: num(lang, s.prices.total) })} lines={[t.source.gecko]} />
+              <span className="fact-label">{fill(t.home.factPrices, { minutes: Math.round(s.prices.staleAfterS / 60) })}</span>
+            </div>
+          ) : null}
           {meta?.mintUi && s && !s.sepolia ? (
             <div className="fact">
               <Figure value={s.passHolders != null ? num(lang, s.passHolders) : <span className="muted">{t.home.notLive}</span>} lines={[t.source.notLive]} />

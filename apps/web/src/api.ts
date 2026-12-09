@@ -1,12 +1,13 @@
 // Shapes returned by apps/api (src/web/read.ts, engine/position.ts). Big integers arrive as decimal text.
 import { useEffect, useRef, useState } from "react";
 import type { TokenPosition } from "../../api/src/engine/position.js";
+import type { PriceFields } from "../../api/src/web/stats-types";
 
 export type { TokenPosition };
 
 export interface PriceView {
   nav: { price: number; updatedAt: string | null } | null;
-  pool: { price: number; ts: number; reserveUsd: number | null; volume24h: number | null; stale: boolean } | null;
+  pool: { price: number; ts: number; asOf: string; reserveUsd: number | null; volume24h: number | null; stale: boolean; source: "gecko" | "onchain" } | null;
   gap: number | null;
 }
 export interface ChangeView {
@@ -19,7 +20,7 @@ export interface ChangeView {
   /** Block of the matching multiplier log; earlier than `block` for a scheduled change, null when none matched. */
   announcedBlock: string | null;
 }
-export interface TokenSummary {
+export interface TokenSummary extends PriceFields {
   address: string;
   symbol: string;
   name: string;
@@ -75,6 +76,8 @@ export interface Meta {
   sampleWallet: string | null;
   /** Home page latest notices strip (limits.json web.liveStrip, JR4); null hides it. */
   liveStrip?: { count: number; refresh_s: number; retry_s: number } | null;
+  /** limits.json engine.price_stale_after_s: a pool price older than this carries a stale tag. */
+  priceStaleAfterS?: number;
 }
 export interface ChainStats {
   live: boolean;

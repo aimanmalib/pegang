@@ -7,6 +7,7 @@ import type { WalletPosition } from "../engine/position-store.js";
 import type { Hex } from "../engine/types.js";
 import type { LookupResult } from "../wallet/lookup.js";
 import { clientResolver, mintBlocked, type TrustConfig } from "./client.js";
+import { priceStaleAfterS } from "../engine/price-age.js";
 import { priceView } from "../engine/prices.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -124,7 +125,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip, priceStaleAfterS: priceStaleAfterS() };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -133,8 +134,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     return { status: "ok", tokens: row.n };
   });
 
-  app.get("/api/stats", async () => stats(d.db, d.proofNotice, usage?.summary() ?? null, d.sepolia?.() ?? null));
-  app.get("/api/tokens", async () => tokenList(d.db));
+  app.get("/api/stats", async () => stats(d.db, d.proofNotice, usage?.summary() ?? null, d.sepolia?.() ?? null, nowS()));
+  app.get("/api/tokens", async () => tokenList(d.db, nowS()));
   app.get("/api/feed", async () => feed(d.db, d.feedLimit));
 
   app.get<{ Params: { symbol: string } }>("/api/t/:symbol", async (req, reply) => {
@@ -165,7 +166,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     const held = result.value.tokens.map((t) => t.token.toLowerCase());
     const all = symbolMap(d.db);
     const symbols = Object.fromEntries(held.filter((a) => all[a]).map((a) => [a, all[a]]));
-    const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex)]));
+    const prices = Object.fromEntries(held.map((a) => [a, priceView(d.db, a as Hex, nowS())]));
     return { ...result.value, ...(result.stale ?? {}), symbols, prices, pendingTokens: pendingHistory(d.db) };
   };
   app.get("/api/w/:address", wallet);

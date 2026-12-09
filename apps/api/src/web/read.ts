@@ -1,13 +1,14 @@
 // Read models for the web pages (PRD 4.5, 4.8). Pure SQLite reads; every figure carries the block or time it came from.
 import { changesFor, type Db } from "../engine/db.js";
+import { isoOf, priceStaleAfterS } from "../engine/price-age.js";
 import { priceView, type PriceView } from "../engine/prices.js";
 import type { Hex } from "../engine/types.js";
 import { proofNotice, recordedCounts } from "./record.js";
-import type { SepoliaStats, Stats, UsageSummary } from "./stats-types.js";
+import type { PriceFields, SepoliaStats, Stats, UsageSummary } from "./stats-types.js";
 
 export type { Stats };
 
-export interface TokenSummary {
+export interface TokenSummary extends PriceFields {
   address: Hex;
   symbol: string;
   name: string;
@@ -69,7 +70,8 @@ function changes(db: Db, address: Hex): ChangeView[] {
   }));
 }
 
-function summary(db: Db, r: Row, list: ChangeView[]): TokenSummary {
+function summary(db: Db, r: Row, list: ChangeView[], nowS: number): TokenSummary {
+  const price = priceView(db, r.address, nowS);
   return {
     address: r.address,
     symbol: r.symbol,
@@ -79,13 +81,16 @@ function summary(db: Db, r: Row, list: ChangeView[]): TokenSummary {
     readAt: r.read_at,
     distributions: list.filter((c) => c.kind === "distribution").length,
     ratioChanges: list.filter((c) => c.kind === "ratio").length,
-    price: priceView(db, r.address),
+    price,
+    priceAsOf: price.pool?.asOf ?? null,
+    priceStale: price.pool ? price.pool.stale : null,
+    priceSource: price.pool?.source ?? null,
   };
 }
 
-export function tokenList(db: Db): TokenSummary[] {
+export function tokenList(db: Db, nowS: number = Math.floor(Date.now() / 1000)): TokenSummary[] {
   const rows = db.prepare(`${SELECT} ORDER BY t.symbol`).all() as Row[];
-  return rows.map((r) => summary(db, r, changes(db, r.address)));
+  return rows.map((r) => summary(db, r, changes(db, r.address), nowS));
 }
 
 /** Lookup by symbol or 0x address, both case-insensitive; returns null for an unknown token. */
@@ -100,7 +105,7 @@ export function tokenDetail(db: Db, symbolOrAddress: string, nowS: number): Toke
       ? { newMultiplier: r.new_ui_multiplier, effectiveAt }
       : null;
   return {
-    ...summary(db, r, list),
+    ...summary(db, r, list, nowS),
     createdBlock: r.created_block,
     firstMintDate: r.first_mint_date,
     pausedFeatures: r.paused_features,
@@ -148,7 +153,24 @@ export function pendingHistory(db: Db): number {
   return (db.prepare(sql).get() as { n: number }).n;
 }
 
-export function stats(db: Db, proofId?: number | null, usage: UsageSummary | null = null, sepolia: SepoliaStats | null = null): Stats {
+/** Monitored tokens with a pool price, how many of those are no older than the stale limit, and the newest tick (ISO). */
+export function priceFreshness(db: Db, nowS: number, staleAfterS: number = priceStaleAfterS()): Stats["prices"] {
+  const r = db
+    .prepare(
+      `SELECT count(*) AS total, coalesce(sum(CASE WHEN ? - last <= ? THEN 1 ELSE 0 END), 0) AS fresh, max(last) AS newest FROM
+       (SELECT max(p.ts) AS last FROM pool_ticks p JOIN tokens t ON t.address = p.address WHERE t.monitored = 1 GROUP BY p.address)`,
+    )
+    .get(nowS, staleAfterS) as { total: number; fresh: number; newest: number | null };
+  return { total: r.total, fresh: r.fresh, newestAsOf: r.newest === null ? null : isoOf(r.newest), staleAfterS };
+}
+
+export function stats(
+  db: Db,
+  proofId?: number | null,
+  usage: UsageSummary | null = null,
+  sepolia: SepoliaStats | null = null,
+  nowS: number = Math.floor(Date.now() / 1000),
+): Stats {
   const rec = recordedCounts(db);
   const one = <T>(sql: string) => db.prepare(sql).get() as T;
   const kinds = db.prepare("SELECT kind, count(*) AS n FROM multiplier_changes GROUP BY kind").all() as { kind: string; n: number }[];
@@ -164,6 +186,7 @@ export function stats(db: Db, proofId?: number | null, usage: UsageSummary | nul
     noticesOnchain: rec.noticesOnchain,
     noticesSince: rec.noticesSince,
     proof: proofNotice(db, proofId),
+    prices: priceFreshness(db, nowS),
     usage,
     sepolia,
   };

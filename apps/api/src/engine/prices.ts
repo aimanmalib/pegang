@@ -4,6 +4,7 @@
 // rule D11); while paused the `onchainTopN` largest pools are read on chain instead. No key. Every tick has a source.
 import type { Db } from "./db.js";
 import { readPoolPrices, type OnchainPriceConfig } from "./prices-onchain.js";
+import { isoOf, priceStaleAfterS } from "./price-age.js";
 import { planCycle, recordAttempt, topPools, type PoolInfo } from "./prices-rotation.js";
 import type { Hex } from "./types.js";
 
@@ -227,13 +228,17 @@ export interface PriceView {
   token: Hex;
   /** Coinbase reference price and its timestamp (null when the API gives none). */
   nav: { price: number; updatedAt: string | null } | null;
-  /** Latest pool tick; `stale` when the last cycle could not refresh it. */
-  pool: { price: number; ts: number; reserveUsd: number | null; volume24h: number | null; stale: boolean; source: PriceSource } | null;
+  /**
+   * Latest pool tick. `asOf` is the tick time (ISO); `stale` when the last cycle could not refresh prices or, when the
+   * caller passes the current time, the tick is older than limits.json engine.price_stale_after_s.
+   */
+  pool: { price: number; ts: number; asOf: string; reserveUsd: number | null; volume24h: number | null; stale: boolean; source: PriceSource } | null;
   /** pool / nav - 1, only when both exist. */
   gap: number | null;
 }
 
-export function priceView(db: Db, token: Hex): PriceView {
+/** `nowS` (unix seconds) turns on the age check; `staleAfterS` defaults to limits.json. */
+export function priceView(db: Db, token: Hex, nowS?: number, staleAfterS?: number): PriceView {
   const t = token.toLowerCase() as Hex;
   const nav = db.prepare("SELECT nav_price, nav_price_updated_at FROM tokens WHERE address = ?").get(t) as
     | { nav_price: number | null; nav_price_updated_at: string | null }
@@ -249,9 +254,10 @@ export function priceView(db: Db, token: Hex): PriceView {
     ? {
         price: tick.pool_price,
         ts: tick.ts,
+        asOf: isoOf(tick.ts),
         reserveUsd: tick.reserve_usd,
         volume24h: tick.volume_24h,
-        stale: status(db).stale === 1,
+        stale: status(db).stale === 1 || (nowS !== undefined && nowS - tick.ts > (staleAfterS ?? priceStaleAfterS())),
         source: (tick.source === "onchain" ? "onchain" : "gecko") as PriceSource,
       }
     : null;

@@ -3,7 +3,7 @@
 import { useApi } from "../api";
 import { Status } from "../components/Shell";
 import { Ext } from "../components/Source";
-import { dateTime, fromWad, num, pct, shortTime, usd } from "../format";
+import { dateTime, fromWad, num, pct, shortTime, span, usd } from "../format";
 import { fill } from "../i18n";
 import { Link } from "../router";
 import { useExplorer, useUi } from "../ui";
@@ -12,14 +12,28 @@ interface Gap {
   gap: number;
   ts: number;
 }
-interface Report {
+export interface Report {
   date: string;
   weekend: { from: number; to: number };
   tokens: { token: string; symbol: string; ticks: number; gapMax: Gap; gapMin: Gap; reserveUsd: number | null }[];
-  notCovered: string[];
+  /** Version 1 reports list symbols only; version 2 gives each token's reason (ADR 0056). */
+  notCovered: (string | NotCovered)[];
+  coverage?: { maxGapS: number };
   changes: { symbol: string; block: string; before: string; after: string }[];
   notices: { id: number; symbol: string; kind: number }[];
   scheduled: { symbol: string; newMultiplier: string; effectiveAt: string }[];
+}
+interface NotCovered {
+  symbol: string;
+  reason: "no_reference" | "no_pool" | "gap";
+  ticks: number;
+  largestGapS: number;
+}
+/** A Monday with no stored report: why (apps/api weekly/routes.ts). */
+interface NoReport {
+  date: string;
+  report: null;
+  reason: "pending" | "no_readings";
 }
 interface ReportView {
   report: Report;
@@ -72,10 +86,25 @@ export function WeeklyReport({ date }: { date: string }) {
   const { t, lang } = useUi();
   const ex = useExplorer();
   const valid = DATE.test(date);
-  const load = useApi<ReportView>(valid ? `/api/weekly/${date}` : null);
+  const load = useApi<ReportView | NoReport>(valid ? `/api/weekly/${date}` : null);
   const list = useApi<ListItem[]>("/api/weekly");
   if (!valid || load.state === "error") return <Status text={t.weekly.notFound} tone="warn" />;
   if (load.state !== "ok") return <Status text={t.meta.loading} />;
+  if (load.data.report === null) {
+    const none = load.data;
+    return (
+      <>
+        <h1>{fill(t.weekly.pageTitle, { date: none.date })}</h1>
+        <p className="lead">{fill(none.reason === "pending" ? t.weekly.pending : t.weekly.noReadings, { date: none.date })}</p>
+        {list.state === "ok" && list.data.length ? (
+          <>
+            <h2>{t.weekly.archive}</h2>
+            <ReportList items={list.data} />
+          </>
+        ) : null}
+      </>
+    );
+  }
   const { report: r, post, dataHash } = load.data;
   const at = (g: Gap) => fill(t.weekly.gapAt, { time: shortTime(lang, g.ts) });
   const kinds = t.notices.kinds as Record<string, string>;
@@ -85,6 +114,8 @@ export function WeeklyReport({ date }: { date: string }) {
       <p className="lead">{fill(t.weekly.weekend, { from: shortTime(lang, r.weekend.from), to: shortTime(lang, r.weekend.to) })}</p>
 
       <h2>{t.weekly.gapsTitle}</h2>
+      {r.tokens.length === 0 ? <p>{t.weekly.noTokensCovered}</p> : null}
+      {r.tokens.length > 0 ? (
       <div className="table-wrap">
         <table className="ledger">
           <thead>
@@ -117,7 +148,8 @@ export function WeeklyReport({ date }: { date: string }) {
           </tbody>
         </table>
       </div>
-      {r.notCovered.length ? <p className="small muted">{fill(t.weekly.notCovered, { symbols: r.notCovered.join(", ") })}</p> : null}
+      ) : null}
+      <NotCoveredList r={r} />
 
       <h2>{t.weekly.changesTitle}</h2>
       {r.changes.length ? (
@@ -175,6 +207,34 @@ export function WeeklyReport({ date }: { date: string }) {
           <ReportList items={list.data} skip={r.date} />
         </>
       ) : null}
+    </>
+  );
+}
+
+/** Tokens with readings that do not cover the weekend, each with its reason; version 1 reports keep the one-line list. */
+export function NotCoveredList({ r }: { r: Report }) {
+  const { t, lang } = useUi();
+  if (!r.notCovered.length) return null;
+  const detailed = r.notCovered.filter((x): x is NotCovered => typeof x !== "string");
+  if (detailed.length < r.notCovered.length || !r.coverage) {
+    const symbols = r.notCovered.map((x) => (typeof x === "string" ? x : x.symbol)).join(", ");
+    return <p className="small muted">{fill(t.weekly.notCovered, { symbols })}</p>;
+  }
+  const line = (x: NotCovered) => {
+    if (x.reason === "no_reference") return fill(t.weekly.reasonNoReference, { symbol: x.symbol });
+    if (x.reason === "no_pool") return fill(t.weekly.reasonNoPool, { symbol: x.symbol });
+    const { h, m } = span(x.largestGapS);
+    return fill(t.weekly.reasonGap, { symbol: x.symbol, ticks: num(lang, x.ticks), h, m });
+  };
+  return (
+    <>
+      <h3>{t.weekly.notCoveredTitle}</h3>
+      <p className="small">{fill(t.weekly.notCoveredLead, { minutes: Math.round(r.coverage.maxGapS / 60) })}</p>
+      <ul className="small">
+        {detailed.map((x) => (
+          <li key={x.symbol}>{line(x)}</li>
+        ))}
+      </ul>
     </>
   );
 }

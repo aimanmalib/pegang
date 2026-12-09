@@ -42,6 +42,8 @@ export interface Stats {
   noticesSince: string | null;
   /** The notice the home page shows as agent proof (limits.json web.proof_notice_id). */
   proof: ProofNotice | null;
+  /** Pool price freshness over monitored tokens (P16b): with a pool price, no older than staleAfterS, newest tick time. */
+  prices: { total: number; fresh: number; newestAsOf: string | null; staleAfterS: number };
   /** Off chain usage counts (usage/counter.ts, KP28); null when the counter is not wired. Never added to chain counts. */
   usage: UsageSummary | null;
   /** Base Sepolia (testnet) counts from the mirror contracts' logs (sepolia/stats.ts); null when not configured. */
@@ -101,4 +103,11 @@ export interface UsageSummary {
   since: string | null;
   /** How the counts are made (config/i18n/en.json usage.method). */
   method: string;
+}
+
+/** Pool price time (ISO), whether it is older than limits.json engine.price_stale_after_s, and where it came from (P16b). */
+export interface PriceFields {
+  priceAsOf: string | null;
+  priceStale: boolean | null;
+  priceSource: "gecko" | "onchain" | null;
 }

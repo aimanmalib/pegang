@@ -37,7 +37,7 @@ export function registerV1Routes(app: FastifyInstance, d: V1Deps): void {
     if (!r.ok) return reply.code(429).header("retry-after", String(r.retryAfterS)).send({ error: "limited", retryAfterS: r.retryAfterS });
   });
 
-  app.get("/v1/tokens", async () => tokenList(d.db));
+  app.get("/v1/tokens", async () => tokenList(d.db, d.nowS()));
 
   app.get<{ Params: { id: string } }>("/v1/token/:id", async (req, reply) => {
     const t = tokenDetail(d.db, req.params.id, d.nowS());

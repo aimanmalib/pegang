@@ -126,12 +126,12 @@
       "Price": {
         "type": "object",
         "required": ["token", "nav", "pool", "gap"],
-        "description": "Pool price from GeckoTerminal with the time it was read (stale when the last cycle could not refresh it), the Coinbase reference price, and the gap pool / reference - 1",
+        "description": "Pool price with its time (pool.ts unix seconds, pool.asOf ISO) and source (pool.source: gecko or onchain); pool.stale when the last cycle could not refresh it or the tick is older than the stale limit. Also the Coinbase reference price and the gap pool / reference - 1",
         "properties": { "token": { "type": "string" }, "nav": { "type": ["object", "null"] }, "pool": { "type": ["object", "null"] }, "gap": { "type": ["number", "null"] } }
       },
       "TokenSummary": {
         "type": "object",
-        "required": ["address", "symbol", "name", "multiplier", "readBlock", "readAt", "distributions", "ratioChanges", "price"],
+        "required": ["address", "symbol", "name", "multiplier", "readBlock", "readAt", "distributions", "ratioChanges", "price", "priceAsOf", "priceStale", "priceSource"],
         "properties": {
           "address": { "type": "string" },
           "symbol": { "type": "string" },
@@ -141,7 +141,10 @@
           "readAt": { "type": ["string", "null"] },
           "distributions": { "type": "integer" },
           "ratioChanges": { "type": "integer" },
-          "price": { "$ref": "#/components/schemas/Price" }
+          "price": { "$ref": "#/components/schemas/Price" },
+          "priceAsOf": { "type": ["string", "null"], "description": "ISO time of the pool price (price.pool.asOf); null when the token has no pool price" },
+          "priceStale": { "type": ["boolean", "null"], "description": "True when the pool price is older than the stale limit or the last price cycle failed; null with no pool price" },
+          "priceSource": { "type": ["string", "null"], "enum": ["gecko", "onchain", null], "description": "gecko = GeckoTerminal API, onchain = read from the pool contract on Base" }
         }
       },
       "Change": {

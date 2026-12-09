@@ -9,7 +9,7 @@ import { upsertTokens, type Db } from "../../src/engine/db.js";
 import { pollPrices } from "../../src/engine/prices.js";
 import type { Hex } from "../../src/engine/types.js";
 import { insertNotice, noticeById, tokensNow } from "../../src/agent/store.js";
-import { buildWeekly, covers, mondayOf, type WeeklyLimits } from "../../src/weekly/report.js";
+import { buildWeekly, covers, largestGap, mondayOf, type WeeklyLimits } from "../../src/weekly/report.js";
 import { weeklyCycle } from "../../src/weekly/schedule.js";
 import { openWeeklyTable, weeklyByDate } from "../../src/weekly/store.js";
 import { registerWeeklyRoutes, weeklyPost, type WeeklyText } from "../../src/weekly/routes.js";
@@ -69,18 +69,35 @@ describe("weekly windows", () => {
     expect(covers([10, 25, 30], 0, 40, 10)).toBe(false);
     expect(covers([11, 20], 0, 30, 10)).toBe(false);
     expect(covers([], 0, 1, 10)).toBe(false);
+    expect(largestGap([10, 25, 30], 0, 40)).toBe(15);
+    expect(largestGap([11, 20], 0, 30)).toBe(11);
+    expect(largestGap([], 0, 30)).toBe(30);
   });
 });
 
 describe("weekly report on recorded ticks", () => {
-  it("the agent's first night (Sunday 20:50 UTC on) does not cover the 16 Nov weekend, so no report is built", () => {
+  it("the agent's first night (Sunday 20:50 UTC on) does not cover the 16 Nov weekend: the report lists every token as not covered, with no notice", () => {
     const d = db();
     loadRecorded(d);
     const r = buildWeekly(d, tokensNow(d), MON_16, L);
     expect(r.tokens).toEqual([]);
-    expect(r.notCovered).toEqual(REC.tokens.map((t) => t.symbol).sort());
-    expect(weeklyCycle(d, L, new Date((MON_16 + 13 * 3600) * 1000), false).outcome).toBe("not_covered");
-    expect(weeklyByDate(d, "2026-11-16")).toBeNull();
+    expect(r.coverage).toEqual({ maxGapS: L.coverage_max_gap_s });
+    expect(r.notCovered.map((t) => t.symbol)).toEqual(REC.tokens.map((t) => t.symbol).sort());
+    const from = MON_16 + L.weekend_from_h * 3600;
+    for (const t of r.notCovered) {
+      const mine = REC.ticks.filter((x) => x[0] === t.token && x[1] >= from && x[1] <= MON_16).map((x) => x[1]).sort((a, b) => a - b);
+      expect(t).toMatchObject({ reason: "gap", ticks: mine.length, largestGapS: largestGap(mine, from, MON_16) });
+      expect(t.largestGapS).toBeGreaterThan(L.coverage_max_gap_s);
+    }
+    expect(weeklyCycle(d, L, new Date((MON_16 + 13 * 3600) * 1000), true)).toEqual({ outcome: "built", date: "2026-11-16", noticeId: null });
+    expect(weeklyByDate(d, "2026-11-16")).not.toBeNull();
+  });
+
+  it("a weekend with no readings at all builds nothing", () => {
+    const d = db();
+    loadRecorded(d);
+    expect(weeklyCycle(d, L, new Date((MON_16 - 7 * 86_400 + 13 * 3600) * 1000), true).outcome).toBe("not_covered");
+    expect(weeklyByDate(d, "2026-11-09")).toBeNull();
   });
 
   it("over the recorded span: the real 65 minute hole fails a 30 minute rule; with a wider rule the gaps match a brute force", () => {
@@ -117,7 +134,7 @@ describe("weekly report on a full synthetic weekend", () => {
     expect(r.tokens).toHaveLength(1);
     const from = MON_23 - 51 * 3600;
     expect(r.tokens[0]).toMatchObject({ symbol: "NVDAc", ticks: 103, gapMax: { gap: 0.03, ts: from + 10 * 1800 }, gapMin: { gap: -0.02, ts: from + 40 * 1800 }, reserveUsd: 1000 });
-    expect(r.notCovered).toEqual(["AAPLc"]);
+    expect(r.notCovered).toEqual([{ token: B, symbol: "AAPLc", reason: "gap", ticks: 98, largestGapS: 3 * 3600 }]);
     expect(r.changes.map((c) => c.block)).toEqual(["1"]);
     expect(r.notices.map((n) => n.symbol)).toEqual(["NVDAc"]);
     expect(r.scheduled).toEqual([{ token: A, symbol: "NVDAc", newMultiplier: (2n * 10n ** 18n).toString(), effectiveAt: String(MON_23 + 2 * 86_400) }]);
@@ -161,7 +178,8 @@ describe("weekly routes and post draft", () => {
     synthetic(d);
     weeklyCycle(d, L, new Date((MON_23 + 13 * 3600) * 1000), false);
     const a = Fastify();
-    registerWeeklyRoutes(a, { db: d, limit: 12, publicUrl: "https://example.test", text: { en: text("en"), ms: text("ms") } });
+    const nowS = () => MON_23 + 7 * 86_400 + 12 * 3600; // Monday 30 Nov, before the run hour
+    registerWeeklyRoutes(a, { db: d, limit: 12, publicUrl: "https://example.test", text: { en: text("en"), ms: text("ms") }, runHourUtc: L.run_hour_utc, nowS });
     a.setNotFoundHandler((_req, reply) => reply.code(404).send("spa"));
     return a;
   }
@@ -175,6 +193,11 @@ describe("weekly routes and post draft", () => {
     expect((await a.inject("/weekly/2026-11-30.json")).statusCode).toBe(404);
     expect((await a.inject("/api/weekly")).json()).toEqual([{ date: "2026-11-23", dataHash: r.headers["x-data-hash"] }]);
     expect((await a.inject("/api/weekly/x")).statusCode).toBe(404);
+    // A Monday without a report answers 200 with the reason; a later Monday or another weekday stays 404.
+    expect((await a.inject("/api/weekly/2026-11-16")).json()).toEqual({ date: "2026-11-16", report: null, reason: "no_readings" });
+    expect((await a.inject("/api/weekly/2026-11-30")).json()).toEqual({ date: "2026-11-30", report: null, reason: "pending" });
+    expect((await a.inject("/api/weekly/2026-12-07")).statusCode).toBe(404);
+    expect((await a.inject("/api/weekly/2026-11-24")).statusCode).toBe(404);
     const v = (await a.inject("/api/weekly/2026-11-23")).json() as { document: string; post: { en: string; ms: string } };
     expect(v.document).toBe("https://example.test/weekly/2026-11-23.json");
     expect(v.post.en).toContain("NVDAc");
@@ -188,8 +211,10 @@ describe("weekly routes and post draft", () => {
     const base = { gapMax: { gap: -0.123456, ts: 0 }, gapMin: { gap: -0.999999, ts: 0 }, ticks: 1, reserveUsd: 1, volume24h: 1, token: A };
     const r = { date: "2026-11-23", tokens: [{ ...base, symbol: "GOOGLc" }] } as unknown as Parameters<typeof weeklyPost>[0];
     const quiet = { ...r, tokens: [{ ...base, symbol: "GOOGLc", gapMax: { gap: 0, ts: 0 }, gapMin: { gap: 0, ts: 0 } }] } as typeof r;
+    const none = { ...r, tokens: [], notCovered: Array.from({ length: 236 }, () => ({})) } as unknown as typeof r;
     for (const l of ["en", "ms"] as const) {
-      for (const p of [weeklyPost(r, text(l), url), weeklyPost(quiet, text(l), url)]) {
+      expect(weeklyPost(none, text(l), url)).toContain("236");
+      for (const p of [weeklyPost(r, text(l), url), weeklyPost(quiet, text(l), url), weeklyPost(none, text(l), url)]) {
         expect(p.length).toBeLessThanOrEqual(280);
         expect(p).not.toMatch(/\{\w+\}/);
       }
@@ -203,7 +228,7 @@ describe("preview seed", () => {
     const d = db();
     for (const t of REC.tokens) readToken(d, t.address, t.symbol, 100n, 10n ** 18n);
     seedWeekly(d, REC);
-    const r = JSON.parse(weeklyByDate(d, "2026-11-16")!.body) as { tokens: { symbol: string }[]; notCovered: string[] };
+    const r = JSON.parse(weeklyByDate(d, "2026-11-16")!.body) as { tokens: { symbol: string }[]; notCovered: unknown[] };
     expect(r.tokens.map((t) => t.symbol)).toEqual(["CRCLc", "TSLAc"]);
     expect(r.notCovered).toEqual([]);
   });

@@ -56,6 +56,7 @@ const stats = (over: Partial<Stats> = {}): Stats => ({
   noticesOnchain: 3,
   noticesSince: "2026-11-16T00:00:00Z",
   proof: null,
+  prices: { total: 0, fresh: 0, newestAsOf: null, staleAfterS: 3600 },
   usage: null,
   sepolia,
   ...over,
@@ -101,6 +102,19 @@ describe("home number strip (TM3, KP24)", () => {
       expect(test).toContain('<span class="fig-value">3</span>');
       expect(test).toContain(`href="${sepolia.contracts.pass.url}"`);
       expect(test).toContain(`href="${sepolia.contracts.agent.url}"`);
+    }
+  });
+
+  it("shows pool price freshness (fresh of total, minutes from the stale limit, as of the newest tick) only when there are pool prices", () => {
+    for (const lang of ["en", "ms"] as const) {
+      const t = messages(lang);
+      const at = "2026-12-09T22:40:00.000Z";
+      const html = render(lang, meta(), createElement(HomeFacts, { s: stats({ prices: { total: 75, fresh: 62, newestAsOf: at, staleAfterS: 5400 } }) }));
+      const [main] = html.split('class="fact-net fact-net-test"');
+      expect(main).toContain(t.home.factPricesValue.replace("{fresh}", "62").replace("{total}", "75"));
+      expect(main).toContain(t.home.factPrices.replace("{minutes}", "90"));
+      expect(main).toContain('class="as-of');
+      expect(render(lang, meta(), createElement(HomeFacts, { s: stats() }))).not.toContain(t.home.factPrices.replace("{minutes}", "60"));
     }
   });
 

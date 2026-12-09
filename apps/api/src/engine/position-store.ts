@@ -101,7 +101,7 @@ export async function walletPosition(
           }),
       );
       const rawBefore = new Map<bigint, bigint>(reads.filter((r): r is readonly [bigint, bigint] => r !== null));
-      return tokenPosition({ ...s, multiplier: s.multiplier as bigint, changes, rawBefore, price: priceView(db, s.token) }, nowS);
+      return tokenPosition({ ...s, multiplier: s.multiplier as bigint, changes, rawBefore, price: priceView(db, s.token, nowS) }, nowS);
     }),
   );
   return { wallet: wallet.toLowerCase() as Hex, block: head.toString(), tokens: out, noteKey: "position.notCounted" };

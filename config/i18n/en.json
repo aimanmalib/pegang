@@ -76,7 +76,8 @@
     "notLive": "The Holder Pass contract and the onchain notices are not deployed yet.",
     "agent": "Pegang agent record, notices since {date}",
     "agentOnchain": "Posted on chain so far: {n}",
-    "noticeTimes": "Times stored with notice {id}; the gap is computed from them"
+    "noticeTimes": "Times stored with notice {id}; the gap is computed from them",
+    "poolOnchain": "Read from the pool contract on Base"
   },
   "home": {
     "title": "Pegang: the agent for people who already hold",
@@ -148,7 +149,9 @@
       "connectA": "No. Paste any public address on Base. The wallet page only reads public chain data.",
       "apiQ": "Can an agent or app use the same data?",
       "apiA": "Yes. The same read-only data is available as JSON under /v1, open to any origin, with an OpenAPI file and an agent skill on the API page."
-    }
+    },
+    "factPrices": "Pool prices under {minutes} minutes old",
+    "factPricesValue": "{fresh} of {total}"
   },
   "wallet": {
     "title": "Wallet {address}",
@@ -596,7 +599,16 @@
     "post": "Pegang weekend report {date}: {count} tokens covered. {widest} Facts from recorded data, not advice. {url}",
     "postToken": "Pool gap for {symbol} ranged from {min} to {max} against the reference price.",
     "postQuiet": "Pegang weekend report {date}: {count} tokens covered, pools stayed at the reference price. Facts from recorded data, not advice. {url}",
-    "link": "Weekly reports"
+    "link": "Weekly reports",
+    "postNone": "Pegang weekend report {date}: no token had readings for the whole weekend, so no gap is reported. {missing} tokens are listed with the hole in their readings. {url}",
+    "notCoveredTitle": "Tokens without full weekend readings",
+    "notCoveredLead": "A token counts only when its readings leave no hole longer than {minutes} minutes. These had readings but not enough:",
+    "reasonGap": "{symbol}: {ticks} readings, longest hole {h} h {m} min",
+    "reasonNoReference": "{symbol}: no reference price in the weekend",
+    "reasonNoPool": "{symbol}: no pool price in the weekend",
+    "noTokensCovered": "No token had readings for the whole weekend, so this report has no gap figures.",
+    "pending": "The report for {date} is built on that Monday at 13:00 UTC.",
+    "noReadings": "There is no report for {date}: Pegang recorded no prices that weekend."
   },
   "askPage": {
     "title": "Ask Pegang",
@@ -646,5 +658,9 @@
     "day": "Day {day}",
     "submission": "Submission post",
     "none": "No post is published yet."
+  },
+  "price": {
+    "asOf": "as of {time}",
+    "old": "Older than {minutes} minutes"
   }
 }

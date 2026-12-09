@@ -3,6 +3,7 @@ import type { Hex } from "viem";
 import { useApi, type FeedItem, type TokenDetail } from "../api";
 import { Status } from "../components/Shell";
 import { Ext, Figure } from "../components/Source";
+import { AsOf } from "../components/AsOf";
 import { fill } from "../i18n";
 import { date, dateTime, fromWad, pct, short, usd } from "../format";
 import { Link } from "../router";
@@ -48,7 +49,7 @@ function TokenBody({ d }: { d: TokenDetail }) {
   const contract = <Ext href={ex.token(d.address)}>{fill(t.source.contract, { address: short(d.address) })}</Ext>;
   const read = d.readAt ? fill(t.source.read, { time: dateTime(lang, d.readAt) }) : null;
   const p = d.price;
-  const poolLines = [t.source.gecko, p.pool ? fill(t.source.read, { time: dateTime(lang, p.pool.ts) }) : null, p.pool?.stale ? t.position.priceStale : null];
+  const poolLines = [p.pool?.source === "onchain" ? t.source.poolOnchain : t.source.gecko, p.pool ? fill(t.source.read, { time: dateTime(lang, p.pool.ts) }) : null, p.pool?.stale ? t.position.priceStale : null];
   const navLines = [t.source.coinbase, p.nav?.updatedAt ? fill(t.source.read, { time: dateTime(lang, p.nav.updatedAt) }) : null];
   const dash = <span className="muted">{t.wallet.noPrice}</span>;
   return (
@@ -61,10 +62,12 @@ function TokenBody({ d }: { d: TokenDetail }) {
           <span className="fact-label">{t.token.multiplier}</span>
         </div>
         <div className="fact">
+          {p.nav?.updatedAt ? <AsOf at={p.nav.updatedAt} /> : null}
           <Figure value={p.nav ? usd(lang, p.nav.price) : dash} lines={navLines} />
           <span className="fact-label">{t.token.reference}</span>
         </div>
         <div className="fact">
+          {p.pool ? <AsOf at={p.pool.ts} stale={p.pool.stale} /> : null}
           <Figure value={p.pool ? usd(lang, p.pool.price) : dash} lines={poolLines} />
           <span className="fact-label">{t.token.pool}</span>
         </div>

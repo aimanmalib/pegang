@@ -5,7 +5,8 @@ import type { Db } from "../engine/db.js";
 import type { Hex } from "../engine/types.js";
 import { scheduledOf, type TokenNow } from "../agent/detect.js";
 
-export const WEEKLY_VERSION = "1";
+/** 2: notCovered lists each token with its readings and largest hole, and the report states its coverage limit. */
+export const WEEKLY_VERSION = "2";
 
 export interface WeeklyLimits {
   /** Hours from Monday 00:00 UTC to the weekend start (negative = the Friday before). */
@@ -37,15 +38,30 @@ export interface WeeklyToken {
   volume24h: number | null;
 }
 
+/** Why a token with readings in the weekend is not in `tokens`. */
+export type NotCoveredReason = "no_reference" | "no_pool" | "gap";
+
+export interface NotCoveredToken {
+  token: Hex;
+  symbol: string;
+  reason: NotCoveredReason;
+  /** Readings that had both a pool and a reference price. */
+  ticks: number;
+  /** Widest hole between those readings or at either weekend edge, seconds. */
+  largestGapS: number;
+}
+
 export interface WeeklyReport {
   version: string;
   /** Monday of the report, YYYY-MM-DD. */
   date: string;
   weekend: { from: number; to: number };
   week: { from: number; to: number };
+  /** A token counts only when its readings leave no hole wider than maxGapS (limits.json weekly.coverage_max_gap_s). */
+  coverage: { maxGapS: number };
   tokens: WeeklyToken[];
-  /** Tokens with a reference price whose ticks do not cover the weekend. */
-  notCovered: string[];
+  /** Tokens with a pool or reference reading in the weekend whose readings do not cover it, with the reason. */
+  notCovered: NotCoveredToken[];
   changes: { token: Hex; symbol: string; block: string; timestamp: number; kind: string; before: string; after: string }[];
   notices: { id: number; token: Hex; symbol: string; kind: number }[];
   scheduled: { token: Hex; symbol: string; newMultiplier: string; effectiveAt: string }[];
@@ -81,6 +97,17 @@ export function covers(ts: number[], from: number, to: number, maxGap: number): 
   return to - prev <= maxGap;
 }
 
+/** Widest hole between the sorted readings `ts`, counting both edges of [from, to]. */
+export function largestGap(ts: number[], from: number, to: number): number {
+  let prev = from;
+  let widest = 0;
+  for (const t of ts) {
+    widest = Math.max(widest, t - prev);
+    prev = t;
+  }
+  return Math.max(widest, to - prev);
+}
+
 interface Tick {
   ts: number;
   pool_price: number;
@@ -89,7 +116,7 @@ interface Tick {
   volume_24h: number | null;
 }
 
-function tokenWeekend(db: Db, token: Hex, symbol: string, from: number, to: number, maxGap: number): WeeklyToken | null {
+function tokenWeekend(db: Db, token: Hex, symbol: string, from: number, to: number, maxGap: number): WeeklyToken | NotCoveredToken {
   const ticks = db
     .prepare(
       `SELECT p.ts, p.pool_price, n.nav_price, p.reserve_usd, p.volume_24h FROM pool_ticks p
@@ -97,7 +124,13 @@ function tokenWeekend(db: Db, token: Hex, symbol: string, from: number, to: numb
        WHERE p.address = ? AND p.ts >= ? AND p.ts <= ? ORDER BY p.ts`,
     )
     .all(token, from, to) as Tick[];
-  if (!covers(ticks.map((t) => t.ts), from, to, maxGap)) return null;
+  const ts = ticks.map((t) => t.ts);
+  if (!covers(ts, from, to, maxGap)) {
+    const has = (table: "nav_ticks" | "pool_ticks") =>
+      db.prepare(`SELECT 1 FROM ${table} WHERE address = ? AND ts >= ? AND ts <= ? LIMIT 1`).get(token, from, to) !== undefined;
+    const reason: NotCoveredReason = !has("nav_ticks") ? "no_reference" : !has("pool_ticks") ? "no_pool" : "gap";
+    return { token, symbol, reason, ticks: ticks.length, largestGapS: largestGap(ts, from, to) };
+  }
   const points = ticks.map((t) => ({ gap: round6(t.pool_price / t.nav_price - 1), ts: t.ts }));
   const pick = (better: (a: GapPoint, b: GapPoint) => boolean) => points.reduce((m, p) => (better(p, m) ? p : m));
   const last = ticks[ticks.length - 1]!;
@@ -115,19 +148,19 @@ function tokenWeekend(db: Db, token: Hex, symbol: string, from: number, to: numb
 /** Builds the report for the Monday `monday` from the engine tables and the current token readings. */
 export function buildWeekly(db: Db, tokens: TokenNow[], monday: number, l: WeeklyLimits): WeeklyReport {
   const { weekend, week } = windows(monday, l);
-  const withNav = db
-    .prepare("SELECT DISTINCT address FROM nav_ticks WHERE ts >= ? AND ts <= ?")
-    .all(weekend.from, weekend.to)
+  const withReadings = db
+    .prepare("SELECT address FROM nav_ticks WHERE ts >= ? AND ts <= ? UNION SELECT address FROM pool_ticks WHERE ts >= ? AND ts <= ?")
+    .all(weekend.from, weekend.to, weekend.from, weekend.to)
     .map((r) => (r as { address: Hex }).address);
   const symbols = new Map(tokens.map((t) => [t.token.toLowerCase(), t.symbol]));
   const covered: WeeklyToken[] = [];
-  const notCovered: string[] = [];
-  for (const a of withNav) {
+  const notCovered: NotCoveredToken[] = [];
+  for (const a of withReadings) {
     const symbol = symbols.get(a);
     if (!symbol) continue;
     const t = tokenWeekend(db, a, symbol, weekend.from, weekend.to, l.coverage_max_gap_s);
-    if (t) covered.push(t);
-    else notCovered.push(symbol);
+    if ("reason" in t) notCovered.push(t);
+    else covered.push(t);
   }
   const changes = (
     db
@@ -150,8 +183,9 @@ export function buildWeekly(db: Db, tokens: TokenNow[], monday: number, l: Weekl
     date: isoDate(monday),
     weekend,
     week,
+    coverage: { maxGapS: l.coverage_max_gap_s },
     tokens: covered.sort(bySymbol),
-    notCovered: notCovered.sort(),
+    notCovered: notCovered.sort(bySymbol),
     changes,
     notices,
     scheduled: scheduled.sort(bySymbol),

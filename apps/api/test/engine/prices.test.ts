@@ -62,6 +62,15 @@ describe("GeckoTerminal multi", () => {
     expect(priceView(db, t).pool).toMatchObject({ price: 13, stale: false });
   });
 
+  it("an old tick is stale once the caller passes the time, and carries its ISO time", async () => {
+    const db = openDb(":memory:");
+    const t = addr(3);
+    await pollPrices(db, gecko(() => 200, 12).get, api, [t], l, 100);
+    expect(priceView(db, t).pool).toMatchObject({ asOf: "1970-01-01T00:01:40.000Z", stale: false, source: "gecko" });
+    expect(priceView(db, t, 100 + 3600, 3600).pool?.stale).toBe(false);
+    expect(priceView(db, t, 100 + 3601, 3600).pool?.stale).toBe(true);
+  });
+
   it("gap = pool / reference - 1 only when the reference exists", async () => {
     const db = openDb(":memory:");
     const t = addr(2);
