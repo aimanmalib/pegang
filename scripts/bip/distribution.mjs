@@ -61,13 +61,15 @@ export function telegram({ live = false }, { bip, dist, base } = settings()) {
   return { communities: t.communities, text: t.text, length: t.text.length, ready: errors.length === 0, errors };
 }
 
-/** Whether a candidate post is on topic. A monitored symbol (whole word, from the engine) wins, earliest in the text, so the
- *  reply can link that exact token page; otherwise a match phrase. */
+/** Whether a candidate post is on topic (KP31). A symbol counts only when it is in match.eligibleSymbols AND the engine monitors
+ *  it (whole word); the earliest wins so the reply can link that exact token page. Otherwise one of match.phrases (multiplier or
+ *  dividend). A post that only says tokenized stocks in general is off topic. */
 export function matchPost(text, { dist } = settings(), symbols = []) {
   const s = String(text);
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const eligible = new Set(dist.match.eligibleSymbols ?? []);
   let best = null;
-  for (const sym of symbols) {
+  for (const sym of symbols.filter((x) => eligible.has(x))) {
     const m = new RegExp(`(^|[^\\w$])\\$?${esc(sym)}(?![\\w])`).exec(s);
     if (m && (!best || m.index < best.index)) best = { index: m.index, symbol: sym };
   }

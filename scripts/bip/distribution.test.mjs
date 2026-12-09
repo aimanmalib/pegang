@@ -20,9 +20,10 @@ test('distribution block has the agreed shape', () => {
   assert.ok(dist.replyTemplates.length >= 1 && dist.replyTemplates.length <= 3);
   assert.ok(dist.replyTemplates.filter((t) => !t.needsLive).length >= 2, 'two templates usable before the pass is live');
   assert.ok(dist.excludeAuthors.includes('aimanmalib_'));
-  for (const p of ['tokenized stock', 'xStock', 'stock token']) assert.ok(dist.match.phrases.includes(p), p);
+  assert.deepEqual([...dist.match.phrases].sort(), ['dividend', 'multiplier'], 'KP31: only multiplier or dividend as phrases');
+  assert.deepEqual([...dist.match.eligibleSymbols].sort(), ['NVDAc', 'SNDKc'], 'KP31 names NVDAc and SNDKc');
   assert.equal(typeof dist.match.symbolsFrom, 'string', 'symbols are read from the engine at run time');
-  assert.ok(!('symbols' in dist.match), 'no symbol list in config');
+  assert.ok(!('symbols' in dist.match), 'no monitored symbol list in config; eligibleSymbols only narrows it');
   for (const c of dist.telegram.communities) assert.ok(readJson('config/bip.json').communities[c], c);
 });
 
@@ -72,9 +73,15 @@ test('a symbol that is not a plain token symbol is refused; unknown template is 
   assert.equal(reply({ id: 'nope' }, cfg).ready, false);
 });
 
-test('topic match: phrases and whole-word symbols from the engine list', () => {
-  assert.equal(matchPost('My tokenized stock bag on Base', cfg).match, true);
+test('topic match (KP31): NVDAc or SNDKc when monitored, or multiplier or dividend; general tokenized stock talk is off topic', () => {
+  for (const t of ['My tokenized stock bag on Base', 'my tokenized stock list', 'xStock and stock token board', 'called the open for 13 tokenized stocks'])
+    assert.equal(matchPost(t, cfg, ['NVDAc', 'AAPLc']).match, false, t);
+  assert.deepEqual(matchPost('the multiplier moved', cfg), { match: true, by: 'phrase', phrase: 'multiplier' });
+  assert.equal(matchPost('Dividends on tokenized stocks', cfg).phrase, 'dividend');
   assert.deepEqual(matchPost('watching $NVDAc today', cfg, ['NVDAc', 'AAPLc']), { match: true, by: 'symbol', symbol: 'NVDAc' });
+  assert.deepEqual(matchPost('AAPLc then SNDKc', cfg, ['AAPLc', 'SNDKc']), { match: true, by: 'symbol', symbol: 'SNDKc' }, 'AAPLc is not eligible');
+  assert.equal(matchPost('AAPLc +0.2% vs NAV', cfg, ['AAPLc']).match, false, 'a monitored but not eligible symbol alone');
+  assert.equal(matchPost('SNDKc note', cfg, ['NVDAc']).match, false, 'eligible but not monitored');
   assert.equal(matchPost('NVDAcx is not a symbol', cfg, ['NVDAc']).match, false);
   assert.equal(matchPost('gm builders', cfg, ['NVDAc']).match, false);
 });
@@ -92,6 +99,7 @@ test('selection: on topic, newest first, one per author, within age, never exclu
     post('alpha', 'Gap today: NVDAc +0.2% vs NAV', 1),
     post('alpha', 'SNDKc again', 2),
     post('beta', 'my tokenized stock list', 3),
+    post('theta', 'the multiplier on these tokens', 3.5),
     post('gamma', 'gm builders', 4),
     post('delta', 'SNDKc multiplier note', 100),
     post('aimanmalib_', 'NVDAc', 1.5),
@@ -100,13 +108,14 @@ test('selection: on topic, newest first, one per author, within age, never exclu
     post('zeta', 'NVDAc airdrop soon', 7),
   ];
   const { picked, skipped } = selectReplies(c, { now: NOW, symbols: SYMBOLS, seenAuthors: ['Seen1'], live: true }, cfg);
-  assert.deepEqual(picked.map((p) => p.author), ['alpha', 'beta']);
+  assert.deepEqual(picked.map((p) => p.author), ['alpha', 'theta']);
   assert.equal(picked[0].symbol, 'NVDAc');
   assert.match(picked[0].text, /\/t\/NVDAc\b|pegang\.sasateguh\.com$/);
   assert.equal(picked[1].template, 'wallet', 'a phrase-only post gets the template without a symbol');
   const why = Object.fromEntries(skipped.map((s) => [s.url.split('/')[3] + s.url.slice(-4), s.reason]));
   assert.ok(Object.values(why).includes('author already has a reply'));
   assert.ok(Object.values(why).includes('off topic'));
+  assert.equal(skipped.find((s) => s.url.includes('/beta/')).reason, 'off topic', 'general tokenized stock talk is not picked');
   assert.ok(Object.values(why).includes('older than maxAgeHours'));
   assert.ok(Object.values(why).includes('excluded author'));
   assert.ok(Object.values(why).some((r) => r.startsWith('excluded topic')), 'trading talk');
@@ -115,10 +124,10 @@ test('selection: on topic, newest first, one per author, within age, never exclu
 });
 
 test('selection: earliest monitored symbol is linked, the daily limit holds and needsLive waits for live', () => {
-  const many = Array.from({ length: dist.repliesPerDay + 3 }, (_, i) => post(`u${i}`, `AAPLc then NVDAc ${i}`, i + 1));
+  const many = Array.from({ length: dist.repliesPerDay + 3 }, (_, i) => post(`u${i}`, `AAPLc then SNDKc then NVDAc ${i}`, i + 1));
   const live = selectReplies(many, { now: NOW, symbols: SYMBOLS, live: true }, cfg);
   assert.equal(live.picked.length, dist.repliesPerDay);
-  assert.ok(live.picked.every((p) => p.symbol === null || p.symbol === 'AAPLc'));
+  assert.ok(live.picked.every((p) => p.symbol === null || p.symbol === 'SNDKc'), 'earliest eligible symbol, AAPLc skipped');
   assert.ok(live.skipped.some((s) => s.reason === 'daily limit reached'));
   assert.ok(live.picked.some((p) => dist.replyTemplates.find((t) => t.id === p.template).needsLive), 'templates rotate');
   const held = selectReplies(many, { now: NOW, symbols: SYMBOLS, live: false }, cfg);
