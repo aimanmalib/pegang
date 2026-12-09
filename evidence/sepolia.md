@@ -38,6 +38,16 @@ together with the two Base mainnet project wallets.
 
 Explorer: https://base-sepolia.blockscout.com/address/0x167824453d13170eAE2A8cB0fD74f8E7Af8E5371
 
+## Project test funding check, 9 Dec 2026 (UTC)
+
+Plan item P20t allowed at most two testnet transfers from the deployer above to the gas wallets of two
+other test projects, only when a receiving wallet held under 0.002 ETH. Read on Base Sepolia block
+69569534 (17:02 UTC, `cast balance` on https://sepolia.base.org, chain id 84532 checked first): both
+receiving wallets already held more than 0.039 ETH, so no transfer was sent. Deployer balance at the
+same read: 32608183403810533 wei (0.0326 ETH). Had a transfer been sent it would be project test
+funding, not usage, and it would not appear in any count (`scripts/chain/audit-sepolia.mjs` reads
+only the events of the Pegang agent and pass contracts and excludes project wallets).
+
 ## Mirror contracts, 7 Dec 2026 (UTC)
 
 Deployed by `scripts/chain/deploy-sepolia.mjs` from the deployer above (ADR 0035). Every transaction below is project setup:
