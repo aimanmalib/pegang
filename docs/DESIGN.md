@@ -26,6 +26,13 @@ Direction is locked by PRD 4.11: a modern stock certificate. Calm and exact, nev
 | `--serif` `--sans` `--mono` | Source Serif 4, IBM Plex Sans, IBM Plex Mono; all self-hosted from `@fontsource` packages |
 | `--space-1..6`, `--radius` | spacing scale and the single corner radius |
 
+## Night ledger (dark theme)
+
+The same certificate printed on dark stock: warm near-black paper, cream ink, a lighter green. Set by `data-theme="dark"` on
+`<html>` (saved choice, else the device setting; header switch beside the language button). Tokens: the
+`:root[data-theme="dark"]` block in `tokens.css` sets every colour token; `--card` is raised paper (fields, certificate face),
+`--device` / `--device-edge` keep the drawn phone dark in both themes. Every text pair holds AA (ADR 0063).
+
 ## Layout
 
 - Header: wordmark, language switch (EN / BM), compact nav. No glass effect; solid paper. Scroll lock, if ever needed, goes on `html`.

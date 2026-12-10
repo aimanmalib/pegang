@@ -11,6 +11,7 @@ Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
 PEGANG_PAGES=home,wallet,ask limits the run to those page keys (a quick deploy check).
+PEGANG_SCHEME=dark runs the same checks with the device colour scheme set to dark.
 """
 import json
 import os
@@ -27,6 +28,9 @@ WALLET = "0x8e740d5fa742b763cd82159894b9919ed57e4f70"
 PAGES = [("home", "/"), ("weekly", "/weekly/2026-11-16"), ("wallet", f"/w/{WALLET}"), ("token", "/t/NVDAc"), ("club", "/c/NVDAc"), ("tokens", "/tokens"), ("feed", "/feed"), ("notice", "/n/1"), ("stats", "/stats"), ("about", "/about"), ("docs", "/docs"), ("bankr", "/bankr"), ("ask", "/ask"), ("inbox", "/inbox"), ("pass", "/pass"), ("passpage", f"/p/{WALLET}")]
 # On a deploy also /t/SNDKc: its 1 -> 8 change took effect blocks after the log that announced it (P17, ADR 0054).
 LIVE_EXTRA = [("tokensched", "/t/SNDKc")]
+# PEGANG_SCHEME=dark runs every page with the device set to dark (J4f): the page must follow it, and shots end in -dark.
+SCHEME = "dark" if os.environ.get("PEGANG_SCHEME") == "dark" else "light"
+DARK = "-dark" if SCHEME == "dark" else ""
 SHOT = {"home", "wallet", "token", "tokensched", "club", "feed", "notice", "docs", "bankr", "weekly", "ask", "pass", "stats"}
 
 CONTRAST_JS = """
@@ -170,7 +174,7 @@ def main(out: Path) -> int:
             for name, engine, ctx_opts in runs:
                 browser = engine.launch()
                 for lang in ("en", "ms"):
-                    ctx = browser.new_context(**ctx_opts)
+                    ctx = browser.new_context(**ctx_opts, color_scheme=SCHEME)
                     page = ctx.new_page()
                     errors: list[str] = []
                     page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
@@ -183,6 +187,8 @@ def main(out: Path) -> int:
                         tag = f"{name}/{lang}{path}"
                         if page.evaluate("document.documentElement.lang") != lang:
                             failures.append(f"{tag}: html lang not {lang}")
+                        if page.evaluate("document.documentElement.dataset.theme") != SCHEME:
+                            failures.append(f"{tag}: html data-theme not {SCHEME} (J4f)")
                         over = page.evaluate(OVERFLOW_JS)
                         if over > 0:
                             failures.append(f"{tag}: horizontal overflow {over}px {page.evaluate(CULPRIT_JS)}")
@@ -209,7 +215,7 @@ def main(out: Path) -> int:
                         if bad:
                             failures.append(f"{tag}: contrast {bad[:3]}")
                         if key in SHOT and name != "webkit-320":
-                            page.screenshot(path=str(out / f"pegang-{key}-{lang}-{name}.png"), full_page=True)
+                            page.screenshot(path=str(out / f"pegang-{key}-{lang}-{name}{DARK}.png"), full_page=True)
                         if key in ("token", "tokensched"):
                             # P17: every multiplier change row says, in visible text, whether a log matched it.
                             bare = page.evaluate("""() => [...document.querySelectorAll('table.ledger tbody tr.has-check')]
@@ -234,7 +240,7 @@ def main(out: Path) -> int:
                                 failures.append(f"{tag}: pass/follow buttons missing or beyond one scroll ({far})")
                             elif name == "webkit-iphone13":
                                 page.locator(".wallet-next").scroll_into_view_if_needed()
-                                page.screenshot(path=str(out / f"pegang-wallet-next-{lang}-{name}.png"))
+                                page.screenshot(path=str(out / f"pegang-wallet-next-{lang}-{name}{DARK}.png"))
                         if key == "wallet":
                             page.evaluate("window.scrollTo(0, 400)")
                             figs = page.locator("main details.fig summary")
@@ -247,7 +253,7 @@ def main(out: Path) -> int:
                             if over > 0:
                                 failures.append(f"{tag}: overflow {over}px with source notes open")
                             if name != "webkit-320":
-                                page.screenshot(path=str(out / f"pegang-wallet-sources-{lang}-{name}.png"), full_page=True)
+                                page.screenshot(path=str(out / f"pegang-wallet-sources-{lang}-{name}{DARK}.png"), full_page=True)
                     # A wallet without a pass gets a 404 from /api/p/<address> and the page shows "no pass"; the browser logs that
                     # response as a console error. Drop one such line per expected response, nothing else.
                     for _ in expected:
