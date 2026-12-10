@@ -21,7 +21,7 @@ const fixture = {
   ],
   submissionPost: { url: 'https://x.com/acct/status/9', sentAt: '2026-12-04T12:00:00Z' },
 };
-const S = { readmeBip: { demoVideo: 'Demo video ({seconds} s)', day: 'Day {day}', submission: 'Submission post', none: 'None.' } };
+const S = { readmeBip: { demoVideo: 'Demo video ({seconds} s)', day: 'Day {day}', submission: 'Submission post', none: 'None.', youtube: 'YouTube' } };
 
 test('published lists sent posts with a url in time order, then the submission post', () => {
   assert.deepEqual(published(fixture).map((p) => p.url), [
@@ -69,3 +69,14 @@ for (const [lang, file] of Object.entries(READMES)) {
     assert.ok(lines[h1 + 1].includes(`href="${bip.readme.demoVideo.url}"`));
   });
 }
+
+test('the YouTube copy is its own block, written only when demoVideo.youtube is set', () => {
+  assert.equal(blocks(fixture, S).youtube, '');
+  const yt = { ...fixture, readme: { demoVideo: { ...fixture.readme.demoVideo, youtube: 'https://youtu.be/xyz' } } };
+  const b = blocks(yt, S);
+  assert.ok(!b.video.includes('youtu.be'));
+  assert.equal(b.youtube, '<a href="https://youtu.be/xyz">▶︎ YouTube</a> · ');
+  const doc = '<p><!-- video:start --><!-- video:end --></p>\n<!-- bip:start -->\n<!-- bip:end -->\n<p><!-- youtube:start --><!-- youtube:end --><a href="/">Live</a></p>\n';
+  assert.ok(render(doc, yt, S).includes('<!-- youtube:start --><a href="https://youtu.be/xyz">▶︎ YouTube</a> · <!-- youtube:end --><a href="/">Live</a>'));
+  assert.throws(() => render(doc.replace('<!-- youtube:start -->', ''), yt, S), /youtube/);
+});

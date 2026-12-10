@@ -112,3 +112,4 @@
 - 2026-12-10 J4c/J4d: no published voting rules for the build-in-public award (Quest page and collected posts checked); four dated build-in-public posts for Sampul and Sharefeed (10 and 11 Dec) written outside the repo with live-site captures and a Sourcify-verified fact each, queued as hand-lane tasks two hours apart.
 - 2026-12-10 J4h: combined Sampul + Sharefeed Telegram message in config with checks and eligibility from the log (tests incl. airdrop sabotage); held behind secondMessageAllowed=false because the one-message-per-community rule has no named exception (ADR 0060).
 - 2026-12-10 BK3: Bankr catalog PR referenced from the submission form slot, the /bankr page and both READMEs, read from config/bip.json bankrSkill (ADR 0061).
+- 2026-12-10 J4g: the Unlisted YouTube copy of the demo video is linked first in the README links row (config/bip.json demoVideo.youtube, written by scripts/bip/readme-bip.mjs, with a test) and recorded in the submission checks

@@ -30,7 +30,9 @@ export function blocks(bip, strings) {
   const v = bip.readme.demoVideo;
   const video = `<a href="${v.url}">▶︎ ${fill(s.demoVideo, { seconds: v.seconds })}</a>`;
   const list = published(bip).map((p) => `- ${p.date}: [${p.submission ? s.submission : fill(s.day, { day: p.day })}](${p.url})`);
-  return { video, bip: list.length ? list.join('\n') : s.none };
+  // The YouTube copy sits first in the links row, not on the video line: one link there keeps the README header order (gilap wira).
+  const youtube = v.youtube ? `<a href="${v.youtube}">▶︎ ${s.youtube}</a> · ` : '';
+  return { video, youtube, bip: list.length ? list.join('\n') : s.none };
 }
 
 /** Replaces the text between <!-- name:start --> and <!-- name:end -->; markers on one line stay inline. Throws when a marker is missing. */
@@ -47,7 +49,8 @@ export function replaceBlock(text, name, body) {
 /** Returns the README text with both blocks rewritten. */
 export function render(text, bip, strings) {
   const b = blocks(bip, strings);
-  return replaceBlock(replaceBlock(text, 'video', b.video), 'bip', b.bip);
+  const out = replaceBlock(replaceBlock(text, 'video', b.video), 'bip', b.bip);
+  return out.includes('<!-- youtube:start -->') || b.youtube ? replaceBlock(out, 'youtube', b.youtube) : out;
 }
 
 /** x.com links inside the bip block that are not a sent url in config/bip.json (should always be empty). */
