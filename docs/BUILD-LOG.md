@@ -108,3 +108,4 @@
 - 2026-12-10 J4a: submission form text from review round 4 (one liner, details, metrics, support); fill.mjs adds the NVDAc holder count, skill reads and a repo-or-docs link chosen by visibility (ADR 0059); fresh stats, holders and Sepolia audit; page generated with nothing missing
 - 2026-12-10 J4a fix: Project socials is a {socials} slot; the GitHub link appears there only while the repo is PUBLIC, from the same visibility check as the repo-or-docs field (ADR 0059); fill test checks no github.com in any field of a PRIVATE page.
 - 2026-12-10 BK2: opened BankrBot/skills#915 from aimanmalib (pegang/ x3 + one README row, no AI attribution); PR URL recorded in config/bip.json bankrSkill.
+- 2026-12-10 J4b: Apply answers for Sampul and Sharefeed prepared outside the repo from their own submission docs (style and disclosure checks pass); two hand-lane apply tasks queued, due 11 Dec 12:00 UTC.
