@@ -11,6 +11,11 @@
   --green-wash: #e2eadf;
   --rust: #8a3a12;
   --rust-wash: #f2e1d2;
+  /* Raised paper: form fields and the certificate face. */
+  --card: #fffdf8;
+  /* The drawn phone body stays dark in both themes. */
+  --device: #1d1a15;
+  --device-edge: #564e41;
 
   --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -36,4 +41,26 @@
   --tap: 2.75rem;
   --measure: 68ch;
   --page: 72rem;
+  color-scheme: light;
+}
+
+/* Night ledger (J4f): the same certificate printed on dark stock. Set on <html data-theme="dark"> by public/theme.js
+   (saved choice, else prefers-color-scheme) and by the header switch. Measured on --paper: ink 15.1:1, soft ink 8.8:1,
+   green 9.2:1, rust 7.7:1; paper text on --green 9.2:1 (test/home-agent.test.ts holds every text pair at AA). */
+:root[data-theme="dark"] {
+  --paper: #15140f;
+  --paper-deep: #1f1d17;
+  --ink: #efe8d8;
+  --ink-soft: #bdb29c;
+  --rule: #4a4436;
+  --rule-strong: #7d7259;
+  --green: #86c4a2;
+  --green-ink: #a9dbbf;
+  --green-wash: #1f2d25;
+  --rust: #e3956a;
+  --rust-wash: #3b2519;
+  --card: #1b1a14;
+  --device: #050504;
+  --device-edge: #6d6452;
+  color-scheme: dark;
 }

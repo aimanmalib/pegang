@@ -1,0 +1,110 @@
+/* The agent at work in the hero (pages/HomeAgent.tsx, J4f): the notice count set like a certificate entry, and one real MCP
+   call printed as two ruled slips, call and answer. Colours, faces and spaces come from tokens.css; flat drawing only. */
+
+.agent-count {
+  min-height: 2.25rem;
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+.agent-n {
+  font-size: var(--step-2);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--green-ink);
+}
+.agent-chain {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.mcp-call {
+  grid-area: mcp;
+  min-width: 0;
+  margin-block-start: var(--space-5);
+}
+.mcp-call h2 {
+  margin-block-end: var(--space-1);
+}
+.mcp-lead,
+.mcp-foot {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-soft);
+}
+.mcp-foot {
+  font-size: var(--step--1);
+}
+.mcp-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+.mcp-pane {
+  min-width: 0;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.mcp-pane figcaption {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.mcp-pane figcaption code {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.mcp-pane pre {
+  margin: 0;
+  padding: var(--space-3);
+  font: 400 var(--step--1) / 1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mcp-answer {
+  border-color: var(--green);
+}
+
+.mcp-tools {
+  margin-block: var(--space-6);
+  max-width: var(--measure);
+}
+.mcp-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--rule-strong);
+}
+.mcp-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.mcp-list dt code {
+  font: 400 var(--step--1) var(--mono);
+  overflow-wrap: anywhere;
+}
+.mcp-list dd {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .mcp-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .mcp-list > div {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

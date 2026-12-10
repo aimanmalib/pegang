@@ -1,0 +1,26 @@
+{
+  "$comment": "One real call to the public MCP server (POST /mcp, tool token_multiplier), captured with the measurement header so it is not counted as usage. The answer keeps the fields shown on the home page (J4f); the full answer also carries the token address and readAt. Refresh by running the same call and copying the fields.",
+  "capturedAt": "2026-12-10T06:04:29Z",
+  "path": "/mcp",
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": { "name": "token_multiplier", "arguments": { "symbol": "NVDAc" } }
+  },
+  "answer": {
+    "symbol": "NVDAc",
+    "multiplier": "1000537939576369481",
+    "readBlock": "68460872",
+    "pending": null,
+    "changes": [
+      {
+        "block": "52041960",
+        "before": "1000000000000000000",
+        "after": "1000537939576369481",
+        "kind": "distribution",
+        "logVerified": true
+      }
+    ]
+  }
+}

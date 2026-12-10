@@ -18,7 +18,8 @@
     "main": "Main",
     "pass": "Pass",
     "inbox": "Inbox",
-    "ask": "Ask"
+    "ask": "Ask",
+    "themeDark": "Dark theme"
   },
   "disclaimer": {
     "full": "Pegang is an independent information tool. It is not affiliated with or endorsed by Coinbase, Base, or any company whose stock is referenced. A Holder Pass shows that a wallet held a token when the pass was issued. It gives no rights in any company and has no monetary value. Pegang does not trade, hold funds, or give investment advice. Coinbase tokenized stocks are available only to persons in eligible jurisdictions outside the United States."
@@ -151,7 +152,23 @@
       "apiA": "Yes. The same read-only data is available as JSON under /v1, open to any origin, with an OpenAPI file and an agent skill on the API page."
     },
     "factPrices": "Pool prices under {minutes} minutes old",
-    "factPricesValue": "{fresh} of {total}"
+    "factPricesValue": "{fresh} of {total}",
+    "agentCount": "{n} notices written by the agent since {date}",
+    "agentCountOnchain": "{n} of them recorded on Base Sepolia (testnet)",
+    "mcpTitle": "One call to the agent",
+    "mcpLead": "Any AI client can ask Pegang over MCP. This is a real call and its answer, shortened.",
+    "mcpRequest": "Call",
+    "mcpAnswer": "Answer, shortened",
+    "mcpCaptured": "Captured {date}",
+    "mcpToolsTitle": "Use Pegang from your own tools",
+    "mcpToolsLead": "The MCP server at {path} has four read-only tools. None of them signs or sends a transaction.",
+    "mcpTools": {
+      "wallet_units": "A wallet's tokens in share-equivalent units.",
+      "token_multiplier": "A token's multiplier and every change to it.",
+      "notices": "The agent's notices after a given id.",
+      "ask": "One factual question, answered from the stored data."
+    },
+    "mcpDocs": "Set up MCP"
   },
   "wallet": {
     "title": "Wallet {address}",

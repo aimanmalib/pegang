@@ -18,7 +18,8 @@
     "main": "Utama",
     "pass": "Pas",
     "inbox": "Peti masuk",
-    "ask": "Tanya"
+    "ask": "Tanya",
+    "themeDark": "Tema gelap"
   },
   "disclaimer": {
     "full": "Pegang ialah alat maklumat bebas. Ia tidak bergabung dengan atau disokong oleh Coinbase, Base, atau mana-mana syarikat yang sahamnya dirujuk. Holder Pass menunjukkan bahawa sesebuah dompet memegang token ketika pas itu dikeluarkan. Ia tidak memberi apa-apa hak dalam mana-mana syarikat dan tiada nilai kewangan. Pegang tidak berdagang, tidak menyimpan dana, dan tidak memberi nasihat pelaburan. Saham bertoken Coinbase hanya tersedia kepada orang di bidang kuasa yang layak di luar Amerika Syarikat."
@@ -151,7 +152,23 @@
       "apiA": "Boleh. Data baca-sahaja yang sama tersedia sebagai JSON di bawah /v1, terbuka kepada mana-mana asal, dengan fail OpenAPI dan kemahiran ejen di halaman API."
     },
     "factPrices": "Harga kolam berusia bawah {minutes} minit",
-    "factPricesValue": "{fresh} daripada {total}"
+    "factPricesValue": "{fresh} daripada {total}",
+    "agentCount": "{n} notis ditulis oleh ejen sejak {date}",
+    "agentCountOnchain": "{n} daripadanya direkod di Base Sepolia (testnet)",
+    "mcpTitle": "Satu panggilan kepada ejen",
+    "mcpLead": "Mana-mana klien AI boleh bertanya Pegang melalui MCP. Ini panggilan sebenar dan jawapannya, dipendekkan.",
+    "mcpRequest": "Panggilan",
+    "mcpAnswer": "Jawapan, dipendekkan",
+    "mcpCaptured": "Dirakam {date}",
+    "mcpToolsTitle": "Guna Pegang dari alat anda sendiri",
+    "mcpToolsLead": "Pelayan MCP di {path} ada empat alat baca sahaja. Tiada satu pun menandatangani atau menghantar transaksi.",
+    "mcpTools": {
+      "wallet_units": "Token sesebuah dompet dalam unit setara saham.",
+      "token_multiplier": "Multiplier sesebuah token dan setiap perubahannya.",
+      "notices": "Notis ejen selepas id tertentu.",
+      "ask": "Satu soalan fakta, dijawab dari data tersimpan."
+    },
+    "mcpDocs": "Sediakan MCP"
   },
   "wallet": {
     "title": "Dompet {address}",

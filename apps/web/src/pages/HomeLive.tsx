@@ -9,6 +9,7 @@ import { fill } from "../i18n";
 import { ago, useLiveFeed } from "../live";
 import { Link } from "../router";
 import { useUi } from "../ui";
+import { AgentCount } from "./HomeAgent";
 import "../styles/live.css";
 
 /** Explorer link mark: a box with an arrow leaving it, drawn in the row's ink. The full network label is the link's text. */
@@ -64,6 +65,7 @@ export function HomeLive({ s }: { s: Stats | null }) {
   const rows = policy?.count ?? 0;
   return (
     <div className="live">
+      <AgentCount />
       <div className="live-proof">{s?.proof ? <Proof p={s.proof} users={users} /> : null}</div>
       {policy ? (
         <section className="live-strip" aria-labelledby="live-title" aria-busy={live.state === "loading"}>

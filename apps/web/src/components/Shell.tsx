@@ -3,6 +3,7 @@ import { Link } from "../router";
 import { useUi } from "../ui";
 import { Guilloche } from "./Guilloche";
 import { Mark } from "./Mark";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 const NAV = [
   ["/tokens", "tokens"],
@@ -27,10 +28,13 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
             <Mark className="mark" />
             {t.app.name}
           </Link>
-          <button type="button" className="lang" onClick={() => setLang(lang === "en" ? "ms" : "en")} lang={lang === "en" ? "ms" : "en"}>
-            <span aria-hidden="true">{t.nav.switchShort}</span>
-            <span className="sr-only">{t.nav.switchTo}</span>
-          </button>
+          <div className="hdr-tools">
+            <ThemeSwitch />
+            <button type="button" className="lang" onClick={() => setLang(lang === "en" ? "ms" : "en")} lang={lang === "en" ? "ms" : "en"}>
+              <span aria-hidden="true">{t.nav.switchShort}</span>
+              <span className="sr-only">{t.nav.switchTo}</span>
+            </button>
+          </div>
         </div>
         <nav className="nav wrap" aria-label={t.nav.main}>
           {NAV.filter(([to]) => (to !== "/inbox" || meta?.inbox) && (to !== "/ask" || meta?.ask)).map(([to, key]) => (

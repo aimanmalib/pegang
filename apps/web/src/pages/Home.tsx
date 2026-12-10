@@ -8,6 +8,7 @@ import { useUi } from "../ui";
 import { Guilloche } from "../components/Guilloche";
 import { HomeFacts, SampleWallet } from "./HomeFacts";
 import { HomeLive } from "./HomeLive";
+import { McpCall, McpTools } from "./HomeAgent";
 import { HeroShot, HomeClip, HomeReference } from "./HomeMedia";
 
 export function Home() {
@@ -58,12 +59,11 @@ export function Home() {
           <SampleWallet />
         </form>
         <HomeLive s={s} />
+        <McpCall />
         <HeroShot />
       </section>
 
       <HomeClip />
-
-      <HomeFacts s={s} />
 
       <section className="split">
         <div>
@@ -92,6 +92,10 @@ export function Home() {
           </article>
         </div>
       </section>
+
+      <HomeFacts s={s} />
+
+      <McpTools />
 
       <HomeReference />
     </>
