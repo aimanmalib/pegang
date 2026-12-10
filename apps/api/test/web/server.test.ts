@@ -10,6 +10,7 @@ import type { Hex } from "../../src/engine/types.js";
 import { walletLookup, type LookupLimits } from "../../src/wallet/lookup.js";
 import { clientResolver, mintBlocked, type TrustConfig } from "../../src/web/client.js";
 import { buildServer, type LiveStrip } from "../../src/web/server.js";
+import { ogText } from "../../src/web/og-text.js";
 
 const trust = loadConfig<{ trust: TrustConfig }>("limits").trust;
 const lookupLimits = loadConfig<{ lookup: LookupLimits }>("limits").lookup;
@@ -237,5 +238,18 @@ describe("web server", () => {
     const app = await server();
     expect((await app.inject("/api/meta")).json()).toMatchObject({ receipts: false });
     expect((await app.inject({ method: "POST", url: "/v1/receipt", payload: {} })).statusCode).toBe(404);
+  });
+});
+
+describe("per wallet feed through the full server (J2l)", () => {
+  const wf = loadConfig<{ web: { wallet_feed: { kinds: number[]; limit: number; cache_s: number } } }>("limits").web.wallet_feed;
+  it("serves /w/<address>/feed.xml as RSS ahead of the page fallback; the page itself stays HTML", async () => {
+    const app = await server({ og: { publicUrl: "https://example.test", text: ogText() }, walletFeed: { limits: wf } });
+    const r = await app.inject(`/w/${WALLET}/feed.xml`);
+    expect(r.statusCode).toBe(200);
+    expect(r.headers["content-type"]).toContain("application/rss+xml");
+    expect(r.headers["x-robots-tag"]).toBe("noindex");
+    expect((await app.inject(`/w/0x12/feed.json`)).statusCode).toBe(400);
+    expect((await app.inject(`/w/${WALLET}`)).headers["content-type"]).toContain("text/html");
   });
 });

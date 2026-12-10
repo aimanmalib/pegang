@@ -22,6 +22,7 @@ import { registerRelayRoutes, type RelayRouteDeps } from "../relay/routes.js";
 import type { RelayPublic } from "../relay/setup.js";
 import type { ReceiptDeps } from "../receipt/vouchers.js";
 import { noticeText } from "./og-text.js";
+import { registerWalletFeed, type WalletFeedLimits } from "./wallet-feed.js";
 import type { FeedGrouping } from "./feed-groups.js";
 import { registerSiteCard, siteCardDeps, type SiteCardDeps } from "./site-card.js";
 import { registerV1Routes, type V1Deps } from "../v1/routes.js";
@@ -93,6 +94,8 @@ export interface WebDeps {
   usage?: UsageCounter | undefined;
   /** Base Sepolia (testnet) counts (sepolia/stats.ts), shown on /api/stats and /v1/stats apart from usage and mainnet counts. */
   sepolia?: (() => SepoliaStats) | undefined;
+  /** Per wallet feeds /w/<address>/feed.* (wallet-feed.ts): limits.json web.wallet_feed and the Sepolia follows reader. */
+  walletFeed?: { limits: WalletFeedLimits; followed?: ((wallet: string) => string[]) | undefined } | undefined;
   /** Base Sepolia (testnet) Holder Pass metadata at /api/pass/sepolia/<id> (sepolia/metadata.ts). */
   sepoliaMeta?: SepoliaMetaDeps | undefined;
   /** Optional x402 payment past the free limit on GET /v1/* and POST /mcp (src/x402, ADR 0064): only while flags.x402 is on; needs v1. */
@@ -189,6 +192,10 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   }
   if (d.og && d.sitemap) registerSitemapRoutes(app, { ...d.sitemap, db: d.db, publicUrl: d.og.publicUrl });
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText(), grouping: d.feedGroups });
+  if (d.og && d.walletFeed) {
+    const wf = d.walletFeed;
+    registerWalletFeed(app, { db: d.db, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText(), limits: wf.limits, followed: wf.followed, held: d.lookup, ip: (req) => who(req).ip });
+  }
 
   if (d.club) registerClubRoutes(app, d.club);
   if (d.weekly) registerWeeklyRoutes(app, d.weekly);

@@ -197,7 +197,11 @@
     "another": "Look up another wallet",
     "passSoon": "Holder Pass opens when the contract goes live.",
     "takePass": "Take the free Holder Pass",
-    "follow": "Follow {symbol}"
+    "follow": "Follow {symbol}",
+    "subscribe": "Subscribe to notices for this wallet",
+    "subscribeRss": "RSS",
+    "subscribeJson": "JSON Feed",
+    "subscribeNote": "Notices for the tokens this wallet holds or follows. Add the link to any feed reader; Pegang does not store the address."
   },
   "token": {
     "title": "{symbol} on Pegang",
@@ -428,7 +432,9 @@
     "hash": "dataHash",
     "status": "Status",
     "recorded": "Recorded",
-    "missing": "No notice with this number."
+    "missing": "No notice with this number.",
+    "walletFeedTitle": "Pegang notices for {wallet}",
+    "walletFeedDescription": "Notices for the tokenized stock tokens this wallet holds on Base or follows on Base Sepolia (testnet). Read from public chain data on each request; Pegang does not store the address."
   },
   "inbox": {
     "title": "Inbox",

@@ -37,9 +37,11 @@ per IP per UTC day). No tool writes, signs or sends a transaction.
 
 ## Follow notices
 
-The Pegang agent writes a notice for every multiplier change it sees. Subscribe in one of three ways:
+The Pegang agent writes a notice for every multiplier change it sees. Subscribe in one of four ways:
 
 - JSON Feed: {{publicUrl}}/feed.json (RSS: {{publicUrl}}/feed.xml)
+- One wallet only: {{publicUrl}}/w/<address>/feed.json (RSS: {{publicUrl}}/w/<address>/feed.xml) lists notices for the tokens
+  that wallet holds on Base or follows on Base Sepolia (testnet), computed on each request; Pegang does not store the address
 - Poll `GET {{publicUrl}}/v1/notices?since=<id>` and pass the returned `next` as `since` on the next call
 - Read the `Notice` events of the PegangAgent contract
 

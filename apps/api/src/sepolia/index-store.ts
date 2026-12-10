@@ -82,6 +82,18 @@ export class SepoliaIndex {
     })();
   }
 
+  /** Tokens `wallet` follows now: the latest follow or unfollow event per token is a follow. Read per request, never stored elsewhere. */
+  followedTokens(wallet: string): string[] {
+    const rows = this.db
+      .prepare(
+        `SELECT e.token FROM sepolia_events e WHERE e.kind = 'follow' AND e.wallet = ?
+          AND NOT EXISTS (SELECT 1 FROM sepolia_events l WHERE l.kind IN ('follow', 'unfollow') AND l.wallet = e.wallet AND l.token = e.token
+            AND (l.block > e.block OR (l.block = e.block AND l.log_index > e.log_index)))`,
+      )
+      .all(wallet.toLowerCase()) as { token: string }[];
+    return [...new Set(rows.map((r) => r.token))];
+  }
+
   counts(): IndexCounts {
     const one = (sql: string) => (this.db.prepare(sql).get() as { n: number }).n;
     // Follow state per (wallet, token) = the kind of its latest event; a wallet is a follower while any state is "follow".

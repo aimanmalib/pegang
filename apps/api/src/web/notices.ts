@@ -16,6 +16,9 @@ export interface NoticeText {
   kinds: Record<string, string>;
   /** Day group title per folded kind, with {count} and {date}. */
   groups?: Record<string, string>;
+  /** Per wallet feed title with {wallet} (short address) and description (wallet-feed.ts). */
+  walletFeedTitle?: string;
+  walletFeedDescription?: string;
 }
 
 export interface NoticeRouteDeps {

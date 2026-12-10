@@ -177,6 +177,14 @@ export function noticesForToken(db: Db, token: Hex, limit: number): NoticeRow[] 
   return (db.prepare("SELECT * FROM notices WHERE token = ? ORDER BY id DESC LIMIT ?").all(token.toLowerCase(), limit) as RawRow[]).map(toRow);
 }
 
+/** The latest notices for any of `tokens`, newest first (per wallet feed /w/<address>/feed.*). No tokens = no notices. */
+export function noticesForTokens(db: Db, tokens: string[], limit: number): NoticeRow[] {
+  const list = [...new Set(tokens.map((t) => t.toLowerCase()))];
+  if (list.length === 0) return [];
+  const sql = `SELECT * FROM notices WHERE token IN (${list.map(() => "?").join(", ")}) ORDER BY id DESC LIMIT ?`;
+  return (db.prepare(sql).all(...list, limit) as RawRow[]).map(toRow);
+}
+
 export function queuedNotices(db: Db): NoticeRow[] {
   return (db.prepare("SELECT * FROM notices WHERE status = 'queued' ORDER BY id").all() as RawRow[]).map(toRow);
 }

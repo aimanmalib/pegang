@@ -103,5 +103,5 @@ export function sepoliaStatsSource(index: (d: SepoliaDeployment) => SepoliaIndex
       .then((done) => void (caughtUp = done))
       .catch(() => void (caughtUp = false))
       .finally(() => void (running = null)));
-  return { sync, stats: () => sepoliaStats(idx, d, caughtUp), syncS: limits.sync_s, deployment: d, client: rpc };
+  return { sync, stats: () => sepoliaStats(idx, d, caughtUp), followed: (wallet: string) => idx.followedTokens(wallet), syncS: limits.sync_s, deployment: d, client: rpc };
 }

@@ -77,6 +77,7 @@ export function Holdings({ view }: { view: WalletView }) {
         </div>
       ) : null}
       {n > 0 && meta?.mintUi ? <NextSteps symbol={followSymbol(view)} /> : null}
+      <Subscribe address={view.wallet} />
     </>
   );
 }
@@ -96,6 +97,27 @@ function NextSteps({ symbol }: { symbol: string | null }) {
         </Link>
       ) : null}
     </div>
+  );
+}
+
+// Per wallet notice feeds served by the API (/w/<address>/feed.xml and feed.json, J2l). Plain links: a feed reader takes
+// the URL; the page never stores the address.
+function Subscribe({ address }: { address: string }) {
+  const { t } = useUi();
+  const base = `/w/${address}`;
+  return (
+    <section className="wallet-feed" aria-labelledby="wallet-feed-h">
+      <h2 id="wallet-feed-h">{t.wallet.subscribe}</h2>
+      <p className="small">{t.wallet.subscribeNote}</p>
+      <p className="wallet-feed-links">
+        <a href={`${base}/feed.xml`} type="application/rss+xml">
+          {t.wallet.subscribeRss}
+        </a>
+        <a href={`${base}/feed.json`} type="application/feed+json">
+          {t.wallet.subscribeJson}
+        </a>
+      </p>
+    </section>
   );
 }
 

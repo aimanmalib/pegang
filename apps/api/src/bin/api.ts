@@ -1,6 +1,7 @@
 // pegang-api process: read-only HTTP server over the engine database (opened read-only) plus live wallet positions.
 // Wallet archive balances are held briefly in memory only (ADR 0019). Listens on PORT (default 8080).
 import type { FeedGrouping } from "../web/feed-groups.js";
+import type { WalletFeedLimits } from "../web/wallet-feed.js";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadConfig } from "../config.js";
@@ -38,7 +39,7 @@ import { openIndexDb, SepoliaIndex } from "../sepolia/index-store.js";
 import { sepoliaStatsSource } from "../sepolia/stats.js";
 import { legacyApiDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
-const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
+const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; wallet_feed: WalletFeedLimits; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
 const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean; miniapp?: boolean; x402?: boolean }>("flags");
 // Base App / Farcaster mini app (J2g): manifest, embed tags and the frame-ancestors opening exist only while flags.miniapp is on.
 const miniapp = flags.miniapp ? miniappDeps(limits.web.public_url) : undefined;
@@ -138,6 +139,7 @@ const app = await buildServer({
   weekly: weeklyDeps(db),
   usage: usageFromConfig(usageDb),
   sepolia: sepolia ? sepolia.stats : undefined,
+  walletFeed: { limits: limits.web.wallet_feed, followed: sepolia ? sepolia.followed : undefined },
   sepoliaMeta: sepolia
     ? { client: sepolia.client, pass: sepolia.deployment.pass, explorer: sepolia.deployment.explorer, publicUrl: limits.web.public_url, imagePath: loadConfig<{ web: { og: { image_path: string } } }>("limits").web.og.image_path, cacheS: sepoliaMetaCacheS }
     : undefined,

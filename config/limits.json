@@ -159,6 +159,12 @@
       "retry_s": 15
     },
     "feed_limit": 50,
+    "wallet_feed": {
+      "$comment": "Per wallet feeds /w/<address>/feed.json (JSON Feed 1.1) and /w/<address>/feed.xml (RSS 2.0), computed on each request from the tokens the wallet holds on Base and the tokens it follows on Base Sepolia (J2l). No address is stored. kinds: notice kinds listed (2 multiplier update scheduled, 3 multiplier changed, 4 scheduled update withdrawn, 5 paused features changed). limit: items per feed. cache_s: Cache-Control max-age.",
+      "kinds": [2, 3, 4, 5],
+      "limit": 50,
+      "cache_s": 300
+    },
     "feed_groups": {
       "$comment": "/feed and /feed.json: notices of priority_kinds (2 scheduled, 3 changed, 4 withdrawn multiplier update) are listed first; notices of group_kinds (1 new token minted) on the same UTC day become one expandable entry. scan_limit = how many other notices are read to build the day groups. /feed.xml and /n/<id> are not grouped.",
       "priority_kinds": [2, 3, 4],

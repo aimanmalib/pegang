@@ -199,3 +199,19 @@
   max-width: 100%;
   text-align: center;
 }
+
+/* Per wallet notice feeds under the wallet position (J2l): a quiet block, links not buttons, so the pass step stays the one action. */
+.wallet-feed {
+  max-width: 100%;
+  margin-block-start: var(--space-5);
+}
+.wallet-feed h2 {
+  font-size: var(--step-1);
+  margin-top: 0;
+}
+.wallet-feed-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  max-width: 100%;
+}

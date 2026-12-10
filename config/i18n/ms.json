@@ -197,7 +197,11 @@
     "another": "Cari dompet lain",
     "passSoon": "Holder Pass dibuka apabila kontrak hidup.",
     "takePass": "Ambil Holder Pass percuma",
-    "follow": "Ikut {symbol}"
+    "follow": "Ikut {symbol}",
+    "subscribe": "Langgan notis untuk dompet ini",
+    "subscribeRss": "RSS",
+    "subscribeJson": "JSON Feed",
+    "subscribeNote": "Notis bagi token yang dompet ini pegang atau ikuti. Tambah pautan ke mana-mana pembaca suapan; Pegang tidak menyimpan alamat itu."
   },
   "token": {
     "title": "{symbol} di Pegang",
@@ -428,7 +432,9 @@
     "hash": "dataHash",
     "status": "Status",
     "recorded": "Direkod",
-    "missing": "Tiada notis dengan nombor ini."
+    "missing": "Tiada notis dengan nombor ini.",
+    "walletFeedTitle": "Notis Pegang untuk {wallet}",
+    "walletFeedDescription": "Notis bagi token saham bertoken yang dompet ini pegang di Base atau ikuti di Base Sepolia (testnet). Dibaca daripada data rantaian awam pada setiap permintaan; Pegang tidak menyimpan alamat itu."
   },
   "inbox": {
     "title": "Peti masuk",
