@@ -80,6 +80,8 @@ export interface Meta {
   priceStaleAfterS?: number;
   /** Base App / Farcaster mini app on (flags.json miniapp): the page calls the mini app SDK ready() inside a host. */
   miniapp?: boolean;
+  /** Mini app notifications on (flags.json miniapp_notify): /t/<symbol> offers notices inside a mini app host (J2m). */
+  miniappNotify?: boolean;
 }
 export interface ChainStats {
   live: boolean;

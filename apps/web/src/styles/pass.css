@@ -222,3 +222,12 @@
   min-height: 44px;
   min-width: 44px;
 }
+.miniapp-notify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  max-width: 100%;
+}
+.miniapp-notify-actions > button {
+  max-width: 100%;
+}

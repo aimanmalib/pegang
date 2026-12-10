@@ -700,6 +700,16 @@
     "description": "Share-equivalent units, dividends through the multiplier and the pool gap for tokenized stocks on Base, with an agent notice on every change. Read only, no trading.",
     "ogTitle": "Pegang",
     "ogDescription": "Share-equivalent units, multiplier dividends and the pool gap for tokenized stocks on Base.",
-    "buttonTitle": "Open Pegang"
+    "buttonTitle": "Open Pegang",
+    "notifyTitle": "Pegang: {symbol}",
+    "notifyHeading": "Notices in this app",
+    "notifyLead": "Get a notification here when the agent posts a notice about {symbol}: a multiplier update scheduled, changed or withdrawn, or paused features changed.",
+    "notifyStart": "Notify me about {symbol}",
+    "notifyActive": "You get a notification in this app when the agent posts a notice about {symbol}.",
+    "notifyStop": "Stop notices for {symbol}",
+    "notifyForget": "Delete my data",
+    "notifyForgotten": "Deleted. Pegang keeps nothing for your account now.",
+    "notifyDeclined": "Notifications are off for Pegang in this app. Add Pegang and allow notifications to get notices.",
+    "notifyFailed": "That did not go through. Try again in a minute."
   }
 }

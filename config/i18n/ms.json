@@ -700,6 +700,16 @@
     "description": "Unit setara saham, dividen melalui multiplier dan jurang kolam bagi saham bertoken di Base, dengan notis ejen setiap kali berubah. Baca sahaja, tiada dagangan.",
     "ogTitle": "Pegang",
     "ogDescription": "Unit setara saham, dividen multiplier dan jurang kolam bagi saham bertoken di Base.",
-    "buttonTitle": "Buka Pegang"
+    "buttonTitle": "Buka Pegang",
+    "notifyTitle": "Pegang: {symbol}",
+    "notifyHeading": "Notis dalam aplikasi ini",
+    "notifyLead": "Terima pemberitahuan di sini bila ejen menerbitkan notis tentang {symbol}: kemas kini multiplier dijadualkan, berubah atau ditarik balik, atau ciri yang dijeda berubah.",
+    "notifyStart": "Beritahu saya tentang {symbol}",
+    "notifyActive": "Anda menerima pemberitahuan dalam aplikasi ini bila ejen menerbitkan notis tentang {symbol}.",
+    "notifyStop": "Hentikan notis {symbol}",
+    "notifyForget": "Padam data saya",
+    "notifyForgotten": "Sudah dipadam. Pegang tidak lagi menyimpan apa-apa untuk akaun anda.",
+    "notifyDeclined": "Pemberitahuan Pegang dimatikan dalam aplikasi ini. Tambah Pegang dan benarkan pemberitahuan untuk menerima notis.",
+    "notifyFailed": "Tidak berjaya. Cuba lagi dalam seminit."
   }
 }

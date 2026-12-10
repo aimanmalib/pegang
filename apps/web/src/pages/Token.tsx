@@ -11,6 +11,8 @@ import { useExplorer, useUi } from "../ui";
 
 // Wallet libraries load only when the Base Sepolia relay is on (meta.relay).
 const Follow = lazy(() => import("./Follow"));
+// Mini app notices load only while meta.miniappNotify is on, and render only inside a mini app host (J2m).
+const MiniappNotices = lazy(() => import("./MiniappNotices"));
 
 /** Under the change block: whether a UIMultiplierUpdated log matches the change, and where a scheduled one was announced. */
 function LogCheck({ c }: { c: TokenDetail["changes"][number] }) {
@@ -133,6 +135,11 @@ function TokenBody({ d }: { d: TokenDetail }) {
       {meta?.relay ? (
         <Suspense fallback={null}>
           <Follow token={d.address as Hex} symbol={d.symbol} />
+        </Suspense>
+      ) : null}
+      {meta?.miniappNotify ? (
+        <Suspense fallback={null}>
+          <MiniappNotices symbol={d.symbol} />
         </Suspense>
       ) : null}
       <p>
