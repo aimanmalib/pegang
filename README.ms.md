@@ -64,6 +64,7 @@ Pos kemajuan yang diterbitkan dari akaun projek di X, yang terawal dahulu. Senar
   `POST https://pegang.sasateguh.com/mcp` dengan empat alat (`wallet_units`, `token_multiplier`, `notices`, `ask`); tiada satu pun
   menulis, menandatangani atau menghantar transaksi. Diterbitkan dalam MCP Registry rasmi sebagai
   [`io.github.aimanmalib/pegang`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.aimanmalib/pegang).
+  Turut disenaraikan di Glama: https://glama.ai/mcp/connectors/io.github.aimanmalib/pegang.
 - **Skill Bankr** (`/bankr`): bacaan yang sama sebagai fail skill baca sahaja untuk ejen yang dibina atas Bankr; dihantar ke
   katalog skill Bankr (sedang disemak) dalam [BankrBot/skills#915](https://github.com/BankrBot/skills/pull/915). Pegang tidak bergabung dengan Bankr.
 - **Bahasa Inggeris dan Bahasa Melayu** di seluruh aplikasi; semua teks antara muka dalam `config/i18n/`.
