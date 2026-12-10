@@ -9,19 +9,29 @@ import { useUi } from "../ui";
 import "../styles/agent.css";
 
 export const AGENT_STATS_PATH = "/v1/stats";
-export type AgentStats = Pick<Stats, "notices" | "noticesOnchain" | "noticesSince">;
+export type AgentStats = Pick<
+  Stats,
+  "notices" | "noticesOnchain" | "noticesSince"
+>;
 
 /** The count line itself; `v` null while /v1/stats loads (the line keeps its height). */
 export function AgentCountView({ v }: { v: AgentStats | null }) {
   const { t, lang } = useUi();
   if (!v) return <p className="agent-count" aria-hidden="true" />;
-  const [lead, rest] = fill(t.home.agentCount, { n: "\u0000", date: v.noticesSince ? date(lang, v.noticesSince) : "…" }).split("\u0000");
+  const [lead, rest] = fill(t.home.agentCount, {
+    n: "\u0000",
+    date: v.noticesSince ? date(lang, v.noticesSince) : "…",
+  }).split("\u0000");
   return (
     <p className="agent-count">
       {lead}
       <strong className="agent-n numeral">{num(lang, v.notices)}</strong>
       {rest}
-      {v.noticesOnchain > 0 ? <span className="agent-chain">{fill(t.home.agentCountOnchain, { n: num(lang, v.noticesOnchain) })}</span> : null}
+      {v.noticesOnchain > 0 ? (
+        <span className="agent-chain">
+          {fill(t.home.agentCountOnchain, { n: num(lang, v.noticesOnchain) })}
+        </span>
+      ) : null}
     </p>
   );
 }
@@ -56,7 +66,9 @@ export function McpCall() {
           </pre>
         </figure>
       </div>
-      <p className="mcp-foot">{fill(t.home.mcpCaptured, { date: date(lang, call.capturedAt) })}</p>
+      <p className="mcp-foot">
+        {fill(t.home.mcpCaptured, { date: date(lang, call.capturedAt) })}
+      </p>
     </section>
   );
 }
