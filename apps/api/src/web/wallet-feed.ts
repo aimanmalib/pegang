@@ -96,8 +96,9 @@ export function registerWalletFeed(app: FastifyInstance, d: WalletFeedDeps): voi
     const items = b.notices
       .map((n) => {
         const url = `${d.publicUrl}/n/${n.id}.json`;
-        const tx = noticeView(n, d).tx;
-        const desc = `dataHash ${n.dataHash}${tx ? ` · ${tx}` : ""}`;
+        const { tx, block } = noticeView(n, d);
+        const at = block && d.text.block ? `${d.text.block} ${block} · ` : "";
+        const desc = `${at}dataHash ${n.dataHash}${tx ? ` · ${tx}` : ""}`;
         return `<item><title>${xml(noticeTitle(n, d.text))}</title><link>${xml(url)}</link><guid isPermaLink="true">${xml(url)}</guid><pubDate>${new Date(n.createdAt).toUTCString()}</pubDate><description>${xml(desc)}</description></item>`;
       })
       .join("");

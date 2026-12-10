@@ -23,6 +23,7 @@ const TEXT: NoticeText = {
   kinds: { "1": "minted", "3": "multiplier changed", "5": "paused <changed>" },
   walletFeedTitle: "Notices for {wallet}",
   walletFeedDescription: "Held & followed",
+  block: "Block",
 };
 const LIMITS = { kinds: [2, 3, 4, 5], limit: 10, cache_s: 300 };
 
@@ -101,12 +102,14 @@ describe("per wallet feed", () => {
     expect(r.headers["content-type"]).toContain("application/rss+xml");
     expect(XMLValidator.validate(r.body)).toBe(true);
     expect(r.body).toContain("paused &lt;changed&gt;");
-    const doc = new XMLParser().parse(r.body) as { rss: { channel: { title: string; description: string; item: { title: string; guid: string; pubDate: string }[] } } };
+    const doc = new XMLParser().parse(r.body) as { rss: { channel: { title: string; description: string; item: { title: string; guid: string; pubDate: string; description: string }[] } } };
     const ch = doc.rss.channel;
     expect(ch.title).toBe("Notices for 0x1111…1111");
     expect(ch.description).toBe("Held & followed");
     expect(ch.item.map((i) => i.title)).toEqual(["TSLAc: paused <changed>", "NVDAc: multiplier changed"]);
     expect(ch.item.every((i) => /^https:\/\/example\.test\/n\/\d+\.json$/.test(i.guid) && !Number.isNaN(Date.parse(i.pubDate)))).toBe(true);
+    // Each item names the Base block its notice was read at (J2n: an RSS reader shows where to check it on chain).
+    expect(ch.item.map((i) => i.description.split(" · ")[0])).toEqual(["Block 103", "Block 101"]);
   });
 
   it("Sepolia index: the latest follow or unfollow per token decides what a wallet follows", () => {

@@ -19,6 +19,8 @@ export interface NoticeText {
   /** Per wallet feed title with {wallet} (short address) and description (wallet-feed.ts). */
   walletFeedTitle?: string;
   walletFeedDescription?: string;
+  /** Label before the Base block number in RSS item descriptions (wallet-feed.ts). */
+  block?: string;
 }
 
 export interface NoticeRouteDeps {
