@@ -78,6 +78,8 @@ export interface Meta {
   liveStrip?: { count: number; refresh_s: number; retry_s: number } | null;
   /** limits.json engine.price_stale_after_s: a pool price older than this carries a stale tag. */
   priceStaleAfterS?: number;
+  /** Base App / Farcaster mini app on (flags.json miniapp): the page calls the mini app SDK ready() inside a host. */
+  miniapp?: boolean;
 }
 export interface ChainStats {
   live: boolean;

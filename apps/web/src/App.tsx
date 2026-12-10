@@ -14,6 +14,7 @@ import { Club } from "./pages/Club";
 import { Wallet } from "./pages/Wallet";
 import { WeeklyIndex, WeeklyReport } from "./pages/Weekly";
 import { usePath } from "./router";
+import { miniappReady } from "./miniapp";
 import { UiContext } from "./ui";
 
 const Pass = lazy(() => import("./pages/Pass"));
@@ -75,6 +76,7 @@ export function App() {
       .catch(() => setMeta(null));
   }, []);
   useEffect(() => saveLang(lang), [lang]);
+  useEffect(() => miniappReady(meta?.miniapp), [meta]);
 
   const ui = useMemo(() => ({ lang, t, meta, setLang: setLangState }), [lang, t, meta]);
   const { page, title } = route(path, t);
