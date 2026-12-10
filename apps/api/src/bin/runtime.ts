@@ -25,6 +25,8 @@ export const sessionDbPath = () => join(dataDir(), "sessions.db");
 /** Daily usage counts (usage/counter.ts): counts only, no address or IP; its own file. */
 export const usageDbPath = () => join(dataDir(), "usage.db");
 export const relayDbPath = () => join(dataDir(), "relay.db");
+/** Mini app notification tokens and follows (J2m, miniapp/store.ts). */
+export const miniappDbPath = () => join(dataDir(), "miniapp.db");
 /** Base Sepolia (testnet) log index for /stats (sepolia/index-store.ts): public log data only; rebuilt from the chain if removed. */
 export const sepoliaIndexDbPath = () => join(dataDir(), "sepolia-index.db");
 

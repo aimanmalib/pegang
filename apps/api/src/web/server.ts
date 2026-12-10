@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { registerPassRoutes, type PassDeps } from "../pass/routes.js";
 import { ogTags, withOg, type OgText } from "./og.js";
 import { miniappTags, registerMiniapp, type MiniappDeps } from "./miniapp.js";
+import { registerMiniappNotify, type MiniappNotifyRoutes } from "../miniapp/routes.js";
 import { registerNoticeRoutes } from "./notices.js";
 import { registerInboxRoutes, type InboxDeps } from "../inbox/routes.js";
 import { registerReceiptRoutes } from "../receipt/routes.js";
@@ -54,7 +55,7 @@ export interface WebDeps {
   /** limits.json web.liveStrip, reported in /api/meta: how many latest notices the home page lists and how often it reads /feed.json again (JR4). */
   liveStrip?: LiveStrip | null | undefined;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean; miniapp?: boolean; x402?: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean; miniapp?: boolean; miniapp_notify?: boolean; x402?: boolean };
   feedLimit: number;
   /** limits.json web.feed_groups: multiplier notices first, routine notices one entry per day on /feed. */
   feedGroups?: FeedGrouping | undefined;
@@ -102,6 +103,8 @@ export interface WebDeps {
   x402?: Pick<X402Deps, "config" | "texts" | "facilitator"> | undefined;
   /** Base App / Farcaster mini app (web/miniapp.ts): manifest, 3:2 embed card and fc:miniapp tags, only while flags.miniapp is on. */
   miniapp?: MiniappDeps | undefined;
+  /** Mini app notification routes (miniapp/routes.ts), only while flags.miniapp and flags.miniapp_notify are on. */
+  miniappNotify?: Omit<MiniappNotifyRoutes, "ip"> | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -132,10 +135,12 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   const relayOn = Boolean(d.flags.inbox && d.inbox && d.flags.sepolia_relay && d.relay);
   const liveStrip = d.liveStrip ? { count: d.liveStrip.count, refresh_s: d.liveStrip.refresh_s, retry_s: d.liveStrip.retry_s } : null;
   const retries = d.walletRetries ? { count: d.walletRetries.count, base_ms: d.walletRetries.base_ms, max_ms: d.walletRetries.max_ms } : null;
+  const notifyOn = Boolean(d.flags.miniapp && d.miniapp && d.flags.miniapp_notify && d.miniappNotify);
+  if (notifyOn && d.miniappNotify) registerMiniappNotify(app, { ...d.miniappNotify, ip: (req) => who(req).ip });
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip, priceStaleAfterS: priceStaleAfterS(), miniapp: Boolean(d.flags.miniapp && d.miniapp) };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip, priceStaleAfterS: priceStaleAfterS(), miniapp: Boolean(d.flags.miniapp && d.miniapp), miniappNotify: notifyOn };
   });
 
   app.get("/api/health", async (_req, reply) => {

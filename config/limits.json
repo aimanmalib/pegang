@@ -312,5 +312,20 @@
     "payTo": "0xFaCbE4B460931876bdab31D19E610a2242a19BfD",
     "facilitatorUrl": "https://x402.org/facilitator",
     "maxTimeoutS": 60
+  },
+  "miniapp_notify": {
+    "$comment": "Mini app notifications (J2m, ADR 0067). kinds: notice kinds that notify (same as web.wallet_feed). poll_s: how often the API looks for new notices. per_fid_per_day: notifications one fid can get in a UTC day (hosts allow 100). max_follows: tokens one fid can follow. title_max / body_max / tokens_per_request: host limits from the mini app specification. key_cache_s / jwks_cache_s: how long an app key check or the Quick Auth keys are reused. per_ip_per_minute: webhook and follow requests from one client. body_bytes: largest accepted request body. send_timeout_ms: wait for a host's notification endpoint.",
+    "kinds": [2, 3, 4, 5],
+    "poll_s": 60,
+    "per_fid_per_day": 20,
+    "max_follows": 25,
+    "title_max": 32,
+    "body_max": 128,
+    "tokens_per_request": 100,
+    "key_cache_s": 600,
+    "jwks_cache_s": 3600,
+    "per_ip_per_minute": 30,
+    "body_bytes": 4096,
+    "send_timeout_ms": 8000
   }
 }

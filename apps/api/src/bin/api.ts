@@ -30,6 +30,8 @@ import { relayRoutes, sepoliaParts } from "../relay/setup.js";
 import { symbolMap } from "../web/read.js";
 import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
+import { miniappNotify } from "../miniapp/setup.js";
+import { MiniappStore, openMiniappDb } from "../miniapp/store.js";
 import { mcpTexts } from "../mcp/routes.js";
 import { x402Config, x402Texts } from "../x402/config.js";
 import { tokenEvents, tokenInfo } from "../ask/events.js";
@@ -37,12 +39,12 @@ import { openUsageDb } from "../usage/counter.js";
 import { usageFromConfig } from "../usage/setup.js";
 import { openIndexDb, SepoliaIndex } from "../sepolia/index-store.js";
 import { sepoliaStatsSource } from "../sepolia/stats.js";
-import { legacyApiDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
+import { legacyApiDbPath, miniappDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; wallet_feed: WalletFeedLimits; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean; miniapp?: boolean; x402?: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean; miniapp?: boolean; miniapp_notify?: boolean; x402?: boolean }>("flags");
 // Base App / Farcaster mini app (J2g): manifest, embed tags and the frame-ancestors opening exist only while flags.miniapp is on.
-const miniapp = flags.miniapp ? miniappDeps(limits.web.public_url) : undefined;
+const miniapp = flags.miniapp ? miniappDeps(limits.web.public_url, Boolean(flags.miniapp_notify)) : undefined;
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
 const { wallet: readers } = productionReaders(mainnet);
@@ -97,6 +99,12 @@ const ask = askConfig();
 const chat = flags.ask ? envChat(ask) : null;
 if (flags.ask && !chat) log("ask_off", { reason: "PEGANG_LLM_BASE_URL or PEGANG_LLM_API_KEY missing" });
 
+// Mini app notifications (J2m, ADR 0067): fid, host token and followed tokens in miniapp.db; flags.miniapp_notify.
+const miniappDb = miniapp && flags.miniapp_notify ? openMiniappDb(miniappDbPath()) : null;
+const notify = miniappDb
+  ? miniappNotify({ engine: db, store: new MiniappStore(miniappDb), publicUrl: limits.web.public_url, tokens: () => symbolMap(db), log })
+  : null;
+
 const compute = (w: Hex) => walletPosition(db, readers, cfg, w, monitoredTokens(db), Math.floor(Date.now() / 1000), cache);
 const app = await buildServer({
   db,
@@ -115,8 +123,9 @@ const app = await buildServer({
   shareIntent: limits.web.share_intent,
   sitemap: limits.web.sitemap,
   og: { publicUrl: limits.web.public_url, text: ogText() },
-  csp: cspHeader(miniapp ? withMiniappFrames(limits.web.csp, miniapp.config.frame_ancestors) : limits.web.csp, [mainnet.rpc.primary]),
+  csp: cspHeader(miniapp ? withMiniappFrames(limits.web.csp, miniapp.config.frame_ancestors, miniapp.config.webhook_path && miniapp.config.notify ? [miniapp.config.notify.quick_auth.origin] : []) : limits.web.csp, [mainnet.rpc.primary]),
   miniapp,
+  miniappNotify: notify?.routes,
   inbox: (ip) =>
     inboxDeps({
       db,
@@ -162,6 +171,7 @@ const app = await buildServer({
 const port = Number(process.env.PORT ?? 8080);
 await app.listen({ port, host: process.env.HOST ?? "0.0.0.0" });
 log("api_started", { port });
+notify?.start();
 
 const shutdown = async () => {
   await app.close();
@@ -170,6 +180,7 @@ const shutdown = async () => {
   usageDb.close();
   relayDb?.close();
   indexDb.close();
+  miniappDb?.close();
   process.exit(0);
 };
 process.on("SIGTERM", () => void shutdown());

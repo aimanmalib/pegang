@@ -19,6 +19,8 @@ export interface MiniappConfig {
   cache_s: number;
   embed: { image_path: string; width: number; height: number; paths: string[] };
   frame_ancestors: string[];
+  /** Notification events and their checks (J2m, miniapp/setup.ts); absent in older configs. */
+  notify?: { key_registry: { chain_id: number; rpc: string; address: string }; quick_auth: { origin: string }; notification_hosts: string[] };
 }
 
 export interface MiniappText {
@@ -41,11 +43,13 @@ export interface MiniappDeps {
   siteImagePath: string;
 }
 
-/** Config, English text and colours from the config files. The manifest is one language; English is what hosts show. */
-export function miniappDeps(publicUrl: string): MiniappDeps {
+/** Config, English text and colours from the config files. The manifest is one language; English is what hosts show.
+ * `notify` (flags.json miniapp_notify) keeps webhook_path; off, the manifest carries no webhookUrl. */
+export function miniappDeps(publicUrl: string, notify = false): MiniappDeps {
   const limits = loadConfig<{ web: { og: { image_path: string } }; pass: { card_palette: { paper: string } } }>("limits");
   const text = (loadMessages("en") as { miniapp: MiniappText }).miniapp;
-  return { config: loadConfig<MiniappConfig>("miniapp"), text, publicUrl, splashColor: limits.pass.card_palette.paper, siteImagePath: limits.web.og.image_path };
+  const config = loadConfig<MiniappConfig>("miniapp");
+  return { config: notify ? config : { ...config, webhook_path: null }, text, publicUrl, splashColor: limits.pass.card_palette.paper, siteImagePath: limits.web.og.image_path };
 }
 
 /** The `miniapp` object of the domain manifest (miniapps.farcaster.xyz specification, version 1). */
@@ -118,6 +122,9 @@ export function registerMiniapp(app: FastifyInstance, d: MiniappDeps): void {
 }
 
 /** CSP directives with frame-ancestors opened to the configured mini app web clients (only called while the flag is on). */
-export function withMiniappFrames(directives: CspDirectives, ancestors: string[]): CspDirectives {
-  return { ...directives, "frame-ancestors": ["'self'", ...ancestors] };
+export function withMiniappFrames(directives: CspDirectives, ancestors: string[], connect: string[] = []): CspDirectives {
+  const out: CspDirectives = { ...directives, "frame-ancestors": ["'self'", ...ancestors] };
+  // Quick Auth (J2m): the mini app SDK fetches its token from the issuer, so connect-src opens to it while notifications are on.
+  if (connect.length > 0) out["connect-src"] = [...(directives["connect-src"] ?? ["'self'"]), ...connect];
+  return out;
 }
