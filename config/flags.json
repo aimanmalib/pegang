@@ -1,5 +1,5 @@
 {
-  "$comment": "Feature switches. Unfinished flows stay off. The owner kill switch turns off notices_onchain, telegram and ask. inbox stays off until the Holder Pass is on chain (briefings go to pass holders only). receipts stays off until the pass is on chain and the attester key is in the API container (K5 kill switch). sepolia_relay turns on the Base Sepolia (testnet) relay (pass, follow and receipts sent by the attester for signed-in wallets); it needs inbox and the Sepolia attester key in the API container. SP5 (8 Dec 2026): mint_ui, inbox, receipts, notices_onchain and sepolia_relay on for Base Sepolia (testnet); with no mainnet contracts or mainnet attester key the mainnet pass and receipt routes stay off by themselves. miniapp serves the Base App / Farcaster mini app manifest (/.well-known/farcaster.json), the fc:miniapp embed tags and the mini app SDK ready call (config/miniapp.json, ADR 0057); turned on by the deploy that checks it live (J2i, 10 Dec 2026). x402 answers requests past the free per-minute limit on GET /v1/* and POST /mcp with HTTP 402 and x402 payment terms (Base Sepolia testnet, limits.json x402, ADR 0064) instead of 429; off until the deploy that checks it (J2k).",
+  "$comment": "Feature switches. Unfinished flows stay off. The owner kill switch turns off notices_onchain, telegram and ask. inbox stays off until the Holder Pass is on chain (briefings go to pass holders only). receipts stays off until the pass is on chain and the attester key is in the API container (K5 kill switch). sepolia_relay turns on the Base Sepolia (testnet) relay (pass, follow and receipts sent by the attester for signed-in wallets); it needs inbox and the Sepolia attester key in the API container. SP5 (8 Dec 2026): mint_ui, inbox, receipts, notices_onchain and sepolia_relay on for Base Sepolia (testnet); with no mainnet contracts or mainnet attester key the mainnet pass and receipt routes stay off by themselves. miniapp serves the Base App / Farcaster mini app manifest (/.well-known/farcaster.json), the fc:miniapp embed tags and the mini app SDK ready call (config/miniapp.json, ADR 0057); turned on by the deploy that checks it live (J2i, 10 Dec 2026). x402 answers requests past the free per-minute limit on GET /v1/* and POST /mcp with HTTP 402 and x402 payment terms (Base Sepolia testnet, limits.json x402, ADR 0064) instead of 429; turned on by the deploy that checks it live (J2k, 10 Dec 2026). Undo: set it to false (429 again).",
   "mint_ui": true,
   "notices_onchain": true,
   "telegram": false,
@@ -9,5 +9,5 @@
   "receipts": true,
   "sepolia_relay": true,
   "miniapp": true,
-  "x402": false
+  "x402": true
 }
