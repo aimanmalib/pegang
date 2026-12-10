@@ -1,5 +1,5 @@
 {
-  "$comment": "Final submission form (J2d). scripts/hantar/fill.mjs fills docs/hantar/BORANG.md from measured files and writes the paste-ready page. 'owner' slots are read at generation time from the owner's fact register (command 'fakta dapat <id> <key>') and written into the generated page only, never into the repo. 'stockOptions' are the form's tokenized stock boxes; a box is ticked only when the engine monitors that symbol on the day (/v1/tokens symbols in the newest evidence/measured/stats-*.json). 'stockAliases' maps a form label to the symbol the engine reports when the form spells it differently (the form lists SPXCc, Coinbase lists SPCXc). 'topPosts' = how many sent progress posts go into the top posts field, newest first; the submission post is never one of them. 'repoOrDocs' = the 'GitHub repo or technical docs' field: https://github.com/<repo> only when gh reports the repo PUBLIC when the page is generated, otherwise the first of 'docsLinks' that answers HTTP 200.",
+  "$comment": "Final submission form (J2d). scripts/hantar/fill.mjs fills docs/hantar/BORANG.md from measured files and writes the paste-ready page. 'owner' slots are read at generation time from the owner's fact register (command 'fakta dapat <id> <key>') and written into the generated page only, never into the repo. 'stockOptions' are the form's tokenized stock boxes; a box is ticked only when the engine monitors that symbol on the day (/v1/tokens symbols in the newest evidence/measured/stats-*.json). 'stockAliases' maps a form label to the symbol the engine reports when the form spells it differently (the form lists SPXCc, Coinbase lists SPCXc). 'topPosts' = how many sent progress posts go into the top posts field, newest first; the submission post is never one of them. 'repoOrDocs' = the 'GitHub repo or technical docs' field: https://github.com/<repo> only when gh reports the repo PUBLIC when the page is generated, otherwise the first of 'docsLinks' that answers HTTP 200. 'socials' = the 'Project socials' field: 'links' joined by 'separator', plus https://github.com/<repoOrDocs.repo> only when the same gh check reports the repo PUBLIC (a private repo link would show judges a 404).",
   "owner": {
     "legal_name": { "fakta": ["pemilik", "nama_penuh"] },
     "telegram_handle": { "fakta": ["telegram", "nama_pengguna"], "prefix": "@" }
@@ -7,6 +7,7 @@
   "stockOptions": ["NVDAc", "AAPLc", "METAc", "GOOGLc", "AMZNc", "TSLAc", "MSFTc", "SPXCc", "SNDKc", "MSTRc"],
   "stockAliases": { "SPXCc": "SPCXc" },
   "topPosts": 3,
+  "socials": { "links": ["https://x.com/aimanmalib_"], "separator": " · " },
   "repoOrDocs": {
     "repo": "aimanmalib/pegang",
     "docsLinks": ["https://pegang.sasateguh.com/docs", "https://pegang.sasateguh.com/openapi.json", "https://pegang.sasateguh.com/skill.md"]

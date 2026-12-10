@@ -26,6 +26,8 @@ const submissionDaySlots = [
   "nvda_holders_date",
   // Repo URL while PUBLIC, else a public docs link answering 200 (checked by fill.mjs on generation day).
   "repo_or_docs",
+  // Project socials: X always, the repo link only while PUBLIC (same check as repo_or_docs).
+  "socials",
   // Posts (config/bip.json) and the owner's details (fact register, page only).
   "submission_post_url",
   "top_posts",

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, checkRepoOrDocs, chooseRepoOrDocs, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
+import { build, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -83,7 +83,7 @@ test('the real draft: fixed answers, contract addresses from config, no old vers
 
 test('with every measurement and the owner values present, nothing is missing and the post fits on X', () => {
   const rules = json('config/bip.json').rules;
-  const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats, holders, bip, submission: SUBMISSION, owner, repoOrDocs: 'https://pegang.sasateguh.com/docs' });
+  const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats, holders, bip, submission: SUBMISSION, owner, repoOrDocs: 'https://pegang.sasateguh.com/docs', socials: 'https://x.com/aimanmalib_' });
   const { fields, missing } = build(REAL, values, rules);
   assert.deepEqual(missing, []);
   const by = Object.fromEntries(fields.map((f) => [f.title, f]));
@@ -102,7 +102,7 @@ test('with every measurement and the owner values present, nothing is missing an
 
 test('a missing measurement or owner value leaves the slot and is reported, so the page exits 1', () => {
   const { missing } = build(REAL, slotValues({ audit: null, stats: null, bip: { posts: [] }, submission: SUBMISSION }));
-  for (const k of ['legal_name', 'telegram_handle', 'tokens', 'stocks_ticked', 'submission_post_url', 'top_posts', 'passes', 'nvda_holders', 'repo_or_docs'])
+  for (const k of ['legal_name', 'telegram_handle', 'tokens', 'stocks_ticked', 'submission_post_url', 'top_posts', 'passes', 'nvda_holders', 'repo_or_docs', 'socials'])
     assert.ok(missing.includes(k), k);
 });
 
@@ -203,6 +203,7 @@ test('the PH7 field texts are pasted as written (slots only where a number is me
   assert.equal(live.length, (REAL.match(/Do not tick Live on Base Mainnet/g) ?? []).length, 'only the warning not to tick it may name the option');
   assert.equal(v('Deployment status'), 'Base Sepolia Testnet (not judged less favorably)');
   assert.equal(v('GitHub repo or technical docs'), '{repo_or_docs}');
+  assert.equal(v('Project socials'), '{socials}');
 });
 
 test('repo link only while the repo is PUBLIC; otherwise the first docs link that answers 200', () => {
@@ -231,4 +232,35 @@ test('checkRepoOrDocs asks gh for the visibility and curl for each link, measuri
     throw new Error(`${cmd} unavailable`);
   };
   assert.equal(checkRepoOrDocs(spec, gone).value, null);
+});
+
+test('socials name the repo only while it is PUBLIC', () => {
+  const spec = SUBMISSION.socials;
+  const repo = 'https://github.com/aimanmalib/pegang';
+  assert.equal(chooseSocials('PUBLIC', spec, repo), `${spec.links.join(spec.separator)}${spec.separator}${repo}`);
+  for (const vis of ['PRIVATE', 'INTERNAL', null]) {
+    assert.equal(chooseSocials(vis, spec, repo), spec.links.join(spec.separator), String(vis));
+    assert.doesNotMatch(chooseSocials(vis, spec, repo), /github\.com/);
+  }
+  assert.equal(chooseSocials('PRIVATE', { links: [] }, repo), null);
+});
+
+test('a PRIVATE repo leaves github.com out of every field of the generated page; PUBLIC shows it', () => {
+  const spec = SUBMISSION.repoOrDocs;
+  const codes = Object.fromEntries(spec.docsLinks.map((u) => [u, 200]));
+  const fake = (vis) => (cmd, args) => (cmd === 'gh' ? `${vis}\n` : String(codes[args[args.length - 1]] ?? 0));
+  const page = (vis) => {
+    const links = linkValues(checkRepoOrDocs(spec, fake(vis)), SUBMISSION);
+    const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats, holders, bip, submission: SUBMISSION, owner, ...links });
+    const { fields, missing } = build(REAL, values, json('config/bip.json').rules);
+    assert.deepEqual(missing, [], vis);
+    return { fields, text: html({ fields, missing, measuredAt: {} }) };
+  };
+  const priv = page('PRIVATE');
+  for (const f of priv.fields) assert.doesNotMatch(f.value, /github\.com/, f.title);
+  assert.doesNotMatch(priv.text, /github\.com/);
+  assert.equal(priv.fields.find((f) => f.title === 'Project socials').value, 'https://x.com/aimanmalib_');
+  const pub = page('PUBLIC');
+  assert.match(pub.fields.find((f) => f.title === 'Project socials').value, /github\.com\/aimanmalib\/pegang$/);
+  assert.match(pub.fields.find((f) => f.title === 'GitHub repo or technical docs').value, /github\.com\/aimanmalib\/pegang$/);
 });

@@ -40,7 +40,7 @@ Pegang is an agent for people who already hold Coinbase tokenized stocks on Base
 
 ## Project socials
 
-https://x.com/aimanmalib_ · https://github.com/aimanmalib/pegang
+{socials}
 
 ## Builder Code
 

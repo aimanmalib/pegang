@@ -79,7 +79,7 @@ export function tickedStocks(options, aliases, symbols) {
 }
 
 /** Slot values from the measurement objects. Unknown or absent values are left out (the slot stays visible). */
-export function slotValues({ audit, auditAt, stats, holders, bip, submission = {}, owner = {}, repoOrDocs = null }) {
+export function slotValues({ audit, auditAt, stats, holders, bip, submission = {}, owner = {}, repoOrDocs = null, socials = null }) {
   const v = {};
   const put = (k, x) => {
     if (x !== undefined && x !== null && x !== '') v[k] = String(x);
@@ -110,6 +110,7 @@ export function slotValues({ audit, auditAt, stats, holders, bip, submission = {
     v.nvda_holders_date = dayMonth(nvda.lastUpdated ?? holders.measuredAt);
   }
   put('repo_or_docs', repoOrDocs);
+  put('socials', socials);
   const sent = sentPosts(bip);
   if (sent.length) v.post_urls = sent.map((p) => p.url).join('\n');
   const top = sent.filter((p) => p.url !== bip?.submissionPost?.url).reverse().slice(0, submission.topPosts ?? 3);
@@ -126,6 +127,19 @@ export function slotValues({ audit, auditAt, stats, holders, bip, submission = {
 export function chooseRepoOrDocs(visibility, repoUrl, docs) {
   if (visibility === 'PUBLIC' && repoUrl) return repoUrl;
   return (docs ?? []).find((d) => d.status === 200)?.url ?? null;
+}
+
+/** The "Project socials" value: the configured links, plus the repo URL only while the repo is PUBLIC. No links = null. */
+export function chooseSocials(visibility, spec, repoUrl) {
+  const links = [...(spec?.links ?? [])];
+  if (visibility === 'PUBLIC' && repoUrl) links.push(repoUrl);
+  return links.length ? links.join(spec?.separator ?? ' · ') : null;
+}
+
+/** Both link slots from one visibility check (checkRepoOrDocs), so the page never shows the repo in one field and hides it in another. */
+export function linkValues(link, submission) {
+  const repo = submission?.repoOrDocs?.repo;
+  return { repoOrDocs: link?.value ?? null, socials: chooseSocials(link?.visibility ?? null, submission?.socials, repo ? `https://github.com/${repo}` : null) };
 }
 
 /** Reads the repo visibility with gh and each docs link status with curl (header x-pegang-measure, so usage counts leave it out). */
@@ -266,7 +280,7 @@ function main(argv) {
   const auditAt = auditFile ? stampOf(auditFile) : null;
   const link = checkRepoOrDocs(submission.repoOrDocs);
   console.error(`fill.mjs: repo ${link.visibility ?? 'unknown'}; docs ${link.docs.map((d) => `${d.url} ${d.status}`).join(', ') || 'none'} -> ${link.value ?? 'none'}`);
-  const values = slotValues({ audit, auditAt, stats, holders, bip, submission, owner, repoOrDocs: link.value });
+  const values = slotValues({ audit, auditAt, stats, holders, bip, submission, owner, ...linkValues(link, submission) });
   const { fields, missing } = build(md, values, bip.rules);
   const over = fields.filter((f) => f.x?.over).map((f) => `${f.title} ${f.x.length} > ${f.x.max}`);
   if (over.length) console.error(`fill.mjs: too long for X: ${over.join('; ')}`);
