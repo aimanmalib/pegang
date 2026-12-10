@@ -192,7 +192,7 @@ describe("usage counts through the server (KP28)", () => {
     await app.inject({ url: `/api/w/${w}`, headers: { "x-pegang-client": "web" }, remoteAddress: OUT });
     await app.inject({ url: `/api/w/${w}`, headers: { "x-pegang-client": "web" }, remoteAddress: "198.51.100.4" });
     const u = await usage(app);
-    expect(u.today).toEqual({ wallet_lookups: 1, v1_calls_program: 1, skill_fetches: 1, mcp_calls: 0 });
+    expect(u.today).toEqual({ wallet_lookups: 1, v1_calls_program: 1, skill_fetches: 1, mcp_calls: 0, x402_settled: 0 });
     expect(u.method).toBe((loadMessages("en") as { usage: { method: string } }).usage.method);
     const site = (await app.inject({ url: "/api/stats", remoteAddress: OUT })).json() as { usage: { today: Record<string, number> } | null };
     expect(site.usage?.today.wallet_lookups).toBe(1);
@@ -218,7 +218,7 @@ describe("API documents", () => {
   });
 
   it("names contract addresses when given and says not deployed otherwise", () => {
-    const base = { publicUrl: "u", chainId: 8453, perMinute: 60, builderCode: "bc", builderSuffix: "0x00", disclaimer: "d", notDeployed: "NOT_YET" };
+    const base = { publicUrl: "u", chainId: 8453, perMinute: 60, builderCode: "bc", builderSuffix: "0x00", disclaimer: "d", notDeployed: "NOT_YET", overLimit: "o" };
     expect(skillMd({ ...base, pass: null, agent: null })).toContain("PegangPass: NOT_YET");
     expect(skillMd({ ...base, pass: "0xpass", agent: "0xagent" })).toContain("PegangPass: 0xpass");
   });
@@ -228,7 +228,7 @@ describe("API documents", () => {
     try {
       mkdirSync(join(dir, "api"));
       writeFileSync(join(dir, "api", "skill.md"), "{{nope}}");
-      expect(() => skillMd({ publicUrl: "", chainId: 1, perMinute: 1, pass: null, agent: null, builderCode: "", builderSuffix: "", disclaimer: "", notDeployed: "" }, dir)).toThrow(/nope/);
+      expect(() => skillMd({ publicUrl: "", chainId: 1, perMinute: 1, pass: null, agent: null, builderCode: "", builderSuffix: "", disclaimer: "", notDeployed: "", overLimit: "" }, dir)).toThrow(/nope/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

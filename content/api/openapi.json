@@ -241,12 +241,13 @@
       },
       "UsageMetrics": {
         "type": "object",
-        "required": ["wallet_lookups", "v1_calls_program", "skill_fetches", "mcp_calls"],
+        "required": ["wallet_lookups", "v1_calls_program", "skill_fetches", "mcp_calls", "x402_settled"],
         "properties": {
           "wallet_lookups": { "type": "integer", "minimum": 0, "description": "Distinct wallets looked up (one wallet counts once per UTC day)" },
           "v1_calls_program": { "type": "integer", "minimum": 0, "description": "Answered /v1 calls from programs, not from the site's own pages" },
           "skill_fetches": { "type": "integer", "minimum": 0, "description": "GET of skill.md, openapi.json and the Bankr skill file" },
-          "mcp_calls": { "type": "integer", "minimum": 0, "description": "MCP tool calls" }
+          "mcp_calls": { "type": "integer", "minimum": 0, "description": "MCP tool calls" },
+          "x402_settled": { "type": "integer", "minimum": 0, "description": "x402 payments settled past the free limit (Base Sepolia testnet; project wallets left out)" }
         }
       },
       "Usage": {

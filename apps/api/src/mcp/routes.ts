@@ -13,6 +13,7 @@ import { z } from "zod";
 import type { UsageCounter } from "../usage/counter.js";
 import { contentDir } from "../v1/docs.js";
 import { minuteLimiter } from "../wallet/lookup.js";
+import type { X402Gate } from "../x402/gate.js";
 
 export const MCP_TOOLS = ["wallet_units", "token_multiplier", "notices", "ask"] as const;
 export type McpToolName = (typeof MCP_TOOLS)[number];
@@ -41,6 +42,8 @@ export interface McpDeps {
   /** Origin the /v1/ask route accepts; null when Tanya Pegang is off (the ask tool then answers the /v1 404). */
   askOrigin: string | null;
   usage?: UsageCounter | undefined;
+  /** Optional x402 past the free limit (ADR 0064): a POST /mcp past it is offered payment (HTTP 402) instead of 429. */
+  x402?: X402Gate | undefined;
 }
 
 /** Headers passed on to the inner /v1 request: the ones the client IP resolver and the usage counter read. */
@@ -77,7 +80,7 @@ export function registerMcpRoutes(app: FastifyInstance, d: McpDeps): void {
 
   const server = (req: FastifyRequest): McpServer => {
     const s = new McpServer({ name: d.texts.name, version: d.texts.version }, { instructions: d.texts.instructions });
-    const headers: Record<string, string> = { "x-pegang-client": "mcp" };
+    const headers: Record<string, string> = { "x-pegang-client": "mcp", ...(d.x402?.paid(req) ? d.x402.innerHeader() : {}) };
     for (const h of PASS_ON) {
       const v = req.headers[h];
       if (typeof v === "string") headers[h] = v;
@@ -100,12 +103,22 @@ export function registerMcpRoutes(app: FastifyInstance, d: McpDeps): void {
     return s;
   };
 
-  app.post("/mcp", async (req, reply) => {
+  // The minute limit runs as an onRequest hook, before the x402 hook (registered later), so a request past it can be offered payment.
+  app.addHook("onRequest", async (req, reply) => {
+    if (req.method !== "POST" || req.url.split("?")[0] !== "/mcp") return;
     const r = limited(d.ip(req));
-    if (!r.ok) return reply.code(429).header("retry-after", String(r.retryAfterS)).send({ jsonrpc: "2.0", error: { code: -32000, message: "limited" }, id: null });
+    if (r.ok) return;
+    reply.header("retry-after", String(r.retryAfterS));
+    if (d.x402?.offer(req)) return;
+    return reply.code(429).send({ jsonrpc: "2.0", error: { code: -32000, message: "limited" }, id: null });
+  });
+
+  app.post("/mcp", async (req, reply) => {
     const s = server(req);
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true }) // no sessionIdGenerator = stateless;
-    reply.hijack();
+    // A paid call is not hijacked: the x402 middleware holds the raw answer and settles after a 2xx before it is sent.
+    const paid = d.x402?.paid(req) === true;
+    if (!paid) reply.hijack();
     reply.raw.on("close", () => {
       void transport.close();
       void s.close();
@@ -113,6 +126,7 @@ export function registerMcpRoutes(app: FastifyInstance, d: McpDeps): void {
     reply.raw.setHeader("cache-control", "no-store");
     await s.connect(transport);
     await transport.handleRequest(req.raw, reply.raw, req.body);
+    return reply;
   });
 
   // Stateless server: no stream to open and no session to end.

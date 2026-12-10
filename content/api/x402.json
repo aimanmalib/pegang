@@ -1,0 +1,7 @@
+{
+  "$comment": "Texts for the optional x402 payment past the free limit (ADR 0064). Slots: {free} requests per minute, {usd} price, {network} network name. skillOff/skillOn replace the over-limit sentence in /skill.md; description is the x402 resource description.",
+  "description": "One Pegang read past the free limit of {free} requests per minute, paid in test USDC on {network}.",
+  "unpaid": "The free limit is {free} requests per minute per client IP. Wait for retry-after seconds, or pay USD {usd} in test USDC on {network} with x402 and send the request again.",
+  "skillOff": "A 429 answer carries a `retry-after` header in seconds.",
+  "skillOn": "Past that limit the answer is HTTP 402 with x402 payment terms (`PAYMENT-REQUIRED` header): wait for `retry-after` seconds, or pay USD {usd} in test USDC on {network} with an x402 client and send the request again. Payment is optional and only for calls past the free limit; it is settled only after a 2xx answer."
+}

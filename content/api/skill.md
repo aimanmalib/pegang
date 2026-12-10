@@ -7,8 +7,7 @@ share-equivalent units, the units added by distributions through the token multi
 reference price. Every figure carries the block or time it was read at. Pegang does not trade, hold funds, or give advice.
 
 Base URL: {{publicUrl}}. Full API description: {{publicUrl}}/openapi.json (human version: {{publicUrl}}/docs).
-GET routes are open to any origin, limited to {{perMinute}} requests per minute per client IP. A 429 answer carries a
-`retry-after` header in seconds.
+GET routes are open to any origin, limited to {{perMinute}} requests per minute per client IP. {{overLimit}}
 
 ## Read a position
 

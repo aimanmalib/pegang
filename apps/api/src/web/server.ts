@@ -28,6 +28,7 @@ import { registerV1Routes, type V1Deps } from "../v1/routes.js";
 import { registerClubRoutes, type ClubDeps } from "../club/routes.js";
 import { registerAskRoutes, type AskRouteDeps } from "../ask/routes.js";
 import { registerMcpRoutes, type McpTexts } from "../mcp/routes.js";
+import { registerX402, x402Gate, type X402Deps } from "../x402/gate.js";
 import { registerWeeklyRoutes, type WeeklyDeps } from "../weekly/routes.js";
 import { recordedCounts } from "./record.js";
 import { registerSitemapRoutes, type SitemapConfig } from "./sitemap.js";
@@ -52,7 +53,7 @@ export interface WebDeps {
   /** limits.json web.liveStrip, reported in /api/meta: how many latest notices the home page lists and how often it reads /feed.json again (JR4). */
   liveStrip?: LiveStrip | null | undefined;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean; miniapp?: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean; miniapp?: boolean; x402?: boolean };
   feedLimit: number;
   /** limits.json web.feed_groups: multiplier notices first, routine notices one entry per day on /feed. */
   feedGroups?: FeedGrouping | undefined;
@@ -94,6 +95,8 @@ export interface WebDeps {
   sepolia?: (() => SepoliaStats) | undefined;
   /** Base Sepolia (testnet) Holder Pass metadata at /api/pass/sepolia/<id> (sepolia/metadata.ts). */
   sepoliaMeta?: SepoliaMetaDeps | undefined;
+  /** Optional x402 payment past the free limit on GET /v1/* and POST /mcp (src/x402, ADR 0064): only while flags.x402 is on; needs v1. */
+  x402?: Pick<X402Deps, "config" | "texts" | "facilitator"> | undefined;
   /** Base App / Farcaster mini app (web/miniapp.ts): manifest, 3:2 embed card and fc:miniapp tags, only while flags.miniapp is on. */
   miniapp?: MiniappDeps | undefined;
 }
@@ -119,7 +122,8 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (usage) app.addHook("onResponse", async (req, reply) => usage.record({ method: req.method, url: req.url, ip: who(req).ip, headers: req.headers }, reply.statusCode));
 
   const publicUrl = d.og?.publicUrl ?? "";
-  if (d.v1) registerV1Routes(app, { ...d.v1, db: d.db, ip: (req) => who(req).ip, nowS, publicUrl, explorer: d.explorer });
+  const gate = d.flags.x402 && d.x402 && d.v1 ? x402Gate() : null;
+  if (d.v1) registerV1Routes(app, { ...d.v1, db: d.db, ip: (req) => who(req).ip, nowS, publicUrl, explorer: d.explorer, x402: gate ?? undefined });
 
   const receiptsOn = Boolean(d.flags.inbox && d.inbox && d.flags.receipts && d.receipt);
   const relayOn = Boolean(d.flags.inbox && d.inbox && d.flags.sepolia_relay && d.relay);
@@ -214,7 +218,18 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   if (d.sepoliaMeta) registerSepoliaMetadata(app, d.sepoliaMeta);
   const askRoute = d.flags.ask && d.ask ? d.ask((req) => who(req).ip) : null;
   if (askRoute) registerAskRoutes(app, askRoute);
-  if (d.v1 && d.mcp) registerMcpRoutes(app, { texts: d.mcp, perMinute: d.v1.limits.per_ip_per_minute, ip: (req) => who(req).ip, nowS, askOrigin: askRoute?.origin ?? null, usage });
+  if (d.v1 && d.mcp) registerMcpRoutes(app, { texts: d.mcp, perMinute: d.v1.limits.per_ip_per_minute, ip: (req) => who(req).ip, nowS, askOrigin: askRoute?.origin ?? null, usage, x402: gate ?? undefined });
+  // After the /v1 and /mcp limiter hooks, so a request is marked before the payment hook looks at it.
+  if (gate && d.x402 && d.v1)
+    registerX402(app, gate, {
+      ...d.x402,
+      freePerMinute: d.v1.limits.per_ip_per_minute,
+      publicUrl,
+      onSettled: (payer, req) => {
+        if (payer && usage?.isProjectWallet(payer)) return;
+        usage?.add("x402_settled", { ip: who(req).ip, headers: req.headers });
+      },
+    });
 
   app.all("/api/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));
   app.all("/v1/*", async (_req, reply) => reply.code(404).send({ error: "not_found" }));

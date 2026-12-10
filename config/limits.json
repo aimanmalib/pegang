@@ -295,5 +295,16 @@
     "skillPaths": ["/skill.md", "/openapi.json", "/bankr/SKILL.md"],
     "seen_max": 200000,
     "days": 7
+  },
+  "x402": {
+    "$comment": "Optional x402 payment past the free limit (J2j, ADR 0064). Free access is unchanged: a GET /v1/* or POST /mcp request within api.per_ip_per_minute never touches payment. Past that limit, with flags.x402 on, the answer is HTTP 402 with x402 terms instead of 429; a valid payment is verified with the facilitator, the request is answered, and the payment is settled only after a 2xx answer. network is a CAIP-2 id; only Base Sepolia (testnet) is accepted, because the facilitator that needs no account (x402.org/facilitator /supported, read 10 Dec 2026) lists eip155:84532 and not Base mainnet. asset USDC is the network's default token for the exact scheme. payTo is the existing mainnet deployer address (receive only; no new wallet, nothing signed by the project). Settled payments from config/sepolia.json projectWallets are never counted (usage metric x402_settled).",
+    "network": "eip155:84532",
+    "networkName": "Base Sepolia (testnet)",
+    "testnet": true,
+    "asset": "USDC",
+    "priceUsd": 0.001,
+    "payTo": "0xFaCbE4B460931876bdab31D19E610a2242a19BfD",
+    "facilitatorUrl": "https://x402.org/facilitator",
+    "maxTimeoutS": 60
   }
 }

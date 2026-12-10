@@ -30,6 +30,7 @@ import { symbolMap } from "../web/read.js";
 import type { SitemapConfig } from "../web/sitemap.js";
 import { answerDeps, askConfig, envChat } from "../ask/setup.js";
 import { mcpTexts } from "../mcp/routes.js";
+import { x402Config, x402Texts } from "../x402/config.js";
 import { tokenEvents, tokenInfo } from "../ask/events.js";
 import { openUsageDb } from "../usage/counter.js";
 import { usageFromConfig } from "../usage/setup.js";
@@ -38,7 +39,7 @@ import { sepoliaStatsSource } from "../sepolia/stats.js";
 import { legacyApiDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean; miniapp?: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean; miniapp?: boolean; x402?: boolean }>("flags");
 // Base App / Farcaster mini app (J2g): manifest, embed tags and the frame-ancestors opening exist only while flags.miniapp is on.
 const miniapp = flags.miniapp ? miniappDeps(limits.web.public_url) : undefined;
 const { mainnet, limits: engineLimits } = loadEngineSettings();
@@ -132,6 +133,7 @@ const app = await buildServer({
   relay: relayParts && !("off" in relayParts) ? (base) => relayRoutes(relayParts, base) : undefined,
   v1: v1Deps(),
   mcp: mcpTexts(),
+  x402: flags.x402 ? { config: x402Config(), texts: x402Texts() } : undefined,
   club: clubDeps(db, passFor, httpGet),
   weekly: weeklyDeps(db),
   usage: usageFromConfig(usageDb),

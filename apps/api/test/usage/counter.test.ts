@@ -63,7 +63,7 @@ describe("usage counter", () => {
     counter.record(req(`/v1/wallet/${PROJECT.toUpperCase().replace("0X", "0x")}`), 200);
     counter.add("mcp_calls", { ip: "10.0.0.5", headers: {} });
     counter.add("mcp_calls", { ip: "198.51.100.1", headers: { "x-pegang-measure": "1" } });
-    expect(counter.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 0 });
+    expect(counter.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 0, x402_settled: 0 });
   });
 
   it("counts /v1 calls from programs only, not the site's own pages", () => {

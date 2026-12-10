@@ -84,6 +84,8 @@ export interface UsageMetrics {
   v1_calls_program: number;
   skill_fetches: number;
   mcp_calls: number;
+  /** x402 payments settled past the free limit (Base Sepolia testnet; project wallets left out). */
+  x402_settled: number;
 }
 
 export interface UsageDay extends UsageMetrics {

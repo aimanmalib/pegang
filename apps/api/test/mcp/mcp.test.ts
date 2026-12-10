@@ -170,13 +170,13 @@ describe("MCP usage counts (KP28)", () => {
     const { app, usage } = await server();
     await rpc(app, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
     await rpc(app, "tools/list");
-    expect(usage.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 0 });
+    expect(usage.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 0, x402_settled: 0 });
     await call(app, "token_multiplier", { symbol: "NVDAc" });
-    expect(usage.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 1 });
+    expect(usage.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 1, x402_settled: 0 });
     await call(app, "token_multiplier", { symbol: "NVDAc" }, { "x-pegang-measure": "1" });
     await call(app, "token_multiplier", { symbol: "ZZZc" });
     expect(usage.summary().today.mcp_calls).toBe(1);
     await call(app, "notices", { since: 0 });
-    expect(usage.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 2 });
+    expect(usage.summary().today).toEqual({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 2, x402_settled: 0 });
   });
 });

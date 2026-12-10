@@ -7,6 +7,7 @@ import { hasNoticeTables, noticesSince } from "../agent/store.js";
 import { minuteLimiter } from "../wallet/lookup.js";
 import { noticeView } from "../web/notices.js";
 import { tokenDetail, tokenList } from "../web/read.js";
+import type { X402Gate } from "../x402/gate.js";
 
 export interface ApiLimits {
   per_ip_per_minute: number;
@@ -23,6 +24,8 @@ export interface V1Deps {
   openapi: () => unknown;
   skill: () => string;
   bankrSkill: () => string;
+  /** Optional x402 past the free limit (ADR 0064): a request past it is offered payment (HTTP 402) instead of 429. */
+  x402?: X402Gate | undefined;
 }
 
 const isV1Get = (req: FastifyRequest) => (req.method === "GET" || req.method === "HEAD") && req.url.startsWith("/v1/");
@@ -33,7 +36,12 @@ export function registerV1Routes(app: FastifyInstance, d: V1Deps): void {
   app.addHook("onRequest", async (req, reply) => {
     if (!isV1Get(req)) return;
     reply.header("access-control-allow-origin", "*");
+    if (d.x402?.paidInner(req)) return;
     const r = limited(d.ip(req));
+    if (!r.ok && d.x402?.offer(req)) {
+      reply.header("retry-after", String(r.retryAfterS));
+      return;
+    }
     if (!r.ok) return reply.code(429).header("retry-after", String(r.retryAfterS)).send({ error: "limited", retryAfterS: r.retryAfterS });
   });
 

@@ -5,6 +5,7 @@
 //   route sets on the /v1 request behind a tool call (x-pegang-client: mcp; that call is counted once, as mcp_calls).
 // - skill_fetches: answered GET of the agent documents (limits.json usage.skillPaths).
 // - mcp_calls: MCP tool calls (counted by the MCP route through `add`).
+// - x402_settled: x402 payments settled past the free limit (ADR 0064), counted through `add`; payers in projectWallets are left out.
 // Left out of every count: requests with x-pegang-measure, client IPs in limits.json usage.excludeIps (plus the host's own
 // address from the environment), and lookups of this project's own wallets.
 import { createHmac, randomBytes } from "node:crypto";
@@ -13,7 +14,7 @@ import Database from "better-sqlite3";
 import type { Db } from "../engine/db.js";
 import type { UsageDay, UsageMetrics, UsageSummary } from "../web/stats-types.js";
 
-export const METRICS = ["wallet_lookups", "v1_calls_program", "skill_fetches", "mcp_calls"] as const;
+export const METRICS = ["wallet_lookups", "v1_calls_program", "skill_fetches", "mcp_calls", "x402_settled"] as const;
 export type Metric = (typeof METRICS)[number];
 
 export const USAGE_SCHEMA = "CREATE TABLE IF NOT EXISTS usage_daily (day TEXT NOT NULL, metric TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, metric));";
@@ -39,6 +40,8 @@ export interface UsageCounter {
   record(req: UsageRequest, status: number): void;
   /** Adds one to a metric for a request (MCP tool calls); exclusions still apply. */
   add(metric: Metric, req: Pick<UsageRequest, "ip" | "headers">): void;
+  /** True for one of this project's own wallets (never counted). */
+  isProjectWallet(address: string): boolean;
   summary(): UsageSummary;
 }
 
@@ -51,7 +54,7 @@ export function openUsageDb(path: string): Db {
 
 const WALLET = /^\/(?:api\/w|v1\/wallet)\/(0x[0-9a-fA-F]{40})$/;
 const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const zero = (): UsageMetrics => ({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 0 });
+const zero = (): UsageMetrics => ({ wallet_lookups: 0, v1_calls_program: 0, skill_fetches: 0, mcp_calls: 0, x402_settled: 0 });
 const header = (h: UsageRequest["headers"], k: string) => {
   const v = h[k];
   return (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
@@ -128,6 +131,7 @@ export function usageCounter(db: Db, cfg: UsageConfig, o: CounterOptions): Usage
     add(metric, req) {
       if (!skip(req)) add(metric);
     },
+    isProjectWallet: (address) => project.has(address.toLowerCase()),
     summary() {
       const end = day();
       const start = dayOf(Date.parse(`${end}T00:00:00Z`) - (cfg.days - 1) * 86_400_000);
@@ -144,7 +148,7 @@ export function usageCounter(db: Db, cfg: UsageConfig, o: CounterOptions): Usage
       }
       const first = db.prepare("SELECT min(day) AS d FROM usage_daily").get() as { d: string | null };
       const last = days.at(-1);
-      const todayCounts = last ? { wallet_lookups: last.wallet_lookups, v1_calls_program: last.v1_calls_program, skill_fetches: last.skill_fetches, mcp_calls: last.mcp_calls } : zero();
+      const todayCounts = last ? { wallet_lookups: last.wallet_lookups, v1_calls_program: last.v1_calls_program, skill_fetches: last.skill_fetches, mcp_calls: last.mcp_calls, x402_settled: last.x402_settled } : zero();
       return { today: todayCounts, last7d, days, windowDays: cfg.days, since: first.d, method: o.method };
     },
   };
