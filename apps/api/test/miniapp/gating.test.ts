@@ -22,6 +22,7 @@ const server = (notify: boolean) =>
     flags: { us_block_mint: true, mint_ui: false, miniapp: true, miniapp_notify: notify },
     feedLimit: 10,
     explorer: "https://example.invalid",
+    webDist: null,
     miniapp: miniappDeps(URL_, notify),
     miniappNotify: {
       webhookPath: "/miniapp/webhook",
