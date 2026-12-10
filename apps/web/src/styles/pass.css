@@ -215,3 +215,10 @@
   gap: var(--space-4);
   max-width: 100%;
 }
+/* Same 44 px touch floor as .addr-list a and .docs-files a; the gap above keeps the two targets apart. */
+.wallet-feed-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}

@@ -1,9 +1,10 @@
 """Wallet page states that a healthy chain never shows (ADR 0031), checked against a running deploy with the wallet API answer
 replaced in the browser: (1) every try answers 503 -> "reading again" line, then the reason and the "Read the chain again" button;
-(2) a stale last good read -> the "as of block N" line above the holdings. Chromium desktop 1440, WebKit iPhone 13, WebKit 320 px;
-fails on horizontal overflow or a page error. Screenshots go to the directory given as the first argument.
+(2) a stale last good read -> the "as of block N" line above the holdings, and both Subscribe feed links (J2l) at least
+44 x 44 px. Chromium desktop 1440, WebKit iPhone 13, WebKit 320 px; fails on horizontal overflow, a small touch target or a page error. Screenshots go to the directory given as the first argument.
 
 Usage (host): PEGANG_BASE_URL=https://... ujian-pelayar.sh python3 e2e/wallet_states.py <out-dir>
+Optional PEGANG_API_URL: answer the page's /api/* calls from that origin (a local web build in front of a running API).
 """
 import json
 import os
@@ -24,8 +25,28 @@ def overflow(page) -> bool:
     return page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
 
 
+def small_targets(page, selector: str) -> list[str]:
+    """Links under selector whose box is under the 44 px touch floor (WCAG 2.5.5 size used across the site)."""
+    boxes = page.eval_on_selector_all(selector, "els => els.map(e => { const r = e.getBoundingClientRect(); return [e.getAttribute('href'), r.width, r.height]; })")
+    if not boxes:
+        return [f"{selector}: no links"]
+    return [f"{href} {w:.0f}x{h:.0f}" for href, w, h in boxes if w < 44 or h < 44]
+
+
+def api_from(api: str | None):
+    """Route /api/* to another origin when PEGANG_API_URL is set; otherwise let the request through."""
+    def handle(route):
+        if not api:
+            return route.fallback()
+        path = route.request.url.split("/api/", 1)[1]
+        res = route.fetch(url=f"{api}/api/{path}", headers={**route.request.headers, "x-pegang-measure": "1"})
+        route.fulfill(response=res)
+    return handle
+
+
 def main(out: Path) -> int:
     base = os.environ["PEGANG_BASE_URL"].rstrip("/")
+    api = os.environ.get("PEGANG_API_URL", "").rstrip("/") or None
     out.mkdir(parents=True, exist_ok=True)
     fails: list[str] = []
     with sync_playwright() as p:
@@ -41,6 +62,7 @@ def main(out: Path) -> int:
             page = ctx.new_page()
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+            page.route("**/api/**", api_from(api))
             page.route("**/api/w/*", lambda r: r.fulfill(status=503, headers={"retry-after": "1", "content-type": "application/json"}, body=UNAVAILABLE))
             page.goto(f"{base}/w/{WALLET}")
             page.get_by_text(EN["retrying"].split(".")[0]).first.wait_for(timeout=15000)
@@ -55,9 +77,10 @@ def main(out: Path) -> int:
             # 2: stale last good read (the live answer, marked stale)
             ctx = browser.new_context(**ctx_opts)
             page = ctx.new_page()
+            page.route("**/api/**", api_from(api))
 
             def stale(route):
-                res = route.fetch()
+                res = route.fetch(url=f"{api}/api/{route.request.url.split('/api/', 1)[1]}", headers={**route.request.headers, "x-pegang-measure": "1"}) if api else route.fetch()
                 body = res.json()
                 body.update({"stale": True, "asOfBlock": body["block"], "asOf": "2026-12-07T12:00:00.000Z"})
                 route.fulfill(response=res, body=json.dumps(body))
@@ -67,6 +90,9 @@ def main(out: Path) -> int:
             page.get_by_text("as of block").first.wait_for(timeout=30000)
             if overflow(page):
                 fails.append(f"{name} stale: horizontal overflow")
+            page.locator(".wallet-feed-links a").first.wait_for(timeout=15000)
+            fails += [f"{name} feed link under 44 px: {m}" for m in small_targets(page, ".wallet-feed-links a")]
+            page.locator(".wallet-feed").screenshot(path=str(out / f"wallet-feed-{name}.png"))
             page.screenshot(path=str(out / f"wallet-stale-{name}.png"), full_page=False)
             ctx.close()
             browser.close()
