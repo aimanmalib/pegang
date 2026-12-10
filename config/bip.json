@@ -120,6 +120,11 @@
     "$comment": "Bankr skills catalog PR opened from aimanmalib (BK2). Read by BK3. Do not write listed or available until state is merged.",
     "prUrl": "https://github.com/BankrBot/skills/pull/915",
     "openedAt": "2026-12-10T01:33:15Z",
-    "state": "open"
+    "state": "open",
+    "formText": {
+      "$comment": "Sentence the submission form draft (slot {bankr_catalog}) uses for each PR state; {url} = prUrl. No listed or available wording before merged.",
+      "open": "The same skill was submitted to the Bankr skills catalog (under review): {url}",
+      "merged": "The same skill is available in the Bankr skills catalog: {url}"
+    }
   }
 }

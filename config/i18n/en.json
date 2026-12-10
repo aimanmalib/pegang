@@ -515,6 +515,10 @@
       "href": "/bankr/SKILL.md",
       "text": "The skill, in English, with the public URL and the request limit filled in"
     },
+    "catalog": {
+      "open": "Submitted to the Bankr skills catalog (under review):",
+      "merged": "Available in the Bankr skills catalog:"
+    },
     "stepsTitle": "How to add it",
     "steps": [
       "Open the file above and copy it, or give your agent its URL.",
@@ -535,7 +539,7 @@
     ],
     "routes": "It uses the GET routes listed on the API page, and nothing else.",
     "routesLink": "API page",
-    "note": "Pegang is not affiliated with or endorsed by Bankr. The file is published on this site only; it is not listed in any third-party catalog."
+    "note": "Pegang is not affiliated with or endorsed by Bankr."
   },
   "club": {
     "title": "{symbol} holder club",

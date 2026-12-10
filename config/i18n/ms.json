@@ -515,6 +515,10 @@
       "href": "/bankr/SKILL.md",
       "text": "Kemahiran itu, dalam bahasa Inggeris, dengan URL awam dan had permintaan sudah diisi"
     },
+    "catalog": {
+      "open": "Dihantar ke katalog skill Bankr (sedang disemak):",
+      "merged": "Tersedia dalam katalog skill Bankr:"
+    },
     "stepsTitle": "Cara menambahnya",
     "steps": [
       "Buka fail di atas dan salin, atau beri URLnya kepada ejen anda.",
@@ -535,7 +539,7 @@
     ],
     "routes": "Ia memakai laluan GET yang disenaraikan di halaman API, dan tiada yang lain.",
     "routesLink": "halaman API",
-    "note": "Pegang tidak bergabung dengan atau disokong oleh Bankr. Fail ini diterbitkan di laman ini sahaja; ia tidak disenaraikan dalam mana-mana katalog pihak ketiga."
+    "note": "Pegang tidak bergabung dengan atau disokong oleh Bankr."
   },
   "club": {
     "title": "Kelab pemegang {symbol}",

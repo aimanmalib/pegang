@@ -28,6 +28,8 @@ const submissionDaySlots = [
   "repo_or_docs",
   // Project socials: X always, the repo link only while PUBLIC (same check as repo_or_docs).
   "socials",
+  // Bankr catalog sentence for the PR state in config/bip.json bankrSkill (BK3).
+  "bankr_catalog",
   // Posts (config/bip.json) and the owner's details (fact register, page only).
   "submission_post_url",
   "top_posts",

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
+import { bankrCatalog, build, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -48,6 +48,11 @@ const bip = {
     { status: 'sent', url: 'https://x.com/a/status/4', sentAt: '2026-12-12T13:00:00Z' },
   ],
   submissionPost: { url: 'https://x.com/a/status/77', sentAt: '2026-12-09T14:00:00Z' },
+  bankrSkill: {
+    prUrl: 'https://github.com/o/skills/pull/1',
+    state: 'open',
+    formText: { open: 'Submitted, under review: {url}', merged: 'Available: {url}' },
+  },
 };
 const holders = { measuredAt: '2026-12-10T01:20:00Z', tokens: { NVDAc: { holders: 19083, lastUpdated: '2026-12-10T01:10:55Z' } } };
 const owner = { legal_name: 'Test Person', telegram_handle: '@test' };
@@ -93,6 +98,7 @@ test('with every measurement and the owner values present, nothing is missing an
   assert.match(by['Core metrics and analytics source'].value, /wallet lookups 5, API calls from programs 0, skill file reads 3, MCP calls 1\./);
   assert.match(by['Project Details'].value, /GeckoTerminal counted 19,083 wallets holding NVDAc on 10 December\./);
   assert.match(by['Project Details'].value, /reads all 236 tokens every five minutes/);
+  assert.match(by['Project Details'].value, /Submitted, under review: https:\/\/github\.com\/o\/skills\/pull\/1/);
   assert.equal(by['GitHub repo or technical docs'].value, 'https://pegang.sasateguh.com/docs');
   assert.equal(by['X submission post URL'].value, 'https://x.com/a/status/77');
   const post = by['Submission post'];
@@ -245,8 +251,10 @@ test('socials name the repo only while it is PUBLIC', () => {
   assert.equal(chooseSocials('PRIVATE', { links: [] }, repo), null);
 });
 
-test('a PRIVATE repo leaves github.com out of every field of the generated page; PUBLIC shows it', () => {
+test('a PRIVATE repo leaves its own github.com link out of every field of the generated page; PUBLIC shows it', () => {
   const spec = SUBMISSION.repoOrDocs;
+  // The private repo is what must not show; a public third-party link (the Bankr catalog PR, BK3) may.
+  const own = new RegExp(`github\\.com/${spec.repo.replace('/', '\\/')}`);
   const codes = Object.fromEntries(spec.docsLinks.map((u) => [u, 200]));
   const fake = (vis) => (cmd, args) => (cmd === 'gh' ? `${vis}\n` : String(codes[args[args.length - 1]] ?? 0));
   const page = (vis) => {
@@ -257,10 +265,30 @@ test('a PRIVATE repo leaves github.com out of every field of the generated page;
     return { fields, text: html({ fields, missing, measuredAt: {} }) };
   };
   const priv = page('PRIVATE');
-  for (const f of priv.fields) assert.doesNotMatch(f.value, /github\.com/, f.title);
-  assert.doesNotMatch(priv.text, /github\.com/);
+  for (const f of priv.fields) assert.doesNotMatch(f.value, own, f.title);
+  assert.doesNotMatch(priv.text, own);
+  assert.ok(priv.fields.every((f) => !/github\.com\/(?!o\/skills\/pull\/1\b)/.test(f.value)), 'only the catalog PR link may name github.com');
   assert.equal(priv.fields.find((f) => f.title === 'Project socials').value, 'https://x.com/aimanmalib_');
   const pub = page('PUBLIC');
   assert.match(pub.fields.find((f) => f.title === 'Project socials').value, /github\.com\/aimanmalib\/pegang$/);
   assert.match(pub.fields.find((f) => f.title === 'GitHub repo or technical docs').value, /github\.com\/aimanmalib\/pegang$/);
+});
+
+test('Bankr catalog sentence follows the PR state; closed or unknown states give no sentence (BK3)', () => {
+  const skill = bip.bankrSkill;
+  assert.equal(bankrCatalog(skill), 'Submitted, under review: https://github.com/o/skills/pull/1');
+  assert.equal(bankrCatalog({ ...skill, state: 'merged' }), 'Available: https://github.com/o/skills/pull/1');
+  assert.equal(bankrCatalog({ ...skill, state: 'closed' }), null);
+  assert.equal(bankrCatalog({ ...skill, state: 'closed', formText: { ...skill.formText, closed: 'Closed: {url}' } }), null);
+  assert.equal(bankrCatalog({ ...skill, prUrl: undefined }), null);
+  assert.equal(bankrCatalog(undefined), null);
+  const values = slotValues({ bip: { ...bip, bankrSkill: { ...skill, state: 'closed' } } });
+  assert.equal(values.bankr_catalog, undefined);
+});
+
+test('the real config: open wording says under review and never listed or available (BK3)', () => {
+  const real = json('config/bip.json').bankrSkill;
+  assert.match(real.formText.open, /submitted to the Bankr skills catalog \(under review\)/);
+  assert.doesNotMatch(real.formText.open, /\b(listed|available|partner|endorsed)\b/i);
+  assert.match(real.formText.open, /\{url\}/);
 });

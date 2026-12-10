@@ -116,8 +116,19 @@ export function slotValues({ audit, auditAt, stats, holders, bip, submission = {
   const top = sent.filter((p) => p.url !== bip?.submissionPost?.url).reverse().slice(0, submission.topPosts ?? 3);
   if (top.length) v.top_posts = top.map((p) => p.url).join('\n');
   put('submission_post_url', bip?.submissionPost?.url);
+  put('bankr_catalog', bankrCatalog(bip?.bankrSkill));
   for (const [k, x] of Object.entries(owner)) put(k, x);
   return v;
+}
+
+/**
+ * The Bankr catalog sentence (BK3): bankrSkill.formText for the PR state, {url} = prUrl. Only open and merged have a sentence;
+ * any other state, or no PR URL, gives null (the slot stays missing), so the form never claims more than the PR shows.
+ */
+export function bankrCatalog(skill) {
+  const text = skill?.formText?.[skill?.state];
+  if (!['open', 'merged'].includes(skill?.state) || typeof text !== 'string' || typeof skill?.prUrl !== 'string') return null;
+  return text.replaceAll('{url}', skill.prUrl);
 }
 
 /**
