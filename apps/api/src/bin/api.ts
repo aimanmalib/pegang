@@ -18,6 +18,7 @@ import { clubDeps } from "../club/setup.js";
 import { weeklyDeps } from "../weekly/setup.js";
 import { ogText } from "../web/og-text.js";
 import { cspHeader, type CspDirectives } from "../web/csp.js";
+import { miniappDeps, withMiniappFrames } from "../web/miniapp.js";
 import { headBlock } from "../engine/rpc.js";
 import { chainVerifier, inboxDeps, passClubs, rpcClient } from "../inbox/setup.js";
 import { openSessionDb } from "../inbox/session.js";
@@ -37,7 +38,9 @@ import { sepoliaStatsSource } from "../sepolia/stats.js";
 import { legacyApiDbPath, relayDbPath, sepoliaIndexDbPath, sessionDbPath, usageDbPath, dataDir, engineDbPath, httpGet, log, removeLegacyApiDb, openEngineReadOnly, productionReaders } from "./runtime.js";
 
 const limits = loadConfig<{ trust: TrustConfig; lookup: LookupLimits & BalanceCacheLimits; web: { wallet_retries: WalletRetries; sampleWallet?: string | null; liveStrip?: LiveStrip | null; feed_limit: number; feed_groups?: FeedGrouping; proof_notice_id?: number | null; source_explorer: string; engine_wait_s: number; public_url: string; sitemap: SitemapConfig; share_intent: string; csp: CspDirectives } }>("limits");
-const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean }>("flags");
+const flags = loadConfig<{ us_block_mint: boolean; mint_ui: boolean; inbox: boolean; receipts: boolean; ask: boolean; sepolia_relay: boolean; miniapp?: boolean }>("flags");
+// Base App / Farcaster mini app (J2g): manifest, embed tags and the frame-ancestors opening exist only while flags.miniapp is on.
+const miniapp = flags.miniapp ? miniappDeps(limits.web.public_url) : undefined;
 const { mainnet, limits: engineLimits } = loadEngineSettings();
 const cfg = engineConfig(mainnet, engineLimits);
 const { wallet: readers } = productionReaders(mainnet);
@@ -110,7 +113,8 @@ const app = await buildServer({
   shareIntent: limits.web.share_intent,
   sitemap: limits.web.sitemap,
   og: { publicUrl: limits.web.public_url, text: ogText() },
-  csp: cspHeader(limits.web.csp, [mainnet.rpc.primary]),
+  csp: cspHeader(miniapp ? withMiniappFrames(limits.web.csp, miniapp.config.frame_ancestors) : limits.web.csp, [mainnet.rpc.primary]),
+  miniapp,
   inbox: (ip) =>
     inboxDeps({
       db,

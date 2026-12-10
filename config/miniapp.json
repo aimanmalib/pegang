@@ -1,0 +1,14 @@
+{
+  "$comment": "Base App / Farcaster mini app (J2g, ADR 0057), served only while flags.json miniapp is on. Paths are joined to limits.json web.public_url. manifest_path: the domain manifest. icon_path / splash_path: opaque PNGs that scripts/og/icons.mjs writes into apps/web/public at sizes.icon / sizes.splash px. webhook_path: notification events (J2m); null leaves webhookUrl out of the manifest until that route exists. embed: the fc:miniapp tag on the listed pages (\"/\" is the home page only, a path ending in \"/\" covers every page under it); its image is the site card rendered at width x height (3:2) at image_path. frame_ancestors: the web clients allowed to show Pegang in a frame while the flag is on (CSP frame-ancestors; it stays 'none' otherwise). Text (name, subtitle, description, button) lives in config/i18n under miniapp; the splash colour is limits.json pass.card_palette.paper.",
+  "manifest_path": "/.well-known/farcaster.json",
+  "home_path": "/",
+  "icon_path": "/miniapp/icon.png",
+  "splash_path": "/miniapp/splash.png",
+  "webhook_path": null,
+  "primary_category": "finance",
+  "tags": ["stocks", "tokenized-stocks", "dividends", "base", "agent"],
+  "sizes": { "icon": 1024, "splash": 200 },
+  "cache_s": 300,
+  "embed": { "image_path": "/og/miniapp.png", "width": 1200, "height": 800, "paths": ["/", "/t/", "/w/"] },
+  "frame_ancestors": ["https://farcaster.xyz", "https://*.farcaster.xyz", "https://base.app", "https://*.base.app"]
+}

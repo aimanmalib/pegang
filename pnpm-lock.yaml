@@ -69,6 +69,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@farcaster/miniapp-core':
+        specifier: 0.7.0
+        version: 0.7.0(typescript@6.0.3)
       '@types/better-sqlite3':
         specifier: 9.6.0
         version: 9.6.0
@@ -89,7 +92,10 @@ importers:
     dependencies:
       '@coinbase/wallet-sdk':
         specifier: 4.4.0
-        version: 4.4.0(typescript@6.0.3)
+        version: 4.4.0(typescript@6.0.3)(zod@4.6.7)
+      '@farcaster/miniapp-sdk':
+        specifier: 0.4.0
+        version: 0.4.0(typescript@6.0.3)(zod@4.6.7)
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.0
         version: 5.3.0
@@ -101,10 +107,10 @@ importers:
         version: 5.3.1
       '@wagmi/connectors':
         specifier: 8.2.4
-        version: 8.2.4(@coinbase/wallet-sdk@4.4.0(typescript@6.0.3))(@wagmi/core@3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)))(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3))
+        version: 8.2.4(@coinbase/wallet-sdk@4.4.0(typescript@6.0.3)(zod@4.6.7))(@wagmi/core@3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7)))(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7))
       '@wagmi/core':
         specifier: 3.6.9
-        version: 3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3))
+        version: 3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7))
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -113,7 +119,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       viem:
         specifier: 2.57.19
-        version: 2.57.19(typescript@6.0.3)
+        version: 2.57.19(typescript@6.0.3)(zod@4.6.7)
     devDependencies:
       '@types/react':
         specifier: 19.3.0
@@ -348,6 +354,27 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@farcaster/miniapp-core@0.7.0':
+    resolution: {integrity: sha512-8JsMRHz+m1rT1vTfAUOZ2gazgz+Hc0r8i7rG5QmBXgVXfKAvV0wUlZ/JNEjl+GHTyuRuZ9JVn8orpkuJXVBlkw==}
+    peerDependencies:
+      '@solana/web3.js': ^1.98.2
+    peerDependenciesMeta:
+      '@solana/web3.js':
+        optional: true
+
+  '@farcaster/miniapp-sdk@0.4.0':
+    resolution: {integrity: sha512-8YKc5MM5rquNfxYq9mGCyh+lvBwV9N4w+ZErsO4rABTQcMI4XemHmzVCaYiU97khClJS38pCJrZS4UbAzH36BQ==}
+    peerDependencies:
+      '@solana/web3.js': ^1.98.2
+    peerDependenciesMeta:
+      '@solana/web3.js':
+        optional: true
+
+  '@farcaster/quick-auth@0.0.6':
+    resolution: {integrity: sha512-tiZndhpfDtEhaKlkmS5cVDuS+A/tafqZT3y9I44rC69m3beJok6e8dIH2JhxVy3EvOWTyTBnrmNn6GOOh+qK6A==}
+    peerDependencies:
+      typescript: 5.8.3
 
   '@fastify/accept-negotiator@2.1.2':
     resolution: {integrity: sha512-LV7MZqTwXTEt3GxBT6BU8ACztWnv++hSkMEsP3usIHiI0tA4F5EO4THhDCOr5J/ginM9DCnLCmZ6u3JLA9x8Iw==}
@@ -956,6 +983,9 @@ packages:
   color-name@1.1.4:
     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
 
+  comlink@4.4.2:
+    resolution: {integrity: sha512-OxGdvBmJuNKSCMO4NTl1L47VRp6xn2wG4F/2hYzB6tiCb709otOxtEYCSvK80PtjODfXXZu8ds+Nw5kVCjqd2g==}
+
   content-disposition@0.5.4:
     resolution: {integrity: sha512-FveZTNuGw04cxlAiWbzi6zTAL/lhehaWbTtgluJh4/E95DqMwTmha3KZN1aAWA8cFIhHzMZUvLevkw5Rqk+tSQ==}
     engines: {node: '>= 0.6'}
@@ -1380,6 +1410,9 @@ packages:
   jackspeak@4.2.3:
     resolution: {integrity: sha512-ykkVRwrYvFm1nb2AJfKKYPr0emF6IiXDYUaFx4Zn9ZuIH7MrzEZ3sD5RlqGXNRpHtvUHJyOnCEFxOlNDtGo7wg==}
     engines: {node: 20 || >=22}
+
+  jose@5.10.0:
+    resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
 
   jose@6.3.0:
     resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
@@ -2097,6 +2130,9 @@ packages:
     peerDependencies:
       zod: ^3.25.28 || ^4
 
+  zod@3.25.76:
+    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -2134,13 +2170,13 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@coinbase/wallet-sdk@4.4.0(typescript@6.0.3)':
+  '@coinbase/wallet-sdk@4.4.0(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@noble/hashes': 1.8.0
       clsx: 1.2.1
       eventemitter3: 5.0.1
       preact: 10.29.8
-      viem: 2.57.19(typescript@6.0.3)
+      viem: 2.57.19(typescript@6.0.3)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - mppx
@@ -2276,6 +2312,30 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@farcaster/miniapp-core@0.7.0(typescript@6.0.3)':
+    dependencies:
+      ox: 0.14.65(typescript@6.0.3)(zod@4.6.7)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - typescript
+
+  '@farcaster/miniapp-sdk@0.4.0(typescript@6.0.3)(zod@4.6.7)':
+    dependencies:
+      '@farcaster/miniapp-core': 0.7.0(typescript@6.0.3)
+      '@farcaster/quick-auth': 0.0.6(typescript@6.0.3)
+      comlink: 4.4.2
+      eventemitter3: 5.0.1
+      ox: 0.14.65(typescript@6.0.3)(zod@4.6.7)
+    transitivePeerDependencies:
+      - typescript
+      - zod
+
+  '@farcaster/quick-auth@0.0.6(typescript@6.0.3)':
+    dependencies:
+      jose: 5.10.0
+      typescript: 6.0.3
+      zod: 3.25.76
 
   '@fastify/accept-negotiator@2.1.2': {}
 
@@ -2675,19 +2735,19 @@ snapshots:
 
   '@vitest/spy@5.1.0': {}
 
-  '@wagmi/connectors@8.2.4(@coinbase/wallet-sdk@4.4.0(typescript@6.0.3))(@wagmi/core@3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)))(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3))':
+  '@wagmi/connectors@8.2.4(@coinbase/wallet-sdk@4.4.0(typescript@6.0.3)(zod@4.6.7))(@wagmi/core@3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7)))(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7))':
     dependencies:
-      '@wagmi/core': 3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3))
-      viem: 2.57.19(typescript@6.0.3)
+      '@wagmi/core': 3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7))
+      viem: 2.57.19(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
-      '@coinbase/wallet-sdk': 4.4.0(typescript@6.0.3)
+      '@coinbase/wallet-sdk': 4.4.0(typescript@6.0.3)(zod@4.6.7)
       typescript: 6.0.3
 
-  '@wagmi/core@3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3))':
+  '@wagmi/core@3.6.9(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19(typescript@6.0.3)(zod@4.6.7))':
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@6.0.3)
-      viem: 2.57.19(typescript@6.0.3)
+      viem: 2.57.19(typescript@6.0.3)(zod@4.6.7)
       zustand: 5.0.0(@types/react@19.3.0)(react@19.3.1)
     optionalDependencies:
       typescript: 6.0.3
@@ -2696,10 +2756,6 @@ snapshots:
       - immer
       - react
       - use-sync-external-store
-
-  abitype@1.2.3(typescript@6.0.3):
-    optionalDependencies:
-      typescript: 6.0.3
 
   abitype@1.2.3(typescript@6.0.3)(zod@4.6.7):
     optionalDependencies:
@@ -2819,6 +2875,8 @@ snapshots:
   clsx@1.2.1: {}
 
   color-name@1.1.4: {}
+
+  comlink@4.4.2: {}
 
   content-disposition@0.5.4:
     dependencies:
@@ -3275,6 +3333,8 @@ snapshots:
     dependencies:
       '@isaacs/cliui': 9.0.0
 
+  jose@5.10.0: {}
+
   jose@6.3.0: {}
 
   json-schema-ref-resolver@3.0.1:
@@ -3444,21 +3504,6 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
       word-wrap: 1.2.5
-
-  ox@0.14.65(typescript@6.0.3):
-    dependencies:
-      '@adraffy/ens-normalize': 1.11.1
-      '@noble/ciphers': 1.3.0
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
-      abitype: 1.2.3(typescript@6.0.3)
-      eventemitter3: 5.0.1
-    optionalDependencies:
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - zod
 
   ox@0.14.65(typescript@6.0.3)(zod@4.6.7):
     dependencies:
@@ -3869,23 +3914,6 @@ snapshots:
 
   vary@1.1.2: {}
 
-  viem@2.57.19(typescript@6.0.3):
-    dependencies:
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
-      abitype: 1.2.3(typescript@6.0.3)
-      isows: 1.0.7(ws@8.21.0)
-      ox: 0.14.65(typescript@6.0.3)
-      ws: 8.21.0
-    optionalDependencies:
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-      - zod
-
   viem@2.57.19(typescript@6.0.3)(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
@@ -3954,6 +3982,8 @@ snapshots:
   zod-to-json-schema@3.25.2(zod@4.6.7):
     dependencies:
       zod: 4.6.7
+
+  zod@3.25.76: {}
 
   zod@4.6.7: {}
 

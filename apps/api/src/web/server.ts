@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { registerPassRoutes, type PassDeps } from "../pass/routes.js";
 import { ogTags, withOg, type OgText } from "./og.js";
+import { miniappTags, registerMiniapp, type MiniappDeps } from "./miniapp.js";
 import { registerNoticeRoutes } from "./notices.js";
 import { registerInboxRoutes, type InboxDeps } from "../inbox/routes.js";
 import { registerReceiptRoutes } from "../receipt/routes.js";
@@ -51,7 +52,7 @@ export interface WebDeps {
   /** limits.json web.liveStrip, reported in /api/meta: how many latest notices the home page lists and how often it reads /feed.json again (JR4). */
   liveStrip?: LiveStrip | null | undefined;
   trust: TrustConfig;
-  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean };
+  flags: { us_block_mint: boolean; mint_ui: boolean; inbox?: boolean; receipts?: boolean; ask?: boolean; sepolia_relay?: boolean; miniapp?: boolean };
   feedLimit: number;
   /** limits.json web.feed_groups: multiplier notices first, routine notices one entry per day on /feed. */
   feedGroups?: FeedGrouping | undefined;
@@ -93,6 +94,8 @@ export interface WebDeps {
   sepolia?: (() => SepoliaStats) | undefined;
   /** Base Sepolia (testnet) Holder Pass metadata at /api/pass/sepolia/<id> (sepolia/metadata.ts). */
   sepoliaMeta?: SepoliaMetaDeps | undefined;
+  /** Base App / Farcaster mini app (web/miniapp.ts): manifest, 3:2 embed card and fc:miniapp tags, only while flags.miniapp is on. */
+  miniapp?: MiniappDeps | undefined;
 }
 
 const HTML_HEADERS = { "cache-control": "no-cache, no-transform", "content-type": "text/html; charset=utf-8" };
@@ -125,7 +128,7 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
   app.get("/api/meta", async (req, reply) => {
     const c = who(req);
     noStore(reply);
-    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip, priceStaleAfterS: priceStaleAfterS() };
+    return { mintNotice: mintBlocked(c.country, d.trust, d.flags.us_block_mint), mintUi: d.flags.mint_ui, explorer: d.explorer, publicUrl: d.og?.publicUrl ?? null, shareIntent: d.shareIntent ?? null, inbox: Boolean(d.flags.inbox && d.inbox), receipts: receiptsOn, ask: Boolean(d.flags.ask && d.ask), relay: relayOn, walletRetries: retries, sampleWallet: d.sampleWallet ?? null, liveStrip, priceStaleAfterS: priceStaleAfterS(), miniapp: Boolean(d.flags.miniapp && d.miniapp) };
   });
 
   app.get("/api/health", async (_req, reply) => {
@@ -174,6 +177,12 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
 
   const site = d.og ? (d.og.site ?? siteCardDeps(d.og.publicUrl)) : null;
   if (site) registerSiteCard(app, site);
+  const mini = d.flags.miniapp && d.miniapp ? d.miniapp : null;
+  if (mini) {
+    registerMiniapp(app, mini);
+    const e = mini.config.embed;
+    if (site) registerSiteCard(app, { ...site, limits: { ...site.limits, image_path: e.image_path, width: e.width, height: e.height } });
+  }
   if (d.og && d.sitemap) registerSitemapRoutes(app, { ...d.sitemap, db: d.db, publicUrl: d.og.publicUrl });
   if (d.og) registerNoticeRoutes(app, { db: d.db, limit: d.feedLimit, publicUrl: d.og.publicUrl, explorer: d.explorer, text: noticeText(), grouping: d.feedGroups });
 
@@ -231,14 +240,15 @@ export async function buildServer(d: WebDeps): Promise<FastifyInstance> {
     const page = (url: string, reply: FastifyReply) => {
       if (url.startsWith("/w/")) reply.header("x-robots-tag", "noindex");
       if (d.csp) reply.header("content-security-policy", d.csp);
-      const tags = d.og && site ? ogTags(url, d.og.publicUrl, d.og.text, site.limits) : null;
+      const og = d.og && site ? ogTags(url, d.og.publicUrl, d.og.text, site.limits) : null;
+      const tags = og === null ? null : og + (mini ? miniappTags(mini, url) : "");
       if (!tags) return reply.headers(HTML_HEADERS).sendFile("index.html");
       index ??= readFileSync(join(dist, "index.html"), "utf8");
       return reply.headers(HTML_HEADERS).send(withOg(index, tags));
     };
     app.get("/", (req, reply) => page(req.url, reply));
     app.setNotFoundHandler((req, reply) => {
-      if ((req.method !== "GET" && req.method !== "HEAD") || req.url.startsWith("/assets/")) return reply.code(404).send({ error: "not_found" });
+      if ((req.method !== "GET" && req.method !== "HEAD") || req.url.startsWith("/assets/") || req.url.startsWith("/.well-known/")) return reply.code(404).send({ error: "not_found" });
       return page(req.url, reply);
     });
   }

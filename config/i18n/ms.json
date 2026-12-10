@@ -662,5 +662,14 @@
   "price": {
     "asOf": "setakat {time}",
     "old": "Lebih lama daripada {minutes} minit"
+  },
+  "miniapp": {
+    "name": "Pegang",
+    "subtitle": "Untuk yang sudah memegang",
+    "tagline": "Baca saham bertoken anda",
+    "description": "Unit setara saham, dividen melalui multiplier dan jurang kolam bagi saham bertoken di Base, dengan notis ejen setiap kali berubah. Baca sahaja, tiada dagangan.",
+    "ogTitle": "Pegang",
+    "ogDescription": "Unit setara saham, dividen multiplier dan jurang kolam bagi saham bertoken di Base.",
+    "buttonTitle": "Buka Pegang"
   }
 }

@@ -2,7 +2,8 @@
 // rosette in the rule colour and a serif "P" turned into a path, so no font is needed), favicon.ico (one PNG inside an ICO
 // container) and apple-touch-icon.png. Colours come from limits.json pass.card_palette, sizes from web.og.icon_sizes.
 // Run after changing the palette or the mark: node scripts/og/icons.mjs (the outputs are committed; a test checks them).
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { crc32, deflateSync } from "node:zlib";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,3 +67,37 @@ const ico = (px, data) => {
 writeFileSync(join(out, "favicon.ico"), ico(sizes.favicon, png(sizes.favicon)));
 writeFileSync(join(out, "apple-touch-icon.png"), png(sizes.apple_touch));
 console.log(`icons written: icon.svg, favicon.ico (${sizes.favicon}px), apple-touch-icon.png (${sizes.apple_touch}px)`);
+
+// Mini app icon and splash (J2g, ADR 0057; sizes and paths from config/miniapp.json): the same seal on the paper colour, written as
+// an RGB PNG with no alpha channel, which the mini app specification asks for the icon.
+const miniapp = JSON.parse(readFileSync(join(root, "config/miniapp.json"), "utf8"));
+const chunk = (type, data) => {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([len, body, crc]);
+};
+const opaquePng = (px) => {
+  const img = new Resvg(svg, { fitTo: { mode: "width", value: px }, background: pal.paper }).render();
+  const rgba = img.pixels;
+  const rows = Buffer.alloc(img.height * (img.width * 3 + 1));
+  for (let y = 0, o = 0; y < img.height; y++) {
+    rows[o++] = 0; // filter: none
+    for (let x = 0; x < img.width; x++, o += 3) rgba.copy(rows, o, (y * img.width + x) * 4, (y * img.width + x) * 4 + 3);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(img.width, 0);
+  ihdr.writeUInt32BE(img.height, 4);
+  ihdr.writeUInt8(8, 8); // bit depth
+  ihdr.writeUInt8(2, 9); // colour type 2: RGB, no alpha
+  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  return Buffer.concat([sig, chunk("IHDR", ihdr), chunk("IDAT", deflateSync(rows, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
+};
+for (const [key, path] of [["icon", miniapp.icon_path], ["splash", miniapp.splash_path]]) {
+  const file = join(out, ...path.split("/").filter(Boolean));
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, opaquePng(miniapp.sizes[key]));
+}
+console.log(`mini app images written: ${miniapp.icon_path} (${miniapp.sizes.icon}px), ${miniapp.splash_path} (${miniapp.sizes.splash}px), RGB without alpha`);

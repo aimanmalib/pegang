@@ -662,5 +662,14 @@
   "price": {
     "asOf": "as of {time}",
     "old": "Older than {minutes} minutes"
+  },
+  "miniapp": {
+    "name": "Pegang",
+    "subtitle": "For people who already hold",
+    "tagline": "Read your tokenized stocks",
+    "description": "Share-equivalent units, dividends through the multiplier and the pool gap for tokenized stocks on Base, with an agent notice on every change. Read only, no trading.",
+    "ogTitle": "Pegang",
+    "ogDescription": "Share-equivalent units, multiplier dividends and the pool gap for tokenized stocks on Base.",
+    "buttonTitle": "Open Pegang"
   }
 }
