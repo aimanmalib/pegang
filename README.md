@@ -64,6 +64,8 @@ Progress posts published from the project account on X, oldest first. The list i
   https://pegang.sasateguh.com/skill.md. The same reads are a read-only MCP server at `POST https://pegang.sasateguh.com/mcp`
   with four tools (`wallet_units`, `token_multiplier`, `notices`, `ask`); none of them writes, signs or sends a transaction.
   Published to the official MCP Registry as [`io.github.aimanmalib/pegang`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.aimanmalib/pegang).
+- **Bankr skill** (`/bankr`): the same reads as a read-only skill file for agents built on Bankr; submitted to the Bankr
+  skills catalog (under review) in [BankrBot/skills#915](https://github.com/BankrBot/skills/pull/915). Pegang is not affiliated with Bankr.
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
 
 - **Holder Pass, follows and dividend receipts on Base Sepolia (testnet)** (`/pass`, `/t/<symbol>`): a wallet signs in, Pegang
