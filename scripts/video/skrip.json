@@ -7,8 +7,8 @@
   },
   {
    "id": "hook2",
-   "sari": "Most changes pass in silence. 18,962 wallets hold NVDAc. On 1 Oct, each token became 1.000538 share-equivalents. No notice reached them.",
-   "baca": "Most changes pass in silence. Eighteen thousand, nine hundred and sixty-two wallets hold N.V.D.A.c. On October first, each token became one point zero zero zero five three eight share-equivalents. No notice reached them."
+   "sari": "Most changes pass in silence. 19,091 wallets hold NVDAc. On 1 Oct, each token became 1.000538 share-equivalents. No notice reached them.",
+   "baca": "Most changes pass in silence. Nineteen thousand and ninety-one wallets hold N.V.D.A.c. On October first, each token became one point zero zero zero five three eight share-equivalents. No notice reached them."
   },
   {
    "id": "reveal",
@@ -33,8 +33,8 @@
   },
   {
    "id": "pas",
-   "sari": "A holder can take a free Holder Pass that cannot be transferred. Pegang checks the balance on Base mainnet, and the holder signs one message, with no fee. Shown here in a test run on a local chain.",
-   "baca": "A holder can take a free Holder Pass that cannot be transferred. Pegang checks the balance on Base main net, and the holder signs one message, with no fee. Shown here in a test run, on a local chain."
+   "sari": "A holder can take a free Holder Pass that cannot be transferred. Pegang checks the balance on Base mainnet and records the pass on Base Sepolia. Continue with a Base Account passkey, and the holder signs one message, with no fee.",
+   "baca": "A holder can take a free Holder Pass that cannot be transferred. Pegang checks the balance on Base main net and records the pass on Base Sepolia. Continue with a Base Account passkey, and the holder signs one message, with no fee."
   },
   {
    "id": "ask",
@@ -66,9 +66,10 @@
   "1.000538": "one point zero zero zero five three eight",
   "236": "two hundred and thirty-six",
   "pegang.sasateguh.com": "pegang dot sasateguh dot com.",
-  "18,962": "Eighteen thousand, nine hundred and sixty-two",
   "API,": "A.P.I.,",
   "MCP": "M.C.P.",
-  "mainnet,": "main net,"
+  "mainnet,": "main net,",
+  "19,091": "Nineteen thousand and ninety-one",
+  "mainnet": "main net"
  }
 }

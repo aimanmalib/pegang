@@ -44,11 +44,10 @@ const dev = pelayar(bApp, L, X.url_bar);
 const urlSpan = dev.w.querySelector('.url span');
 const s = L.w / CSSW;
 const cam = el('div', '', {position: 'absolute', left: 0, top: 0, width: CSSW + 'px', transformOrigin: '0 0'}, null, dev.view);
-const SHOTS = ['notice', 'home', 'wallet', 'feed', 'weekly', 'ask_a', 'ask_b', 'pass_sign', 'pass_done'];
-// pass_* = e2e/pass_relay.py on a local anvil chain (copied by tangkap.py --anvil); never a pass made on a public network
-const SRC = {pass_sign: 'anvil/sign', pass_done: 'anvil/done'};
-const img = {}; SHOTS.forEach(n => { const i = el('img', '', {position: 'absolute', left: 0, top: 0, width: CSSW + 'px'}, null, cam); i.src = `aset/${SRC[n] || n}.png`; img[n] = i; });
-const IN = KO.home.input, BT = KO.home.button;
+const SHOTS = ['notice', 'home', 'wallet', 'feed', 'weekly', 'ask_a', 'ask_b', 'pass'];
+// pass = the live /pass page on Base Sepolia before a wallet is connected; no pass is made for the video
+const img = {}; SHOTS.forEach(n => { const i = el('img', '', {position: 'absolute', left: 0, top: 0, width: CSSW + 'px'}, null, cam); i.src = `aset/${n}.png`; img[n] = i; });
+const IN = KO.home.input, BT = KO.home.button, PN = KO.pass.net, PS = KO.pass.step;
 const typed = el('div', 'mono', {position: 'absolute', left: px(IN.x + 16), top: px(IN.y + 13), fontSize: '15px', color: 'var(--ink)', background: '#fffdf8', paddingRight: '6px'}, '', cam);
 const hl = el('div', 'hl', {opacity: 0}, null, cam);
 const kursor = el('div', 'kursor', {width: '26px', height: '33px'}, PENUNJUK, cam);
@@ -63,9 +62,9 @@ const strip = el('div', '', {position: 'absolute', left: '1290px', top: '330px',
 const W0 = B.wallet[0];
 const SW = T.klik + .5; // switch to the wallet page
 const SEEN = [[B.notis[0], 'notice'], [B.hook2[0], null], [B.reveal[0], 'home'], [SW, 'wallet'], [B.agent2[0], null], [T.feed - .35, 'feed'],
-  [T.weekly, 'weekly'], [B.rantai[0], null], [B.pas[0], 'pass_sign'], [T.p_sign + .5, 'pass_done'], [B.ask[0], 'ask_a'], [T.buy, 'ask_b'], [B.api3[0], null]];
+  [T.weekly, 'weekly'], [B.rantai[0], null], [B.pas[0], 'pass'], [B.ask[0], 'ask_a'], [T.buy, 'ask_b'], [B.api3[0], null]];
 const pageAt = t => { let p = null; for (const [a, n] of SEEN) if (t >= a) p = n; return p; };
-const PATH = {notice: `n/${N.id}`, home: '', wallet: 'w/0x8e74…4f70', feed: 'feed', weekly: `weekly/${KO.weekly_date}`, ask_a: 'ask', ask_b: 'ask', pass_sign: 'pass', pass_done: 'pass'};
+const PATH = {notice: `n/${N.id}`, home: '', wallet: 'w/0x8e74…4f70', feed: 'feed', weekly: `weekly/${KO.weekly_date}`, ask_a: 'ask', ask_b: 'ask', pass: 'pass'};
 
 // camera keyframes [t, x, y, zoom] in CSS px of the 1440-wide capture
 function camAt(t, ks) { let p = ks[0]; for (let i = 1; i < ks.length; i++) { const a = ks[i - 1], b = ks[i];
@@ -76,15 +75,15 @@ const CAM = [[0, 0, 0, 1], [T.n_8x - .5, 0, 0, 1], [T.n_8x + .4, 110, 380, 1.6],
   [B.hook2[0], 110, 620, 1.6], [B.reveal[0], 0, 0, 1], [T.taip - .4, 0, 0, 1], [T.taip + .6, 60, 380, 1.45], [SW - .05, 60, 380, 1.45],
   [SW, 0, 0, 1], [T.tokens - .2, 0, 0, 1], [T.tokens + .7, 100, 220, 1.6], [B.sumber[0], 100, 220, 1.6], [B.sumber[0] + .9, 100, 470, 1.6],
   [B.agent2[0], 100, 470, 1.6], [T.feed - .35, 60, 330, 1.3], [T.weekly - .05, 60, 330, 1.3], [T.weekly, 60, 140, 1.15], [B.pas[0] - .05, 60, 140, 1.15],
-  [B.pas[0], 0, 0, 1], [T.p_check - .3, 0, 0, 1], [T.p_check + .5, 110, 170, 1.45], [T.p_sign + .45, 110, 170, 1.45], [T.p_sign + .5, 110, 330, 1.45],
-  [B.ask[0] - .05, 110, 330, 1.45], [B.ask[0], 110, 340, 1.25], [T.srcs - .4, 110, 340, 1.25], [T.srcs + .5, 110, AA.y + AA.h - 560, 1.25], [T.buy - .05, 110, AA.y + AA.h - 560, 1.25],
+  [B.pas[0], 0, 0, 1], [T.p_check - .3, 0, 0, 1], [T.p_check + .5, 110, 150, 1.45], [T.p_cont - .5, 110, 150, 1.45], [T.p_cont + .3, 110, 200, 1.45],
+  [B.ask[0] - .05, 110, 200, 1.45], [B.ask[0], 110, 340, 1.25], [T.srcs - .4, 110, 340, 1.25], [T.srcs + .5, 110, AA.y + AA.h - 560, 1.25], [T.buy - .05, 110, AA.y + AA.h - 560, 1.25],
   [T.buy, 110, 340, 1.25], [B.api3[0], 110, 340, 1.25]];
 // highlight boxes [from, to, x, y, w, h]
 const HL = [[T.n_8x + .4, T.n_hours - .2, 150, 455, 560, 160], [T.n_hours + .4, B.hook2[0], 150, 712, 560, 150],
   [T.tokens + .6, B.sumber[0], WC.x + 6, WC.y + 70, WC.w - 12, 108], [B.sumber[0] + .9, B.sumber[1], WF.x - 9, WF.y - 8, WF.w + 18, WF.h + 16],
   [T.feed + .2, T.weekly - .1, 150, 655, 1140, 56], [T.srcs + .4, T.buy - .1, AA.x - 10, AA.y + AA.h - 250, AA.w + 20, 190],
   [T.buy + .4, B.ask[1], AB.x - 10, AB.y - 8, AB.w + 20, AB.h - 60],
-  [T.p_check + .5, T.p_sign - .1, 150, 219, 494, 45], [T.p_sign + .8, B.pas[1], 150, 396, 590, 90]];
+  [T.p_check + .5, T.p_cont - .5, PN.x - 9, PN.y - 8, PN.w + 18, PN.h + 16], [T.p_cont + .4, B.pas[1], PS.x - 9, PS.y - 8, 560, PS.h - 52]];
 
 // ---------- 2 PROBLEM: the silent change, from live data ----------
 const bHook = el('div', 'b');
@@ -117,10 +116,11 @@ const rtL = el('div', '', {position: 'absolute', left: '170px', top: '470px', wi
 const rtP = el('div', '', {position: 'absolute', left: '860px', top: '170px', width: '890px', padding: '34px 40px', background: '#fffdf8',
   border: '1px solid var(--rule)', borderRadius: '12px'}, null, bRt);
 el('div', 'mono', {fontSize: '20px', color: 'var(--ink-soft)', marginBottom: '22px'},
-  `Transaction input · Pegang setAttester · Base Sepolia block ${SP.txBlock}`, rtP);
+  `Transaction input · notice ${SP.noticeId} (${SP.noticeSymbol}) · Base Sepolia block ${SP.txBlock}<br>${SP.explorer.replace('https://', '')}/tx/${sh(SP.tx)}`, rtP);
 const hex = SP.input.slice(2), cut = hex.length - SP.suffix.length + 2, rows = [];
-for (let i = 0; i < hex.length; i += 32) rows.push(hex.slice(i, i + 32));
-const hexBox = el('div', 'mono', {fontSize: '30px', lineHeight: '1.55', letterSpacing: '.02em', color: 'var(--ink)', wordBreak: 'break-all'}, null, rtP);
+const PER = hex.length > 200 ? 52 : 32; // a notice input is ~10x a setAttester input: smaller type, longer rows
+for (let i = 0; i < hex.length; i += PER) rows.push(hex.slice(i, i + PER));
+const hexBox = el('div', 'mono', {fontSize: PER > 32 ? '24px' : '30px', lineHeight: '1.45', letterSpacing: '.02em', color: 'var(--ink)', wordBreak: 'break-all'}, null, rtP);
 let pos = 0; const sufSpans = [];
 rows.forEach(r => { const line = el('div', '', null, null, hexBox);
   [...r].forEach(ch => { const sp = el('span', '', null, ch, line); if (pos >= cut) sufSpans.push(sp); pos++; }); });
@@ -163,7 +163,7 @@ function seek(t) {
   const near = edges.reduce((m, e) => Math.min(m, Math.abs(t - e)), 9);
   bApp.style.opacity = on ? Math.min(1, near < .35 ? .4 + near / .35 * .6 : 1) : 0;
   SHOTS.forEach(n => img[n].style.opacity = n === page ? 1 : 0);
-  urlSpan.innerHTML = page === 'pass_sign' || page === 'pass_done' ? 'http://localhost/pass' : 'https://' + X.url_bar + (page ? PATH[page] : '');
+  urlSpan.innerHTML = 'https://' + X.url_bar + (page ? PATH[page] : '');
   const c = camAt(t, CAM); cam.style.transform = `scale(${s * c[3]}) translate(${-c[1]}px,${-c[2]}px)`;
   const n = Math.round(A.length * pr(t, T.taip + .5, T.taip + 2.2));
   typed.textContent = A.slice(0, n); typed.style.opacity = page === 'home' && n > 0 ? 1 : 0;
@@ -175,9 +175,9 @@ function seek(t) {
   if (h) Object.assign(hl.style, {left: px(h[2]), top: px(h[3]), width: px(h[4]), height: px(h[5])});
   tag.textContent = page === 'notice' ? `Live app · notice ${N.id} · Base mainnet` : page === 'home' ? (t < W0 ? 'Live app · pegang.sasateguh.com' : 'Public holder wallet, shown shortened') :
     page === 'wallet' ? 'Live read · Base mainnet · every figure links its source' : page === 'feed' ? 'Feed · notices from the agent, newest first' :
-    page === 'weekly' ? `Weekly report · week of ${KO.weekly_date}` : page === 'pass_sign' || page === 'pass_done' ?
-    'Test run on a local chain (anvil) · the live page records passes on Base Sepolia (testnet)' : page ? 'Ask Pegang · live answers from recorded data' : '';
-  tag.style.color = page === 'pass_sign' || page === 'pass_done' ? 'var(--rust)' : 'var(--ink-soft)';
+    page === 'weekly' ? `Weekly report · week of ${KO.weekly_date}` : page === 'pass' ?
+    'Live page · Base Sepolia (testnet) · no wallet connected, no pass made for this video' : page ? 'Ask Pegang · live answers from recorded data' : '';
+  tag.style.color = 'var(--ink-soft)';
   strip.style.opacity = page === 'notice' ? eo(pr(t, T.n_posted - .2, T.n_posted + .4)) : 0;
   strip.style.transform = `translateY(${(1 - eo(pr(t, T.n_posted - .2, T.n_posted + .4))) * 20}px)`;
 
