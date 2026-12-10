@@ -20,10 +20,10 @@ describe("config shape", () => {
   });
 
   it("bip v2 has one entry per day from dailyFrom to the last dated post, each listing the required tags", () => {
-    const bip = readJson<{ dailyFrom: string; rules: { requiredTags: string[] }; posts: { date: string | null; tags?: string[] }[] }>(
+    const bip = readJson<{ dailyFrom: string; rules: { requiredTags: string[] }; posts: { date: string | null; tags?: string[]; second?: boolean }[] }>(
       "config/bip.json",
     );
-    const daily = bip.posts.filter((p) => p.date !== null && p.date >= bip.dailyFrom);
+    const daily = bip.posts.filter((p) => p.date !== null && p.date >= bip.dailyFrom && p.second !== true); // second: true = an extra post on a day
     const dates = daily.map((p) => p.date as string).sort();
     expect(dates[0]).toBe(bip.dailyFrom);
     const span = (Date.parse(dates[dates.length - 1] as string) - Date.parse(bip.dailyFrom)) / 86_400_000 + 1;
