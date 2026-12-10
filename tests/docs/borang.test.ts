@@ -18,8 +18,14 @@ const submissionDaySlots = [
   // Site stats (scripts/measure/stats.mjs): 7-day usage and the monitored symbols that tick the form boxes.
   "lookups_7d",
   "api_7d",
+  "skill_7d",
   "mcp_7d",
   "stocks_ticked",
+  // GeckoTerminal NVDAc holder count (scripts/bip/holders.mjs, newest evidence/bip/holders-*.json).
+  "nvda_holders",
+  "nvda_holders_date",
+  // Repo URL while PUBLIC, else a public docs link answering 200 (checked by fill.mjs on generation day).
+  "repo_or_docs",
   // Posts (config/bip.json) and the owner's details (fact register, page only).
   "submission_post_url",
   "top_posts",
@@ -72,6 +78,7 @@ describe("submission form draft", () => {
   it("metrics are labelled testnet, claim nothing on Base mainnet and keep agent notices apart from users", () => {
     const m = sections().get("Core metrics and analytics source") ?? "";
     expect(m).toContain("Base Sepolia testnet");
+    for (const line of m.split(" - ").filter((l) => /on chain/i.test(l))) expect(line, line).toMatch(/Base Sepolia testnet/);
     expect(m).toContain("Project wallets are left out");
     expect(m).toMatch(/Agent notices are the agent's own work and are never added to the wallet counts/);
     expect(sections().get("Deployment status")).toMatch(/^Base Sepolia Testnet/);

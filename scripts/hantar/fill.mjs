@@ -4,7 +4,8 @@
 //   --out      written atomically (temporary file, then rename); without it the HTML goes to stdout
 //   --video    path of the demo video file to attach to the submission post (shown as its own field)
 //   --json     print {fields, missing, measuredAt, over} instead of HTML (the owner's details are masked)
-// Numbers come only from evidence/measured/ (sepolia-audit-*.json, stats-*.json), post URLs from config/bip.json, and the owner's
+// Numbers come only from evidence/measured/ (sepolia-audit-*.json, stats-*.json) and evidence/bip/holders-*.json (GeckoTerminal
+// holder count), post URLs from config/bip.json, the repo-or-docs link from a check made at generation time, and the owner's
 // legal name and Telegram handle from the owner's fact register (config/submission.json owner), into the page only.
 // A slot with no value stays in braces and is listed in `missing`; nothing is guessed. Exit 1 while any field is unfilled or a
 // post is too long for X.
@@ -45,6 +46,11 @@ export function newest(dir, prefix) {
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const group = (x) => (/^\d+$/.test(String(x)) ? Number(x).toLocaleString('en-US') : x);
+const dayMonth = (iso) => {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+};
 const longDate = (iso) => {
   const d = new Date(iso);
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
@@ -73,14 +79,14 @@ export function tickedStocks(options, aliases, symbols) {
 }
 
 /** Slot values from the measurement objects. Unknown or absent values are left out (the slot stays visible). */
-export function slotValues({ audit, auditAt, stats, bip, submission = {}, owner = {} }) {
+export function slotValues({ audit, auditAt, stats, holders, bip, submission = {}, owner = {}, repoOrDocs = null }) {
   const v = {};
   const put = (k, x) => {
     if (x !== undefined && x !== null && x !== '') v[k] = String(x);
   };
   if (audit) {
     if (auditAt) v.audit_date = longDate(auditAt);
-    put('audit_block', audit.toBlock);
+    put('audit_block', audit.toBlock == null ? null : group(audit.toBlock));
     put('distinct_users', audit.distinctUsers);
     put('agent_notices', audit.notices);
     put('passes', audit.passes);
@@ -93,10 +99,17 @@ export function slotValues({ audit, auditAt, stats, bip, submission = {}, owner 
     put('ratio_changes', stats.ratioChanges);
     put('lookups_7d', stats.usage7d?.wallet_lookups);
     put('api_7d', stats.usage7d?.v1_calls_program);
+    put('skill_7d', stats.usage7d?.skill_fetches);
     put('mcp_7d', stats.usage7d?.mcp_calls);
     const ticked = tickedStocks(submission.stockOptions, submission.stockAliases, stats.symbols);
     if (ticked?.length) v.stocks_ticked = ticked.join(', ');
   }
+  const nvda = holders?.tokens?.NVDAc;
+  if (Number.isInteger(nvda?.holders) && (nvda.lastUpdated ?? holders.measuredAt)) {
+    v.nvda_holders = group(nvda.holders);
+    v.nvda_holders_date = dayMonth(nvda.lastUpdated ?? holders.measuredAt);
+  }
+  put('repo_or_docs', repoOrDocs);
   const sent = sentPosts(bip);
   if (sent.length) v.post_urls = sent.map((p) => p.url).join('\n');
   const top = sent.filter((p) => p.url !== bip?.submissionPost?.url).reverse().slice(0, submission.topPosts ?? 3);
@@ -104,6 +117,36 @@ export function slotValues({ audit, auditAt, stats, bip, submission = {}, owner 
   put('submission_post_url', bip?.submissionPost?.url);
   for (const [k, x] of Object.entries(owner)) put(k, x);
   return v;
+}
+
+/**
+ * The "GitHub repo or technical docs" value: the repo URL only while the repo is PUBLIC; otherwise the first docs link that
+ * answered HTTP 200. Nothing usable = null (the slot stays missing and the page exits 1).
+ */
+export function chooseRepoOrDocs(visibility, repoUrl, docs) {
+  if (visibility === 'PUBLIC' && repoUrl) return repoUrl;
+  return (docs ?? []).find((d) => d.status === 200)?.url ?? null;
+}
+
+/** Reads the repo visibility with gh and each docs link status with curl (header x-pegang-measure, so usage counts leave it out). */
+export function checkRepoOrDocs(spec, run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000 })) {
+  if (!spec?.repo) return { value: null, visibility: null, docs: [] };
+  let visibility = null;
+  try {
+    visibility = run('gh', ['repo', 'view', spec.repo, '--json', 'visibility', '-q', '.visibility']).trim();
+  } catch {
+    /* unknown visibility counts as not public */
+  }
+  const docs = (spec.docsLinks ?? []).map((url) => {
+    let status = 0;
+    try {
+      status = Number(run('curl', ['-s', '-o', '/dev/null', '-w', '%{http_code}', '-H', 'x-pegang-measure: 1', '--max-time', '15', url]).trim());
+    } catch {
+      /* unreachable = not usable */
+    }
+    return { url, status };
+  });
+  return { value: chooseRepoOrDocs(visibility, `https://github.com/${spec.repo}`, docs), visibility, docs };
 }
 
 /**
@@ -215,17 +258,21 @@ function main(argv) {
   const statsFile = newest(dir, 'stats-');
   const audit = auditFile ? JSON.parse(readFileSync(auditFile, 'utf8')) : null;
   const stats = statsFile ? JSON.parse(readFileSync(statsFile, 'utf8')) : null;
+  const holdersFile = newest(join(ROOT, 'evidence/bip'), 'holders-');
+  const holders = holdersFile ? JSON.parse(readFileSync(holdersFile, 'utf8')) : null;
   const bip = JSON.parse(readFileSync(join(ROOT, 'config/bip.json'), 'utf8'));
   const submission = JSON.parse(readFileSync(join(ROOT, 'config/submission.json'), 'utf8'));
   const owner = ownerValues(submission.owner);
   const auditAt = auditFile ? stampOf(auditFile) : null;
-  const values = slotValues({ audit, auditAt, stats, bip, submission, owner });
+  const link = checkRepoOrDocs(submission.repoOrDocs);
+  console.error(`fill.mjs: repo ${link.visibility ?? 'unknown'}; docs ${link.docs.map((d) => `${d.url} ${d.status}`).join(', ') || 'none'} -> ${link.value ?? 'none'}`);
+  const values = slotValues({ audit, auditAt, stats, holders, bip, submission, owner, repoOrDocs: link.value });
   const { fields, missing } = build(md, values, bip.rules);
   const over = fields.filter((f) => f.x?.over).map((f) => `${f.title} ${f.x.length} > ${f.x.max}`);
   if (over.length) console.error(`fill.mjs: too long for X: ${over.join('; ')}`);
   const video = arg('--video');
   if (video) fields.push({ title: 'Video file to attach to the submission post', value: video, note: '', missing: [] });
-  const measuredAt = { 'Base Sepolia audit': auditAt, 'site stats': stats?.at ?? null };
+  const measuredAt = { 'Base Sepolia audit': auditAt, 'site stats': stats?.at ?? null, 'NVDAc holders': holders?.measuredAt ?? null };
   const rc = over.length || missing.length ? 1 : 0;
   if (missing.length) console.error(`fill.mjs: unfilled: ${missing.join(', ')}`);
   if (argv.includes('--json')) {

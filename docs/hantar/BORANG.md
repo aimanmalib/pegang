@@ -36,7 +36,7 @@ Pegang
 
 ## One liner
 
-An agent for people who already hold Coinbase tokenized stocks on Base. It reads every token's multiplier and shows what a wallet holds in share-equivalent units, with the block each number came from.
+Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. Paste a wallet and it shows each holding in share-equivalent units, with the block every number came from.
 
 ## Project socials
 
@@ -96,28 +96,30 @@ Optional field. Pegang has no token.
 ## Project Details
 
 ```
-(i) People who already hold Coinbase tokenized stocks on Base. GeckoTerminal counted 18,962 wallets holding NVDAc on 8 December. A distribution does not send cash to these wallets. The token's multiplier goes up instead, so each token stands for a little more of a share. On 1 October the NVDAc multiplier went from 1 to 1.000538. The balance a wallet shows did not change, so nothing told the holder. The pool price can also drift from the reference price, and a balance does not show that gap either.
+(i) People who already hold Coinbase tokenized stocks on Base. GeckoTerminal counted {nvda_holders} wallets holding NVDAc on {nvda_holders_date}. A distribution does not send cash to these wallets. The token's multiplier goes up instead, so each token stands for a little more of a share. On 1 October the NVDAc multiplier moved from 1 to 1.000538. The balance in the wallet stayed the same, so nothing told the holder.
 
-(ii) It is built for holders, not traders. Pegang never trades, holds no funds and gives no advice. Every figure names the block, contract or feed it came from. The agent reads all {tokens} tokens every five minutes, so it sees scheduled changes before they apply: on 19 November it recorded the SNDKc multiplier going from 1 to 8, 7 hours 4 minutes before the change took effect. Other agents get the same data through a read-only API, an MCP server with four tools and a skill file.
+(ii) I built it for holders, not traders. Pegang never trades and holds no funds. It gives no advice either. Every figure names the block, contract or feed it came from. The agent reads all {tokens} tokens every five minutes, so it sees scheduled changes before they apply. On 19 November it recorded the SNDKc multiplier going from 1 to 8, 7 hours 4 minutes before the change took effect. Other agents read the same data through a read-only API or an MCP server with four tools.
 
-(iii) Everything was built during the Quest, by me alone. 15 Nov: first commit, the chain reader, wallet and token pages, two contracts with their tests. 16 Nov: site public, notice agent, read API, weekly report. 19 Nov: Ask Pegang live. 3 Dec: Bankr skill file. 7 Dec: PegangAgent and PegangPass on Base Sepolia, verified on Sourcify. 8 Dec: free Holder Pass and follows through a relayer that pays the gas, the agent's first notice on chain, and the MCP server.
+(iii) I built all of it during the Quest, alone. 15 Nov: first commit, the chain reader, wallet and token pages. 16 Nov: the site went public with the notice agent and the read API. 19 Nov: Ask Pegang. 3 Dec: the Bankr skill file. 7 Dec: two contracts on Base Sepolia, verified on Sourcify. 8 Dec: free Holder Passes through a relayer that pays the gas. The same day the agent wrote its first notice on chain and the MCP server went live.
 
-(iv) Pegang reads the Coinbase tokenized stock contracts on Base mainnet through public RPC: balances, multipliers and scheduled multiplier updates for {tokens} tokens, with the token list from Coinbase and pool prices from GeckoTerminal. It turns token units into share-equivalent units, ties each multiplier step to a distribution, and compares the pool price with the reference price. A holder can take a free, non-transferable Holder Pass or follow a token: Pegang checks the balance on Base mainnet and a relayer writes it to our contracts on Base Sepolia, so the holder pays no gas. Every transaction carries Builder Code bc_odn9ipy6.
+(iv) Pegang reads the Coinbase tokenized stock contracts on Base mainnet through public RPC. For {tokens} tokens it reads balances and multipliers, including scheduled multiplier updates. It turns token units into share-equivalent units and ties each multiplier step to a distribution. It also compares the pool price on GeckoTerminal with the reference price. A holder can take a free Holder Pass or follow a token. Pegang checks the balance on mainnet, and a relayer writes it to our contracts on Base Sepolia, so the holder pays no gas. Every transaction carries Builder Code bc_odn9ipy6.
 ```
 
-Add a dated sentence to (iii) only for a feature that is live on the day of submission.
+The holder count and its date come from the newest `evidence/bip/holders-*.json` (`node scripts/bip/holders.mjs NVDAc --out
+evidence/bip/holders-<date>.json`). Add a dated sentence to (iii) only for a feature that is live on the day of submission.
 
 ## Core metrics and analytics source
 
 ```
-Campaign period: 15 Nov to 12 Dec 2026. Pegang does not trade and has no token, so there is no trading volume and there are no token holders.
-- Agent: {tokens} tokens read every 5 minutes. {notices} notices published since 16 Nov, covering {distributions} distributions and {ratio_changes} multiplier changes. Notices written on chain so far (Base Sepolia): {agent_notices}.
-- On chain (Base Sepolia testnet, contracts since 7 Dec, counted on {audit_date} at block {audit_block}): wallets with a pass or a follow: {distinct_users}; Holder Passes: {passes}; follows: {followers}. Project wallets are left out and listed on the stats page.
-- Off chain, last 7 days, counted without storing any address: wallet lookups: {lookups_7d}; API calls from programs: {api_7d}; MCP calls: {mcp_7d}. Our own checks are left out.
-Sources: https://pegang.sasateguh.com/stats · https://pegang.sasateguh.com/v1/stats · https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7 · https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C
+Quest period: 5 Nov to 12 Dec 2026. Pegang has no token and does not trade, so there is no volume and there are no token holders.
+- Agent: {tokens} tokens read every 5 minutes. {notices} notices since 16 Nov, covering {distributions} distributions and {ratio_changes} multiplier changes. Notices written on chain (Base Sepolia testnet): {agent_notices}.
+- On chain (Base Sepolia testnet, contracts since 7 Dec, read at block {audit_block}): Holder Passes {passes}, follows {followers}. Project wallets are left out and listed by address.
+- Off chain, last 7 days, no addresses stored: wallet lookups {lookups_7d}, API calls from programs {api_7d}, skill file reads {skill_7d}, MCP calls {mcp_7d}. Our own scripts are left out.
+Sources: https://pegang.sasateguh.com/stats · https://pegang.sasateguh.com/v1/stats · https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7
 ```
 
-Agent notices are the agent's own work and are never added to the wallet counts.
+Agent notices are the agent's own work and are never added to the wallet counts. The project wallets are listed on the stats page.
+Every chain count says Base Sepolia testnet: the one word added to the reviewed text, so no number reads as mainnet.
 
 ## Live product URL
 
@@ -125,10 +127,11 @@ https://pegang.sasateguh.com
 
 ## GitHub repo or technical docs
 
-https://github.com/aimanmalib/pegang
+{repo_or_docs}
 
-The repository opens to the public through the submission gate before the form is sent. If it is still private at that moment,
-paste https://pegang.sasateguh.com/docs instead.
+Chosen when the page is generated: the repository URL only when `gh repo view` reports it `PUBLIC` at that moment (it opens
+through the submission gate, never by hand); otherwise the first public docs link in `config/submission.json` `docsLinks`
+that answers HTTP 200. Generate the page again right before the form is sent.
 
 ## X submission post URL
 
@@ -144,7 +147,7 @@ The newest sent progress posts from `config/bip.json`, one per line, newest firs
 
 ## Support needed
 
-Getting in front of people who already hold tokenized stocks. A spot in the Base App, or an intro to wallet teams who could show share-equivalent units next to the token balance. Also a review of our two contracts before they move to Base mainnet.
+I need to reach people who already hold tokenized stocks. A spot in the Base App or an intro to wallet teams would help, so share-equivalent units can sit next to the token balance. I also want a review of our two contracts before they move to mainnet.
 
 ## Contact details consent
 

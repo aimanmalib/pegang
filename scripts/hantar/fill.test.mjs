@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
+import { build, checkRepoOrDocs, chooseRepoOrDocs, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -35,7 +35,7 @@ const stats = {
   notices: 171,
   distributions: 13,
   ratioChanges: 2,
-  usage7d: { wallet_lookups: 5, v1_calls_program: 0, mcp_calls: 1 },
+  usage7d: { wallet_lookups: 5, v1_calls_program: 0, skill_fetches: 3, mcp_calls: 1 },
   symbols: ['AAPLc', 'NVDAc', 'SNDKc', 'SPCXc'],
 };
 const bip = {
@@ -49,6 +49,7 @@ const bip = {
   ],
   submissionPost: { url: 'https://x.com/a/status/77', sentAt: '2026-12-09T14:00:00Z' },
 };
+const holders = { measuredAt: '2026-12-10T01:20:00Z', tokens: { NVDAc: { holders: 19083, lastUpdated: '2026-12-10T01:10:55Z' } } };
 const owner = { legal_name: 'Test Person', telegram_handle: '@test' };
 
 test('the draft has one section per form field, in form order, and every radio value is a form option', () => {
@@ -82,14 +83,17 @@ test('the real draft: fixed answers, contract addresses from config, no old vers
 
 test('with every measurement and the owner values present, nothing is missing and the post fits on X', () => {
   const rules = json('config/bip.json').rules;
-  const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats, bip, submission: SUBMISSION, owner });
+  const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats, holders, bip, submission: SUBMISSION, owner, repoOrDocs: 'https://pegang.sasateguh.com/docs' });
   const { fields, missing } = build(REAL, values, rules);
   assert.deepEqual(missing, []);
   const by = Object.fromEntries(fields.map((f) => [f.title, f]));
   assert.equal(by['Legal name'].value, 'Test Person');
   assert.equal(by['Token launch date'].value, '');
-  assert.match(by['Core metrics and analytics source'].value, /wallets with a pass or a follow: 3; Holder Passes: 2; follows: 4/);
-  assert.match(by['Core metrics and analytics source'].value, /wallet lookups: 5; API calls from programs: 0; MCP calls: 1/);
+  assert.match(by['Core metrics and analytics source'].value, /read at block 69,120,528\): Holder Passes 2, follows 4\./);
+  assert.match(by['Core metrics and analytics source'].value, /wallet lookups 5, API calls from programs 0, skill file reads 3, MCP calls 1\./);
+  assert.match(by['Project Details'].value, /GeckoTerminal counted 19,083 wallets holding NVDAc on 10 December\./);
+  assert.match(by['Project Details'].value, /reads all 236 tokens every five minutes/);
+  assert.equal(by['GitHub repo or technical docs'].value, 'https://pegang.sasateguh.com/docs');
   assert.equal(by['X submission post URL'].value, 'https://x.com/a/status/77');
   const post = by['Submission post'];
   assert.equal(post.value.split('\n\n').length, 3);
@@ -98,7 +102,7 @@ test('with every measurement and the owner values present, nothing is missing an
 
 test('a missing measurement or owner value leaves the slot and is reported, so the page exits 1', () => {
   const { missing } = build(REAL, slotValues({ audit: null, stats: null, bip: { posts: [] }, submission: SUBMISSION }));
-  for (const k of ['legal_name', 'telegram_handle', 'tokens', 'stocks_ticked', 'submission_post_url', 'top_posts', 'distinct_users'])
+  for (const k of ['legal_name', 'telegram_handle', 'tokens', 'stocks_ticked', 'submission_post_url', 'top_posts', 'passes', 'nvda_holders', 'repo_or_docs'])
     assert.ok(missing.includes(k), k);
 });
 
@@ -187,4 +191,44 @@ test('a section that opens with a fenced block pastes the block with its line br
   const body = '```\nLine one.\n\nLine two\nstill two.\n```\n\nGuidance for the owner.';
   assert.deepEqual(pasteValue(body), { value: 'Line one.\n\nLine two\nstill two.', note: 'Guidance for the owner.' });
   assert.deepEqual(pasteValue('First line\nsame paragraph.\n\nNote.'), { value: 'First line same paragraph.', note: 'Note.' });
+});
+
+test('the PH7 field texts are pasted as written (slots only where a number is measured on the day)', () => {
+  const body = new Map(sections(REAL));
+  const v = (s) => pasteValue(body.get(s)).value;
+  assert.equal(v('One liner'), 'Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. Paste a wallet and it shows each holding in share-equivalent units, with the block every number came from.');
+  assert.match(v('Support needed'), /^I need to reach people who already hold tokenized stocks\./);
+  assert.match(v('Core metrics and analytics source'), /^Quest period: 5 Nov to 12 Dec 2026\./);
+  const live = REAL.match(/Live on Base Mainnet/gi) ?? [];
+  assert.equal(live.length, (REAL.match(/Do not tick Live on Base Mainnet/g) ?? []).length, 'only the warning not to tick it may name the option');
+  assert.equal(v('Deployment status'), 'Base Sepolia Testnet (not judged less favorably)');
+  assert.equal(v('GitHub repo or technical docs'), '{repo_or_docs}');
+});
+
+test('repo link only while the repo is PUBLIC; otherwise the first docs link that answers 200', () => {
+  const docs = [{ url: 'https://pegang.sasateguh.com/docs', status: 404 }, { url: 'https://pegang.sasateguh.com/openapi.json', status: 200 }];
+  const repo = 'https://github.com/aimanmalib/pegang';
+  assert.equal(chooseRepoOrDocs('PUBLIC', repo, docs), repo);
+  assert.equal(chooseRepoOrDocs('PRIVATE', repo, docs), 'https://pegang.sasateguh.com/openapi.json');
+  assert.doesNotMatch(chooseRepoOrDocs('PRIVATE', repo, docs), /github\.com/);
+  assert.equal(chooseRepoOrDocs(null, repo, docs), 'https://pegang.sasateguh.com/openapi.json', 'unknown visibility is not public');
+  assert.equal(chooseRepoOrDocs('PRIVATE', repo, [{ url: 'x', status: 500 }]), null);
+});
+
+test('checkRepoOrDocs asks gh for the visibility and curl for each link, measuring header on', () => {
+  const calls = [];
+  const fake = (vis, codes) => (cmd, args) => {
+    calls.push([cmd, args]);
+    if (cmd === 'gh') return `${vis}\n`;
+    return String(codes[args[args.length - 1]] ?? 0);
+  };
+  const spec = SUBMISSION.repoOrDocs;
+  const codes = Object.fromEntries(spec.docsLinks.map((u) => [u, 200]));
+  assert.equal(checkRepoOrDocs(spec, fake('PRIVATE', codes)).value, spec.docsLinks[0]);
+  assert.ok(calls.some(([c, a]) => c === 'curl' && a.includes('x-pegang-measure: 1')));
+  assert.equal(checkRepoOrDocs(spec, fake('PUBLIC', codes)).value, `https://github.com/${spec.repo}`);
+  const gone = (cmd) => {
+    throw new Error(`${cmd} unavailable`);
+  };
+  assert.equal(checkRepoOrDocs(spec, gone).value, null);
 });
