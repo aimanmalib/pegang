@@ -63,6 +63,7 @@ Progress posts published from the project account on X, oldest first. The list i
 - **For agents**: a read-only JSON API under `/v1`, described in https://pegang.sasateguh.com/openapi.json and
   https://pegang.sasateguh.com/skill.md. The same reads are a read-only MCP server at `POST https://pegang.sasateguh.com/mcp`
   with four tools (`wallet_units`, `token_multiplier`, `notices`, `ask`); none of them writes, signs or sends a transaction.
+  Published to the official MCP Registry as [`io.github.aimanmalib/pegang`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.aimanmalib/pegang).
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
 
 - **Holder Pass, follows and dividend receipts on Base Sepolia (testnet)** (`/pass`, `/t/<symbol>`): a wallet signs in, Pegang
