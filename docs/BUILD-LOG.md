@@ -109,3 +109,4 @@
 - 2026-12-10 J4a fix: Project socials is a {socials} slot; the GitHub link appears there only while the repo is PUBLIC, from the same visibility check as the repo-or-docs field (ADR 0059); fill test checks no github.com in any field of a PRIVATE page.
 - 2026-12-10 BK2: opened BankrBot/skills#915 from aimanmalib (pegang/ x3 + one README row, no AI attribution); PR URL recorded in config/bip.json bankrSkill.
 - 2026-12-10 J4b: Apply answers for Sampul and Sharefeed prepared outside the repo from their own submission docs (style and disclosure checks pass); two hand-lane apply tasks queued, due 11 Dec 12:00 UTC.
+- 2026-12-10 J4c/J4d: no published voting rules for the build-in-public award (Quest page and collected posts checked); four dated build-in-public posts for Sampul and Sharefeed (10 and 11 Dec) written outside the repo with live-site captures and a Sourcify-verified fact each, queued as hand-lane tasks two hours apart.
