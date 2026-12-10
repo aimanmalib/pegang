@@ -6,6 +6,7 @@ Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN a
 below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem,
 a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px.
 On a deploy (PEGANG_BASE_URL) with flags.sepolia_relay on, /pass and /stats must show the testnet label (i18n home.netSepolia) as visible text in both languages.
+With /api/meta mintUi on, /pass shows the Base Account button (J2h); the home page carries the fc:miniapp tag exactly when /api/meta miniapp is on (J2g).
 Screenshots go to the directory given as the first argument.
 
 Usage (host): ujian-pelayar.sh python3 e2e/web_shots.py [out-dir]  (default: $AUTOPILOT_BUKTI_DIR, else ./shots)
@@ -155,7 +156,9 @@ def main(out: Path) -> int:
         with sync_playwright() as p:
             if live:
                 pages = live_pages(p, base)
-            mint_ui = bool(p.request.new_context().get(f"{base}/api/meta").json().get("mintUi"))
+            meta = p.request.new_context().get(f"{base}/api/meta").json()
+            mint_ui = bool(meta.get("mintUi"))
+            miniapp = bool(meta.get("miniapp"))
             only = {k for k in os.environ.get("PEGANG_PAGES", "").split(",") if k}
             if only:
                 pages = [(k, path) for k, path in pages if k in only]
@@ -219,6 +222,10 @@ def main(out: Path) -> int:
                               document.head.append(st); const b = w.scrollWidth; st.remove(); return a - b; }""")
                             if grown > 1:
                                 failures.append(f"{tag}: log check row widens the history table by {grown}px")
+                        if key == "pass" and mint_ui and not page.locator("[data-testid=base-account]").is_visible():
+                            failures.append(f"{tag}: Base Account button not visible (J2h)")
+                        if key == "home" and miniapp != bool(page.locator('meta[name="fc:miniapp"]').count()):
+                            failures.append(f"{tag}: fc:miniapp embed tag does not follow /api/meta miniapp={miniapp} (J2g)")
                         if key == "wallet" and mint_ui:
                             # P14: with mint_ui on, the pass and follow buttons show within the first screen or after one scroll.
                             far = page.evaluate(NEXT_JS)
