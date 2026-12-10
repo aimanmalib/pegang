@@ -1,19 +1,30 @@
-// Browser wallets found through EIP-6963 first, then Coinbase Wallet; one button each. Shared by sign-in and receipts.
+// Base Account (passkey, no extension) as the main button, then browser wallets found through EIP-6963, then Coinbase
+// Wallet; one button each. Shared by sign-in, the pass flow and receipts.
 import type { Config, Connector } from "@wagmi/core";
 import { useUi } from "../ui";
-import { connectWith } from "../pass/wallet";
+import { COINBASE_SDK, connectWith, orderConnectors } from "../pass/wallet";
 
-/** `chainId` null connects on whatever network the wallet is on (the relay pages only sign a message). */
+/** `chainId` null connects on the first configured chain (the relay pages only sign a message). */
 export function WalletButtons({ config, connectors, chainId }: { config: Config; connectors: readonly Connector[]; chainId: number | null }) {
   const { t } = useUi();
-  const list = [...connectors.filter((x) => x.id !== "coinbaseWalletSDK"), ...connectors.filter((x) => x.id === "coinbaseWalletSDK")];
+  const { base, others } = orderConnectors(connectors);
+  const go = (x: Connector) => void connectWith(config, x, chainId).catch(() => undefined);
+  const injected = others.filter((x) => x.id !== COINBASE_SDK);
   return (
     <>
-      {list.length ? null : <p className="muted">{t.pass.noWallet}</p>}
+      {base ? (
+        <div className="wallet-main">
+          <button type="button" className="btn-main" data-testid="base-account" onClick={() => go(base)}>
+            {t.pass.baseAccount}
+          </button>
+          <p className="muted wallet-hint">{t.pass.baseAccountHint}</p>
+        </div>
+      ) : null}
+      {others.length ? (base || injected.length ? <p>{t.pass.wallets}</p> : null) : <p className="muted">{t.pass.noWallet}</p>}
       <div className="wallet-list">
-        {list.map((x) => (
-          <button key={x.uid} type="button" className="btn-wallet" onClick={() => void connectWith(config, x, chainId).catch(() => undefined)}>
-            {x.id === "coinbaseWalletSDK" ? t.pass.coinbase : x.name}
+        {others.map((x) => (
+          <button key={x.uid} type="button" className="btn-wallet" onClick={() => go(x)}>
+            {x.id === COINBASE_SDK ? t.pass.coinbase : x.name}
           </button>
         ))}
       </div>

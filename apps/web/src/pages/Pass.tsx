@@ -8,9 +8,10 @@ import { useApi } from "../api";
 import { Status } from "../components/Shell";
 import { fill } from "../i18n";
 import { Link } from "../router";
+import { WalletButtons } from "../components/WalletButtons";
 import { useUi } from "../ui";
 import { TokenPick } from "../components/TokenPick";
-import { connectWith, disconnectWallet, estimateMintFee, mintPass, rejected, switchTo, walletConfig, watchWallet, type PassConfig, type WalletState } from "../pass/wallet";
+import { disconnectWallet, estimateMintFee, mintPass, rejected, switchTo, walletConfig, watchWallet, type PassConfig, type WalletState } from "../pass/wallet";
 import { ShareCard } from "./PassPublic";
 import PassSepolia from "./PassSepolia";
 import "../styles/pass.css";
@@ -66,19 +67,10 @@ function Flow({ c }: { c: PassConfig }) {
   useEffect(() => watchWallet(config, setW, setConnectors), [config]);
 
   if (!w.address) {
-    const injected = connectors.filter((x) => x.id !== "coinbaseWalletSDK");
-    const cb = connectors.find((x) => x.id === "coinbaseWalletSDK");
     return (
       <section className="pass-step" aria-labelledby="pass-connect">
         <h2 id="pass-connect">{t.pass.connect}</h2>
-        {injected.length ? <p>{t.pass.wallets}</p> : <p className="muted">{t.pass.noWallet}</p>}
-        <div className="wallet-list">
-          {[...injected, ...(cb ? [cb] : [])].map((x) => (
-            <button key={x.uid} type="button" className="btn-wallet" onClick={() => void connectWith(config, x, c.chainId).catch(() => undefined)}>
-              {x.id === "coinbaseWalletSDK" ? t.pass.coinbase : x.name}
-            </button>
-          ))}
-        </div>
+        <WalletButtons config={config} connectors={connectors} chainId={c.chainId} />
       </section>
     );
   }

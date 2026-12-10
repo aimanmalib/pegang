@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@base-org/account": "2.6.0",
     "@coinbase/wallet-sdk": "4.4.0",
     "@farcaster/miniapp-sdk": "0.4.0",
     "@fontsource/ibm-plex-mono": "5.3.0",

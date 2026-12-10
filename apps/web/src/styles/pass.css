@@ -13,6 +13,14 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-2);
 }
+.wallet-main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.wallet-hint {
+  margin: 0;
+}
 .btn-main,
 .btn-wallet,
 .btn-quiet {

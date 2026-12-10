@@ -1,6 +1,6 @@
 // Wallet connection for the pass flow (PRD 4.8): EIP-6963 discovery of browser wallets plus the Coinbase Wallet SDK, through
-// @wagmi/core. Every transaction carries the builder-code data suffix the API reports. Loaded only on /pass and /inbox.
-import { coinbaseWallet } from "@wagmi/connectors";
+// @wagmi/core, with Base Account (passkey smart account, ADR 0058) first. Every transaction carries the builder-code data suffix the API reports. Loaded only on /pass and /inbox.
+import { baseAccount, coinbaseWallet } from "@wagmi/connectors";
 import {
   connect,
   createConfig,
@@ -43,7 +43,8 @@ export function walletConfig(c: PassConfig, appName: string): Config {
       : defineChain({ id: c.chainId, name: `Chain ${c.chainId}`, nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [c.rpc] } } });
   return createConfig({
     chains: [chain],
-    connectors: [coinbaseWallet({ appName })],
+    // Telemetry off: the SDK would inject an inline analytics script (blocked by our CSP) and report visits to a third party.
+    connectors: [baseAccount({ appName, preference: { telemetry: false } }), coinbaseWallet({ appName })],
     transports: { [chain.id]: http(c.rpc) },
     multiInjectedProviderDiscovery: true,
   });
@@ -68,6 +69,17 @@ export function watchWallet(config: Config, on: (s: WalletState) => void, onConn
     stopA();
     stopC();
   };
+}
+
+/** Connector ids drawn with their own label (the rest are EIP-6963 wallets, shown by name). */
+export const BASE_ACCOUNT = "baseAccount";
+export const COINBASE_SDK = "coinbaseWalletSDK";
+
+/** Base Account first, then browser wallets found through EIP-6963, then the Coinbase Wallet SDK. */
+export function orderConnectors(list: readonly Connector[]): { base: Connector | null; others: Connector[] } {
+  const base = list.find((x) => x.id === BASE_ACCOUNT) ?? null;
+  const rest = list.filter((x) => x.id !== BASE_ACCOUNT);
+  return { base, others: [...rest.filter((x) => x.id !== COINBASE_SDK), ...rest.filter((x) => x.id === COINBASE_SDK)] };
 }
 
 export const connectWith = (config: Config, connector: Connector, chainId: number | null) => connect(config, chainId === null ? { connector } : { connector, chainId });
