@@ -69,6 +69,15 @@
       "maxChars": 600,
       "needsLive": true,
       "text": "Hi all. Pegang is a read-only page for people who already hold tokenized stocks on Base. Paste any Base address at pegang.sasateguh.com and it shows each holding as share-equivalents, with the multiplier and the block it was read at. An agent watches every monitored token and writes a notice when a multiplier or a distribution changes; those notices and an optional holder pass live on Base Sepolia (testnet), and the balance check reads Base mainnet. No trading, no custody and no advice."
+    },
+    "telegramOthers": {
+      "$comment": "J4h (#6977): one combined message about the two other entries from the same builder (Sampul, Sharefeed), never Pegang again. Only for a community in telegram.communities whose Pegang message is in docs/bip/log.json (kind telegram) and is at least minHoursAfter old; rules that forbid project links = kind skipped, channel telegram2:<community>. Held while secondMessageAllowed is false: the standing rule is one Telegram message per community for the whole Quest until the plan names an exception (ADR 0060).",
+      "minHoursAfter": 24,
+      "maxChars": 600,
+      "mustInclude": ["sampul.sasateguh.com", "sharefeed.sasateguh.com", "testnet only"],
+      "mustExclude": ["pegang.sasateguh.com"],
+      "secondMessageAllowed": false,
+      "text": "Two more builds from the same Malaysian builder, each a separate Quest entry. Sampul (sampul.sasateguh.com) turns a gift of test stock tokens into a packet shared as a link and sealed until a set time, so a family opens it together; the sender signs once and a relayer pays the gas. Sharefeed (sharefeed.sasateguh.com) is a price feed that divides a B20 token's price by its multiplier and warns before a scheduled change; the site reads NVDAc and SNDKc in the browser with no wallet. Both contracts are on Base Sepolia, testnet only. No trading, no custody and no advice."
     }
   },
   "showcase": {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkText, loggedAuthors, matchPost, reply, selectReplies, settings, telegram } from './distribution.mjs';
+import { checkText, loggedAuthors, matchPost, reply, selectReplies, settings, telegram, telegramOthers } from './distribution.mjs';
 import { xLength } from './daily.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -154,7 +154,7 @@ test('selection: a url that is not the author status page, or a future or missin
 
 test('distribution log: entries have a known kind; telegram goes once per community; replies never repeat an author', () => {
   const log = readJson('docs/bip/log.json');
-  const kinds = new Set(['reply', 'telegram', 'showcase', 'skipped']);
+  const kinds = new Set(['reply', 'telegram', 'telegram-others', 'showcase', 'skipped']);
   for (const e of log.entries) assert.ok(kinds.has(e.kind), e.kind);
   const tg = log.entries.filter((e) => e.kind === 'telegram');
   assert.equal(new Set(tg.map((e) => e.community)).size, tg.length, 'one message per community');
@@ -195,4 +195,38 @@ test('distribution log: entries have a known kind; telegram goes once per commun
     assert.ok(!Number.isNaN(Date.parse(e.sentAt)), e.sentAt);
   }
   assert.ok(!/0x[0-9a-fA-F]{40}/.test(JSON.stringify(log)), 'no wallet addresses');
+});
+
+// J4h: the combined Sampul + Sharefeed message. Text rules from config; eligibility from a frozen log fixture.
+const withOthers = (patch) => ({ ...cfg, dist: { ...dist, telegramOthers: { ...dist.telegramOthers, ...patch } } });
+const OTHERS_LOG = { entries: [
+  { kind: 'telegram', community: 'bankr', messageId: 1, sentAt: '2026-12-08T16:35:35Z' },
+  { kind: 'telegram', community: 'basestonk', messageId: 2, sentAt: '2026-12-09T16:37:21Z' },
+  { kind: 'telegram', community: 'feelcash', messageId: 3, sentAt: '2026-12-08T10:00:00Z' },
+  { kind: 'telegram-others', community: 'feelcash', messageId: 4, sentAt: '2026-12-09T12:00:00Z' },
+  { kind: 'telegram', community: 'hydrex', messageId: 5, sentAt: '2026-12-08T10:00:00Z' },
+  { kind: 'skipped', channel: 'telegram2:hydrex', reason: 'rules forbid project links', at: '2026-12-09T12:00:00Z' },
+] };
+
+test('J4h message: passes every text check, names both sites and testnet only, never Pegang; held until the plan allows it', () => {
+  const open = withOthers({ secondMessageAllowed: true });
+  assert.deepEqual(telegramOthers({ log: OTHERS_LOG }, open).errors, []);
+  assert.ok(dist.telegramOthers.text.length <= dist.telegramOthers.maxChars);
+  const held = telegramOthers({ log: OTHERS_LOG }, withOthers({ secondMessageAllowed: false }));
+  assert.equal(held.ready, false);
+  assert.ok(held.errors.includes('second message per community not allowed by the plan'));
+  const t = dist.telegramOthers.text;
+  const bad = (text) => telegramOthers({ log: OTHERS_LOG }, withOthers({ secondMessageAllowed: true, text })).errors;
+  assert.ok(bad(`${t} Airdrop for early users.`).some((e) => e.startsWith('incentive')), 'airdrop is refused');
+  assert.ok(bad(t.replace('testnet only', 'testnet')).includes('missing: testnet only'));
+  assert.ok(bad(t.replace('sharefeed.sasateguh.com', 'the site')).includes('missing: sharefeed.sasateguh.com'));
+  assert.ok(bad(`${t} pegang.sasateguh.com`).includes('must not name: pegang.sasateguh.com'));
+  assert.ok(bad(`${t} DM me @someone`).includes('handle not allowed: @someone'));
+});
+
+test('J4h eligibility: Pegang message logged and old enough, no second message yet, not skipped', () => {
+  const open = withOthers({ secondMessageAllowed: true });
+  assert.deepEqual(telegramOthers({ now: '2026-12-10T02:30:00Z', log: OTHERS_LOG }, open).eligible, ['bankr']);
+  assert.deepEqual(telegramOthers({ now: '2026-12-10T16:40:00Z', log: OTHERS_LOG }, open).eligible, ['bankr', 'basestonk']);
+  assert.deepEqual(telegramOthers({ now: '2026-12-08T20:00:00Z', log: OTHERS_LOG }, open).eligible, []);
 });

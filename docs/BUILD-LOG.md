@@ -110,3 +110,4 @@
 - 2026-12-10 BK2: opened BankrBot/skills#915 from aimanmalib (pegang/ x3 + one README row, no AI attribution); PR URL recorded in config/bip.json bankrSkill.
 - 2026-12-10 J4b: Apply answers for Sampul and Sharefeed prepared outside the repo from their own submission docs (style and disclosure checks pass); two hand-lane apply tasks queued, due 11 Dec 12:00 UTC.
 - 2026-12-10 J4c/J4d: no published voting rules for the build-in-public award (Quest page and collected posts checked); four dated build-in-public posts for Sampul and Sharefeed (10 and 11 Dec) written outside the repo with live-site captures and a Sourcify-verified fact each, queued as hand-lane tasks two hours apart.
+- 2026-12-10 J4h: combined Sampul + Sharefeed Telegram message in config with checks and eligibility from the log (tests incl. airdrop sabotage); held behind secondMessageAllowed=false because the one-message-per-community rule has no named exception (ADR 0060).

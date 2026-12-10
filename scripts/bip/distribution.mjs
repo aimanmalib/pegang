@@ -2,6 +2,7 @@
 // community message. The hand lane posts only text this prints with ready: true; nothing here sends anything.
 // Usage: node scripts/bip/distribution.mjs reply --template <id> [--symbol <SYMBOL>] [--live]
 //        node scripts/bip/distribution.mjs telegram [--live]
+//        node scripts/bip/distribution.mjs telegram-others [--now <ISO>]   (J4h: Sampul + Sharefeed, eligible communities)
 //        node scripts/bip/distribution.mjs match --text <post text> --symbols <A,B,...>
 //        node scripts/bip/distribution.mjs select --candidates <file> --symbols <A,B,...> [--seen <a,b>] [--now <ISO>] [--live]
 //          (authors in docs/bip/log.json are always treated as seen)
@@ -59,6 +60,28 @@ export function telegram({ live = false }, { bip, dist, base } = settings()) {
   const errors = checkText(t.text, { ...base, maxChars: t.maxChars, needsLive: !!t.needsLive, live });
   for (const c of t.communities) if (!bip.communities[c]) errors.push(`community ${c} has no link in communities`);
   return { communities: t.communities, text: t.text, length: t.text.length, ready: errors.length === 0, errors };
+}
+
+/** J4h: the combined Sampul + Sharefeed message. Same checks as the community message, plus the required links and label,
+ *  no Pegang link, and the eligible communities: a Pegang message logged at least minHoursAfter before `now`, no second
+ *  message logged there yet, and not skipped. Held (not ready) while secondMessageAllowed is false. */
+export function telegramOthers({ now = new Date().toISOString(), log = { entries: [] } } = {}, { bip, dist, base } = settings()) {
+  const t = dist.telegramOthers;
+  const errors = checkText(t.text, { ...base, maxChars: t.maxChars });
+  const lower = t.text.toLowerCase();
+  for (const s of t.mustInclude) if (!lower.includes(s.toLowerCase())) errors.push(`missing: ${s}`);
+  for (const s of t.mustExclude) if (lower.includes(s.toLowerCase())) errors.push(`must not name: ${s}`);
+  if (!t.secondMessageAllowed) errors.push('second message per community not allowed by the plan');
+  const entries = log.entries ?? [];
+  const done = new Set(entries.filter((e) => e.kind === 'telegram-others').map((e) => e.community));
+  const skipped = new Set(entries.filter((e) => e.kind === 'skipped').map((e) => e.channel));
+  const cutoff = Date.parse(now) - t.minHoursAfter * 3600e3;
+  const eligible = entries
+    .filter((e) => e.kind === 'telegram' && dist.telegram.communities.includes(e.community) && bip.communities[e.community])
+    .filter((e) => Date.parse(e.sentAt) <= cutoff && !done.has(e.community))
+    .filter((e) => !skipped.has(`telegram:${e.community}`) && !skipped.has(`telegram2:${e.community}`))
+    .map((e) => e.community);
+  return { text: t.text, length: t.text.length, eligible, ready: errors.length === 0, errors: [...new Set(errors)] };
 }
 
 /** Whether a candidate post is on topic (KP31). A symbol counts only when it is in match.eligibleSymbols AND the engine monitors
@@ -138,6 +161,7 @@ function main(argv) {
   let out;
   if (argv[0] === 'reply') out = reply({ id: arg('--template'), symbol: arg('--symbol'), live });
   else if (argv[0] === 'telegram') out = telegram({ live });
+  else if (argv[0] === 'telegram-others') out = telegramOthers({ now: arg('--now'), log: JSON.parse(readFileSync(join(ROOT, 'docs', 'bip', 'log.json'), 'utf8')) });
   else if (argv[0] === 'match') out = { ...matchPost(arg('--text') ?? '', settings(), (arg('--symbols') ?? '').split(',').filter(Boolean)), ready: true, errors: [] };
   else if (argv[0] === 'select') {
     const log = JSON.parse(readFileSync(join(ROOT, 'docs', 'bip', 'log.json'), 'utf8'));
@@ -146,7 +170,7 @@ function main(argv) {
     const symbols = (arg('--symbols') ?? '').split(',').filter(Boolean);
     out = { ...selectReplies(candidates, { now: arg('--now') ?? new Date().toISOString(), symbols, seenAuthors, live }), ready: true, errors: [] };
   }
-  else throw new Error('usage: node scripts/bip/distribution.mjs reply --template <id> [--symbol S] [--live] | telegram [--live] | match --text T --symbols A,B');
+  else throw new Error('usage: node scripts/bip/distribution.mjs reply --template <id> [--symbol S] [--live] | telegram [--live] | telegram-others [--now ISO] | match --text T --symbols A,B');
   console.log(JSON.stringify(out));
   return out.ready ? 0 : 1;
 }
