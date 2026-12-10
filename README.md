@@ -65,6 +65,8 @@ Progress posts published from the project account on X, oldest first. The list i
   with four tools (`wallet_units`, `token_multiplier`, `notices`, `ask`); none of them writes, signs or sends a transaction.
   Published to the official MCP Registry as [`io.github.aimanmalib/pegang`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.aimanmalib/pegang).
   Also listed on Glama: https://glama.ai/mcp/connectors/io.github.aimanmalib/pegang.
+  Free use is 60 requests per minute per client IP. Past that, `/v1` and `/mcp` answer HTTP 402 with x402 terms: wait, or pay
+  USD 0.001 in test USDC on Base Sepolia (testnet). Payment is optional and settled only after a 2xx answer.
 - **Bankr skill** (`/bankr`): the same reads as a read-only skill file for agents built on Bankr; submitted to the Bankr
   skills catalog (under review) in [BankrBot/skills#915](https://github.com/BankrBot/skills/pull/915). Pegang is not affiliated with Bankr.
 - **English and Bahasa Melayu** throughout; all interface text lives in `config/i18n/`.
