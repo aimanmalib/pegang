@@ -106,5 +106,11 @@
     { "n": 13, "date": "2026-12-12", "day": 28, "topic": "last-day", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 14, "date": null, "topic": "first-onchain-notice", "media": "notice", "when": "notices_onchain" },
     { "n": 15, "date": null, "topic": "holder-passes", "media": "pass", "when": "mint_ui" }
-  ]
+  ],
+  "bankrSkill": {
+    "$comment": "Bankr skills catalog PR opened from aimanmalib (BK2). Read by BK3. Do not write listed or available until state is merged.",
+    "prUrl": "https://github.com/BankrBot/skills/pull/915",
+    "openedAt": "2026-12-10T01:33:15Z",
+    "state": "open"
+  }
 }
