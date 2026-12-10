@@ -118,3 +118,4 @@
 - 2026-12-10 J4f: the home hero shows the agent at work (notice count from /v1/stats, latest notices, one real MCP call and answer); body order how it works, proof, MCP tools, questions; dark theme with a header switch and AA-checked tokens (ADR 0063).
 - 2026-12-10 J2j: optional x402 past the free limit: GET /v1/* and POST /mcp answer 402 with terms (test USDC on Base Sepolia, USD 0.001, payTo the existing deployer) instead of 429 while flags.x402 is on; free calls never reach payment code; settled only after 2xx; usage metric x402_settled leaves project wallets out; flag off until J2k (ADR 0064).
 - 2026-12-10 MC2: Glama connector page for io.github.aimanmalib/pegang returns 200 (synced from the official MCP Registry); README and README.ms name it; evidence/mcp-directories.md updated.
+- 2026-12-10 J4h: combined Sampul + Sharefeed Telegram message allowed once per group with a Pegang message (plan exception #6992, ADR 0065); launch/coin words refused.

@@ -222,6 +222,14 @@ test('J4h message: passes every text check, names both sites and testnet only, n
   assert.ok(bad(t.replace('sharefeed.sasateguh.com', 'the site')).includes('missing: sharefeed.sasateguh.com'));
   assert.ok(bad(`${t} pegang.sasateguh.com`).includes('must not name: pegang.sasateguh.com'));
   assert.ok(bad(`${t} DM me @someone`).includes('handle not allowed: @someone'));
+  assert.ok(bad(`${t} Our token launch is next week.`).includes('must not name: launch'), 'no token launch (BaseStonk moderator, #6992)');
+  assert.ok(bad(`${t} See feel.cash too.`).includes('must not name: feel.cash'));
+});
+
+test('J4h config: the plan exception is on and the shipped text is ready', () => {
+  assert.equal(dist.telegramOthers.secondMessageAllowed, true);
+  assert.equal(telegramOthers({ log: OTHERS_LOG }).ready, true);
+  assert.ok(dist.telegramOthers.minHoursAfter >= 24);
 });
 
 test('J4h eligibility: Pegang message logged and old enough, no second message yet, not skipped', () => {
