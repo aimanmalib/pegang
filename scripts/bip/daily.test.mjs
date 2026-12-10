@@ -37,6 +37,8 @@ test('formats: thousands, wad to 6 decimals without trailing zeros, UTC month-da
   assert.equal(format('8000000000000000000', 'wad', ctx), '8');
   assert.equal(format(1795541993, 'monthDayUtc', ctx), 'Nov 24');
   assert.equal(format('0xab', 'txUrl', ctx), 'https://x/tx/0xab');
+  const h = `0x${'c'.repeat(64)}`;
+  assert.equal(format(`https://base-sepolia.blockscout.com/tx/${h}`, 'txUrl', ctx), `https://x/tx/${h}`); // feed.json tx is a full URL
   assert.equal(format(null, 'int', ctx), null);
   assert.equal(pick({ a: [{ b: 1 }, { b: 2 }] }, 'a.-1.b'), 2);
 });
@@ -72,7 +74,7 @@ test('schedule v2: every post has its file, a template per variant, known measur
       for (const p of rules.stalePatterns) assert.ok(!new RegExp(p).test(tpl), `${file}: stale number ${p}`);
     }
   }
-  const dated = bip.posts.filter((p) => p.date && !p.status).map((p) => p.date);
+  const dated = bip.posts.filter((p) => p.date && !p.status && p.second !== true).map((p) => p.date); // second: true = a real update on top of the day's post
   assert.equal(new Set(dated).size, dated.length, 'one post per date');
 });
 
@@ -222,4 +224,10 @@ test('the configured window gives a missed evening post the next morning before 
   const post = await buildPost({ date: p.date, now: Date.now(), fetchJson: fakeFetch });
   assert.deepEqual(post.window, postWindow(p.date, bip.postWindow));
   assert.equal(bip.postWindow.retryEachTick, true);
+});
+
+test('a second post on a date is never the day post; it is chosen only by number', () => {
+  const b = { posts: [{ n: 2, date: '2026-12-10', topic: 'b', media: 'notice', second: true }, { n: 1, date: '2026-12-10', topic: 'a', media: 'home' }] };
+  assert.equal(choosePost(b, {}, { date: '2026-12-10' }).entry.n, 1);
+  assert.equal(choosePost(b, {}, { date: '2026-12-10', n: 2 }).entry.n, 2);
 });

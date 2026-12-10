@@ -46,7 +46,8 @@ export function format(value, kind, ctx) {
       return trimZeros(`${micro / 1_000_000n}.${String(micro % 1_000_000n).padStart(6, '0')}`);
     }
     case 'monthDayUtc': return new Date(Number(value) * 1000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-    case 'txUrl': return `${ctx.explorerTx}${value}`;
+    // The feed gives tx as a full explorer URL, the API as a bare hash: keep only the hash so the URL is never doubled.
+    case 'txUrl': return `${ctx.explorerTx}${String(value).match(/0x[0-9a-fA-F]{64}$/)?.[0] ?? value}`;
     case 'text': return String(value);
     default: throw new Error(`daily: unknown format ${kind}`);
   }
@@ -112,7 +113,7 @@ export function postWindow(date, win) {
 }
 
 export function choosePost(bip, flags, { date, n }) {
-  const entry = n != null ? bip.posts.find((p) => p.n === n) : bip.posts.find((p) => p.date === date && !p.status);
+  const entry = n != null ? bip.posts.find((p) => p.n === n) : bip.posts.find((p) => p.date === date && !p.status && p.second !== true); // a second post is only made with --n
   if (!entry) return null;
   if (entry.when && !flags[entry.when]) return { entry, held: `flag ${entry.when} is off` };
   let variant = null;
