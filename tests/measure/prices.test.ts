@@ -1,5 +1,6 @@
 // P16b: price age buckets from a frozen /v1/tokens shape (no live data).
 import { describe, expect, it } from "vitest";
+// @ts-expect-error plain ES module script without types
 import { priceAges } from "../../scripts/measure/prices.mjs";
 
 const NOW = Date.parse("2026-12-09T23:00:00Z") / 1000;
