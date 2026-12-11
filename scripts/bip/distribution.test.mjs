@@ -17,7 +17,7 @@ const LONGEST = 'W'.repeat(dist.symbolMaxChars);
 test('distribution block has the agreed shape', () => {
   assert.equal(dist.repliesPerDay, 5);
   assert.equal(dist.maxAgeHours, 72);
-  assert.ok(dist.replyTemplates.length >= 1 && dist.replyTemplates.length <= 4);
+  assert.ok(dist.replyTemplates.length >= 1 && dist.replyTemplates.length <= 3);
   assert.ok(dist.replyTemplates.filter((t) => !t.needsLive).length >= 2, 'two templates usable before the pass is live');
   assert.ok(dist.excludeAuthors.includes('aimanmalib_'));
   assert.deepEqual([...dist.match.phrases].sort(), ['dividend', 'multiplier'], 'KP31: only multiplier or dividend as phrases');
@@ -60,6 +60,10 @@ test('J5d T8: the builder reply names the event, links the home page, asks for n
   assert.ok(t, 'builder template present');
   assert.equal(t.needsSymbol, false);
   assert.ok(!t.needsLive, 'usable before the pass is live');
+  for (const old of dist.retiredTemplates ?? []) {
+    assert.ok(!dist.replyTemplates.some((x) => x.id === old.id), `${old.id} is retired, not in use`);
+    assert.equal(reply({ id: old.id }, cfg).ready, false, 'a retired template is never filled');
+  }
   const r = reply({ id: 'builder' }, cfg);
   assert.deepEqual(r.errors, [], r.text);
   assert.ok(r.length <= dist.maxChars, String(r.length));
@@ -71,7 +75,7 @@ test('J5d T8: the builder reply names the event, links the home page, asks for n
   const posts = Array.from({ length: 8 }, (_, i) => ({ url: `https://x.com/u${i}/status/${100 + i}`, pengarang: `U @u${i}`, masa: '2026-12-12T09:00:00Z', teks: 'the dividend multiplier changed' }));
   const { picked } = selectReplies(posts, { now, symbols: [] }, cfg);
   assert.equal(picked.length, dist.repliesPerDay);
-  assert.ok(picked.some((p) => p.template === 'builder'), 'phrase posts rotate through the builder reply');
+  assert.ok(picked.every((p) => p.template === 'builder'), 'phrase-only posts get the builder reply');
 });
 
 test('each broken rule is named', () => {
@@ -192,7 +196,8 @@ test('distribution log: entries have a known kind; telegram goes once per commun
   assert.equal(new Set(authors).size, authors.length);
   const cfg = readJson('config/bip.json');
   const ours = cfg.showcase.match.handles.map((h) => h.toLowerCase());
-  const templates = new Set(cfg.distribution.replyTemplates.map((t) => t.id));
+  // Replies already sent may name a template retired since (kept with its text in distribution.retiredTemplates).
+  const templates = new Set([...cfg.distribution.replyTemplates, ...(cfg.distribution.retiredTemplates ?? [])].map((t) => t.id));
   const perDay = {};
   for (const e of log.entries.filter((x) => x.kind === 'reply')) {
     const target = e.target.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);

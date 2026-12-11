@@ -69,9 +69,11 @@
     },
     "replyTemplates": [
       { "id": "token", "needsSymbol": true, "text": "Pegang reads {symbol} on Base: the multiplier behind each share-equivalent, every change it has seen and the block it read. Read-only, nothing to connect. pegang.sasateguh.com/t/{symbol}" },
-      { "id": "wallet", "needsSymbol": false, "text": "If you hold tokenized stocks on Base, you can paste your own address into Pegang and see each one as share-equivalents, with the multiplier and the block it was read at. No sign-in. pegang.sasateguh.com" },
       { "id": "follow", "needsSymbol": true, "needsLive": true, "text": "Pegang writes a notice on Base Sepolia (testnet) when the {symbol} multiplier or a distribution changes. You can follow {symbol} there at no gas cost to you. pegang.sasateguh.com/t/{symbol}" },
       { "id": "builder", "needsSymbol": false, "text": "I am building Pegang for Stocks Maxxing. If you hold a tokenized stock on Base, paste your address at pegang.sasateguh.com to see it in share units, with the block each number came from. Read only, no wallet connection. Feedback welcome." }
+    ],
+    "retiredTemplates": [
+      { "id": "wallet", "retiredAt": "2026-12-11", "replacedBy": "builder", "text": "If you hold tokenized stocks on Base, you can paste your own address into Pegang and see each one as share-equivalents, with the multiplier and the block it was read at. No sign-in. pegang.sasateguh.com" }
     ],
     "telegram": {
       "communities": ["bankr", "o1exchange", "stonksexchange", "basestonk", "feelcash", "hydrex", "clanker", "sento"],

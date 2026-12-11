@@ -1,4 +1,4 @@
-# 0071 A fourth reply template for holders; paid or refusing MCP directories are skipped
+# 0071 A builder reply replaces the wallet reply; paid or refusing MCP directories are skipped
 
 Date: 2026-12-11. Status: accepted.
 
@@ -12,10 +12,13 @@ Pegang message in `docs/bip/log.json`, so T8 has no Telegram group to go to.
 
 ## Decision
 
-- `config/bip.json distribution.replyTemplates` gains `builder`: T8 shortened to 240 characters (no company name, same
-  facts: the event, the home page, share units, the block, read only, no wallet connection, feedback welcome). It has no
-  symbol and does not need the live pass, so phrase-only posts rotate between `wallet` and `builder`, and symbol posts rotate
-  through all usable templates. The daily quota (`repliesPerDay`, 5) is unchanged and covers every template together.
+- `config/bip.json distribution.replyTemplates` replaces `wallet` with `builder`: T8 shortened to 240 characters (no
+  company name, same facts: the event, the home page, share units, the block, read only, no wallet connection, feedback
+  welcome). The plan's gate allows at most three reply templates, and `wallet` said the same thing without the event or the
+  request for feedback. `builder` has no symbol and does not need the live pass, so phrase-only posts get it and symbol posts
+  rotate through all usable templates. The daily quota (`repliesPerDay`, 5) is unchanged and covers every template together.
+- `wallet` moves to `distribution.retiredTemplates` with its text and date, because one reply already sent used it; the log
+  check accepts it, and `reply` never fills a retired template.
 - No new Telegram message: no group is left without its Pegang message, and the one-message rule stands.
 - `evidence/mcp-directories.md`: mcp.so is skipped (only a paid USD 69 listing), PulseMCP is skipped (HTTP 403 on
   2026-12-11; submissions paused on 2026-12-09), x402 Bazaar is skipped (needs a Coinbase Developer Platform key; no account
@@ -26,4 +29,4 @@ Pegang message in `docs/bip/log.json`, so T8 has no Telegram group to go to.
 ## Consequences
 
 The 10 outside wallets the review hoped for are not reached by this change; the number in the form stays the measured one.
-Undo: remove the `builder` entry; the selection code and checks do not depend on it.
+Undo: move `wallet` back into `replyTemplates` in place of `builder`.
