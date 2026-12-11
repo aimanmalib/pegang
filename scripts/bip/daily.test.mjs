@@ -112,8 +112,9 @@ test('every dated post builds ready from fixtures, within the length limit', asy
 
 test('a value the service does not report holds the post instead of using an old number', async () => {
   const noNotices = async (url) => (url.endsWith('/api/stats') ? { ...FIXTURES['/api/stats'], notices: null } : fakeFetch(url));
-  const p = bip.posts.find((x) => x.date && !x.status && readFileSync(join(ROOT, `docs/bip/${String(x.n).padStart(2, '0')}-${x.topic}.md`), 'utf8').includes('{notices}'));
-  const post = await buildPost({ date: p.date, now: Date.now(), fetchJson: noNotices });
+  // Chosen by number, not by status: whether the post has already gone out is live data, not the rule under test.
+  const p = bip.posts.find((x) => x.date && existsSync(join(ROOT, `docs/bip/${String(x.n).padStart(2, '0')}-${x.topic}.md`)) && readFileSync(join(ROOT, `docs/bip/${String(x.n).padStart(2, '0')}-${x.topic}.md`), 'utf8').includes('{notices}'));
+  const post = await buildPost({ date: p.date, n: p.n, now: Date.now(), fetchJson: noNotices });
   assert.equal(post.ready, false);
   assert.ok(post.errors.includes('not measured: notices'));
 });
@@ -220,8 +221,8 @@ test('the configured window gives a missed evening post the next morning before 
     } else assert.equal(until, new Date(Date.parse(bip.postWindow.notAfter)).toISOString().replace('.000Z', 'Z'));
     assert.ok(Date.parse(until) <= Date.parse(bip.closesAt));
   }
-  const p = bip.posts.find((x) => x.date === days[0]);
-  const post = await buildPost({ date: p.date, now: Date.now(), fetchJson: fakeFetch });
+  const p = bip.posts.find((x) => x.date === days[0] && x.second !== true);
+  const post = await buildPost({ date: p.date, n: p.n, now: Date.now(), fetchJson: fakeFetch });
   assert.deepEqual(post.window, postWindow(p.date, bip.postWindow));
   assert.equal(bip.postWindow.retryEachTick, true);
 });

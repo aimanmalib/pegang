@@ -95,7 +95,7 @@
   "submissionPost": { "url": "https://x.com/aimanmalib_/status/2130664564530520267", "sentAt": "2026-12-09T14:03:10Z" },
   "readme": {
     "$comment": "Read by scripts/bip/readme-bip.mjs, which writes the demo video line and the dated list of sent posts (posts with status sent and a url, then submissionPost) between the video and bip markers in README.md and README.ms.md. demoVideo.url = the Loom link of the 115.6 s demo (hantar.json video[0].loom, TM6b), demoVideo.youtube = its Unlisted YouTube copy (hantar.json youtube[], J4g); labels come from config/i18n readmeBip.",
-    "demoVideo": { "url": "https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2", "seconds": 116, "youtube": "https://youtu.be/6g_RD92elC4" }
+    "demoVideo": { "url": "https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c", "seconds": 116, "youtube": "https://youtu.be/CRYd3v8kPPE" }
   },
   "posts": [
     { "n": 1, "date": "2026-11-17", "topic": "start", "status": "skipped" },
@@ -110,8 +110,8 @@
     { "n": 7, "date": "2026-12-07", "day": 23, "topic": "weekly-report", "media": "weekly", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 8, "date": "2026-12-08", "day": 24, "topic": "what-pegang-does-not-do", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"], "status": "skipped", "reason": "not posted before the 8 Dec 23:59 MYT window closed" },
     { "n": 9, "date": "2026-12-09", "day": 25, "topic": "how-it-watches", "media": "token", "tags": ["@buildonbase", "#StocksMaxxing"], "status": "sent", "url": "https://x.com/aimanmalib_/status/2130649211217781212", "sentAt": "2026-12-09T13:02:10Z" },
-    { "n": 10, "date": "2026-12-10", "day": 26, "topic": "numbers-today", "media": "feed", "tags": ["@buildonbase", "#StocksMaxxing"] },
-    { "n": 12, "date": "2026-12-11", "day": 27, "topic": "check-your-wallet", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
+    { "n": 10, "date": "2026-12-10", "day": 26, "topic": "numbers-today", "media": "feed", "tags": ["@buildonbase", "#StocksMaxxing"], "status": "sent", "url": "https://x.com/aimanmalib_/status/2131179937952600395", "sentAt": "2026-12-11T00:11:07Z" },
+    { "n": 12, "date": "2026-12-11", "day": 27, "topic": "check-your-wallet", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"], "status": "skipped", "reason": "the Day 26 post went out at 08:11 MYT on 11 Dec, late because the hand lane hit its launch limit on 10 Dec; one progress post a day, so Day 27 was not posted" },
     { "n": 13, "date": "2026-12-12", "day": 28, "topic": "last-day", "media": "home", "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 14, "date": "2026-12-12", "topic": "first-onchain-notice", "media": "notice", "video": "pegang-demo-v4-final.mp4", "when": "notices_onchain", "second": true, "tags": ["@buildonbase", "#StocksMaxxing"] },
     { "n": 15, "date": null, "topic": "holder-passes", "media": "pass", "when": "mint_ui" }

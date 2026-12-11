@@ -2,12 +2,12 @@
 
 <h1 align="center">Pegang</h1>
 
-<p align="center"><!-- video:start --><a href="https://www.loom.com/share/b29108c8944145f8b9145eb8af8e6af2">▶︎ Demo video (116 s)</a><!-- video:end --></p>
+<p align="center"><!-- video:start --><a href="https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c">▶︎ Demo video (116 s)</a><!-- video:end --></p>
 
 <p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Live app status"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, Agentic Stock Finance track"></p>
 
 <p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
-<!-- youtube:start --><a href="https://youtu.be/6g_RD92elC4">▶︎ YouTube</a> · <!-- youtube:end --><a href="https://pegang.sasateguh.com">Live app</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#quick-start">Quick start</a> · <a href="https://pegang.sasateguh.com/skill.md">Agent skill</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY.md">Security</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<!-- youtube:start --><a href="https://youtu.be/CRYd3v8kPPE">▶︎ YouTube</a> · <!-- youtube:end --><a href="https://pegang.sasateguh.com">Live app</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#quick-start">Quick start</a> · <a href="https://pegang.sasateguh.com/skill.md">Agent skill</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY.md">Security</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Measured on 8 Dec 2026: Pegang reads 236 tokenized stock tokens on Base and has written 171 agent notices, the latest also on Base Sepolia (testnet). On 7 Dec, 100 of 100 cold wallet lookups got a fresh read.
@@ -48,6 +48,7 @@ Progress posts published from the project account on X, oldest first. The list i
 <!-- bip:start -->
 - 2026-12-09: [Day 25](https://x.com/aimanmalib_/status/2130649211217781212)
 - 2026-12-09: [Submission post](https://x.com/aimanmalib_/status/2130664564530520267)
+- 2026-12-11: [Day 26](https://x.com/aimanmalib_/status/2131179937952600395)
 <!-- bip:end -->
 
 ## What works today
