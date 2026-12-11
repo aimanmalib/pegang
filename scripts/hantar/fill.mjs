@@ -203,6 +203,21 @@ export function fill(text, values) {
   return { text: out, missing };
 }
 
+/**
+ * Core metrics order (PH8 T2): use from outside comes before the chain line, and the chain line is still there, so a zero on chain
+ * is stated, never dropped. Returns the problems (empty = ordered as reviewed).
+ */
+export function metricsOrderProblems(value) {
+  const lines = String(value).split('\n');
+  const outside = lines.findIndex((l) => l.startsWith('- Use from outside'));
+  const chain = lines.findIndex((l) => l.startsWith('- On chain'));
+  const problems = [];
+  if (outside < 0) problems.push('no line on use from outside');
+  if (chain < 0) problems.push('no chain line (a zero on chain must stay stated)');
+  if (outside >= 0 && chain >= 0 && outside > chain) problems.push('use from outside comes after the chain line');
+  return problems;
+}
+
 /** Fields measured as an X post (links weigh rules.urlChars, limit rules.maxChars, same count as scripts/bip/daily.mjs). */
 export const X_FIELDS = ['Submission post'];
 
@@ -298,7 +313,9 @@ function main(argv) {
   const video = arg('--video');
   if (video) fields.push({ title: 'Video file to attach to the submission post', value: video, note: '', missing: [] });
   const measuredAt = { 'Base Sepolia audit': auditAt, 'site stats': stats?.at ?? null, 'NVDAc holders': holders?.measuredAt ?? null };
-  const rc = over.length || missing.length ? 1 : 0;
+  const order = metricsOrderProblems(fields.find((f) => f.title === 'Core metrics and analytics source')?.value ?? '');
+  if (order.length) console.error(`fill.mjs: Core metrics order: ${order.join('; ')}`);
+  const rc = over.length || missing.length || order.length ? 1 : 0;
   if (missing.length) console.error(`fill.mjs: unfilled: ${missing.join(', ')}`);
   if (argv.includes('--json')) {
     const masked = new Set(Object.values(owner));

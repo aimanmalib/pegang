@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bankrCatalog, build, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
+import { bankrCatalog, build, metricsOrderProblems, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -94,8 +94,8 @@ test('with every measurement and the owner values present, nothing is missing an
   const by = Object.fromEntries(fields.map((f) => [f.title, f]));
   assert.equal(by['Legal name'].value, 'Test Person');
   assert.equal(by['Token launch date'].value, '');
-  assert.match(by['Core metrics and analytics source'].value, /read at block 69,120,528\): Holder Passes 2, follows 4\./);
-  assert.match(by['Core metrics and analytics source'].value, /wallet lookups 5, API calls from programs 0, skill file reads 3, MCP calls 1\./);
+  assert.match(by['Core metrics and analytics source'].value, /read at block 69,120,528\): Holder Passes 2, follows 4 so far\./);
+  assert.match(by['Core metrics and analytics source'].value, /MCP calls 1, skill file reads 3, wallet lookups 5, API calls from a program 0\./);
   assert.match(by['Project Details'].value, /GeckoTerminal counted 19,083 wallets holding NVDAc on 10 December\./);
   assert.match(by['Project Details'].value, /reads all 236 tokens every five minutes/);
   assert.match(by['Project Details'].value, /Submitted, under review: https:\/\/github\.com\/o\/skills\/pull\/1/);
@@ -202,7 +202,8 @@ test('a section that opens with a fenced block pastes the block with its line br
 test('the PH7 field texts are pasted as written (slots only where a number is measured on the day)', () => {
   const body = new Map(sections(REAL));
   const v = (s) => pasteValue(body.get(s)).value;
-  assert.equal(v('One liner'), 'Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. Paste a wallet and it shows each holding in share-equivalent units, with the block every number came from.');
+  assert.equal(v('One liner'), 'Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. It reads {tokens} tokens every 5 minutes, writes a notice when a multiplier changes, and shows any wallet in share-equivalent units with the block behind each number.');
+  assert.match(v('Project Details'), /10 Dec: offered the read-only skill to the BankrBot\/skills catalog \(pull request 915\)\.$/m);
   assert.match(v('Support needed'), /^I need to reach people who already hold tokenized stocks\./);
   assert.match(v('Core metrics and analytics source'), /^Quest period: 5 Nov to 12 Dec 2026\./);
   const live = REAL.match(/Live on Base Mainnet/gi) ?? [];
@@ -291,4 +292,19 @@ test('the real config: open wording says under review and never listed or availa
   assert.match(real.formText.open, /submitted to the Bankr skills catalog \(under review\)/);
   assert.doesNotMatch(real.formText.open, /\b(listed|available|partner|endorsed)\b/i);
   assert.match(real.formText.open, /\{url\}/);
+});
+
+test('Core metrics (PH8 T2): use from outside before the chain line, the chain zero still stated; a swap or a dropped line is caught', () => {
+  const metrics = pasteValue(new Map(sections(REAL)).get('Core metrics and analytics source')).value;
+  assert.deepEqual(metricsOrderProblems(metrics), []);
+  const lines = metrics.split('\n');
+  const o = lines.findIndex((l) => l.startsWith('- Use from outside'));
+  const c = lines.findIndex((l) => l.startsWith('- On chain'));
+  const swapped = [...lines];
+  [swapped[o], swapped[c]] = [lines[c], lines[o]];
+  assert.deepEqual(metricsOrderProblems(swapped.join('\n')), ['use from outside comes after the chain line']);
+  assert.deepEqual(metricsOrderProblems(lines.filter((_, i) => i !== c).join('\n')), ['no chain line (a zero on chain must stay stated)']);
+  const filled = build(REAL, { ...slotValues({ audit, stats }), legal_name: 'x' }).fields.find((f) => f.title === 'Core metrics and analytics source').value;
+  assert.match(filled, /Holder Passes 2, follows 4 so far/);
+  assert.match(filled, /MCP calls 1, skill file reads 3, wallet lookups 5, API calls from a program 0\./);
 });

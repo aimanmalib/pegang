@@ -36,7 +36,7 @@ Pegang
 
 ## One liner
 
-Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. Paste a wallet and it shows each holding in share-equivalent units, with the block every number came from.
+Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. It reads {tokens} tokens every 5 minutes, writes a notice when a multiplier changes, and shows any wallet in share-equivalent units with the block behind each number.
 
 ## Project socials
 
@@ -100,7 +100,7 @@ Optional field. Pegang has no token.
 
 (ii) I built it for holders, not traders. Pegang never trades and holds no funds. It gives no advice either. Every figure names the block, contract or feed it came from. The agent reads all {tokens} tokens every five minutes, so it sees scheduled changes before they apply. On 19 November it recorded the SNDKc multiplier going from 1 to 8, 7 hours 4 minutes before the change took effect. Other agents read the same data through a read-only API or an MCP server with four tools. A read-only skill file lets Bankr agents ask Pegang too. {bankr_catalog}
 
-(iii) I built all of it during the Quest, alone. 15 Nov: first commit, the chain reader, wallet and token pages. 16 Nov: the site went public with the notice agent and the read API. 19 Nov: Ask Pegang. 3 Dec: the Bankr skill file. 7 Dec: two contracts on Base Sepolia, verified on Sourcify. 8 Dec: free Holder Passes through a relayer that pays the gas. The same day the agent wrote its first notice on chain and the MCP server went live.
+(iii) I built all of it during the Quest, alone. 15 Nov: first commit, the chain reader, wallet and token pages. 16 Nov: the site went public with the notice agent and the read API. 19 Nov: Ask Pegang. 3 Dec: the Bankr skill file. 7 Dec: two contracts on Base Sepolia, verified on Sourcify. 8 Dec: free Holder Passes through a relayer that pays the gas. The same day the agent wrote its first notice on chain and the MCP server went live. 10 Dec: offered the read-only skill to the BankrBot/skills catalog (pull request 915).
 
 (iv) Pegang reads the Coinbase tokenized stock contracts on Base mainnet through public RPC. For {tokens} tokens it reads balances and multipliers, including scheduled multiplier updates. It turns token units into share-equivalent units and ties each multiplier step to a distribution. It also compares the pool price on GeckoTerminal with the reference price. A holder can take a free Holder Pass or follow a token. Pegang checks the balance on mainnet, and a relayer writes it to our contracts on Base Sepolia, so the holder pays no gas. Every transaction carries Builder Code bc_odn9ipy6.
 ```
@@ -111,10 +111,10 @@ evidence/bip/holders-<date>.json`). Add a dated sentence to (iii) only for a fea
 ## Core metrics and analytics source
 
 ```
-Quest period: 5 Nov to 12 Dec 2026. Pegang has no token and does not trade, so there is no volume and there are no token holders.
-- Agent: {tokens} tokens read every 5 minutes. {notices} notices since 16 Nov, covering {distributions} distributions and {ratio_changes} multiplier changes. Notices written on chain (Base Sepolia testnet): {agent_notices}.
-- On chain (Base Sepolia testnet, contracts since 7 Dec, read at block {audit_block}): Holder Passes {passes}, follows {followers}. Project wallets are left out and listed by address.
-- Off chain, last 7 days, no addresses stored: wallet lookups {lookups_7d}, API calls from programs {api_7d}, skill file reads {skill_7d}, MCP calls {mcp_7d}. Our own scripts are left out.
+Quest period: 5 Nov to 12 Dec 2026. Pegang has no token and never trades, so there is no volume and there are no token holders.
+- Agent: {tokens} tokens read every 5 minutes. {notices} notices since 16 Nov, covering {distributions} distributions. Notices written on chain (Base Sepolia testnet): {agent_notices}.
+- Use from outside, last 7 days (our own scripts left out, no addresses stored): MCP calls {mcp_7d}, skill file reads {skill_7d}, wallet lookups {lookups_7d}, API calls from a program {api_7d}.
+- On chain from holders (Base Sepolia testnet, contracts since 7 Dec, read at block {audit_block}): Holder Passes {passes}, follows {followers} so far. Project wallets are left out and listed by address.
 Sources: https://pegang.sasateguh.com/stats · https://pegang.sasateguh.com/v1/stats · https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7
 ```
 
