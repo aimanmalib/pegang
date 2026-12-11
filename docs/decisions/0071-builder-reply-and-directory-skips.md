@@ -1,6 +1,6 @@
 # 0071 A builder reply replaces the wallet reply; paid or refusing MCP directories are skipped
 
-Date: 2026-12-11. Status: accepted.
+Date: 2026-12-11. Status: accepted. The mcp.so line is superseded by 0072: mcp.so also has a free review path.
 
 ## Context
 
