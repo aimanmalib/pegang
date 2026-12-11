@@ -56,6 +56,61 @@
       "target": "https://x.com/aimanmalib_/status/2130664564530520267",
       "url": "https://x.com/aimanmalib_/status/2130702875483591088",
       "sentAt": "2026-12-09T16:35:26Z"
+    },
+    {
+      "kind": "telegram",
+      "community": "o1exchange",
+      "messageId": 874,
+      "sentAt": "2026-12-11T00:04:51Z",
+      "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "telegram",
+      "community": "stonksexchange",
+      "messageId": 406,
+      "sentAt": "2026-12-11T00:05:28Z",
+      "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "telegram",
+      "community": "feelcash",
+      "messageId": 716,
+      "sentAt": "2026-12-11T00:06:08Z",
+      "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "telegram",
+      "community": "clanker",
+      "messageId": 560,
+      "sentAt": "2026-12-11T00:06:47Z",
+      "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "telegram",
+      "community": "sento",
+      "messageId": 116308,
+      "sentAt": "2026-12-11T00:09:12Z",
+      "text": "distribution.telegram.text"
+    },
+    {
+      "kind": "skipped",
+      "channel": "telegram:hydrex",
+      "reason": "group rules forbid posts not about Hydropump: pinned admin message (29 Nov) says off-topic project posts will be deleted; no message sent",
+      "at": "2026-12-11T00:04:00Z"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "bankr",
+      "messageId": 1164,
+      "sentAt": "2026-12-11T00:07:23Z",
+      "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "basestonk",
+      "messageId": 2850,
+      "sentAt": "2026-12-11T00:08:23Z",
+      "text": "distribution.telegramOthers.text"
     }
   ]
 }
