@@ -683,10 +683,11 @@
     "contractDescription": "Pas percuma yang tidak boleh dipindah untuk pemegang token saham bertoken, dikeluarkan di Base Sepolia, rangkaian ujian. Tiada nilai, tiada hak dalam mana-mana syarikat, bukan nasihat pelaburan."
   },
   "readmeBip": {
-    "demoVideo": "Video demo ({seconds} s)",
+    "demoVideo": "video, {seconds} s",
     "day": "Hari {day}",
     "submission": "Pos hantaran",
-    "youtube": "YouTube",
+    "youtube": "YouTube (tidak tersenarai, {seconds} s)",
+    "loom": "Loom, video yang sama",
     "none": "Belum ada pos yang diterbitkan."
   },
   "price": {

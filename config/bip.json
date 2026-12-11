@@ -102,8 +102,8 @@
   },
   "submissionPost": { "url": "https://x.com/aimanmalib_/status/2130664564530520267", "sentAt": "2026-12-09T14:03:10Z" },
   "readme": {
-    "$comment": "Read by scripts/bip/readme-bip.mjs, which writes the demo video line and the dated list of sent posts (posts with status sent and a url, then submissionPost) between the video and bip markers in README.md and README.ms.md. demoVideo.url = the Loom link of the 115.6 s demo (hantar.json video[0].loom, TM6b), demoVideo.youtube = its Unlisted YouTube copy (hantar.json youtube[], J4g); labels come from config/i18n readmeBip.",
-    "demoVideo": { "url": "https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c", "seconds": 116, "youtube": "https://youtu.be/CRYd3v8kPPE" }
+    "$comment": "Read by scripts/bip/readme-bip.mjs, which writes the demo video line and the dated list of sent posts (posts with status sent and a url, then submissionPost) between the video and bip markers in README.md and README.ms.md. demoVideo.url = the Unlisted YouTube copy of the 115.6 s demo (hantar.json youtube[], J4g), the one video link in the README header (PL-40); demoVideo.loom = the Loom copy of the same video (hantar.json video[0].loom, TM6b), listed only in the Video section with the YouTube link; labels come from config/i18n readmeBip.",
+    "demoVideo": { "url": "https://youtu.be/CRYd3v8kPPE", "seconds": 116, "loom": "https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c" }
   },
   "posts": [
     { "n": 1, "date": "2026-11-17", "topic": "start", "status": "skipped" },

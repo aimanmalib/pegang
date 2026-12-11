@@ -2,15 +2,15 @@
 
 <h1 align="center">Pegang</h1>
 
-<p align="center"><!-- video:start --><a href="https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c">▶︎ Demo video (116 s)</a><!-- video:end --></p>
+<p align="center"><!-- video:start --><a href="https://youtu.be/CRYd3v8kPPE">▶︎ video, 116 s</a><!-- video:end --></p>
 
 <p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Live app status"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, Agentic Stock Finance track"></p>
 
 <p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
-<!-- youtube:start --><a href="https://youtu.be/CRYd3v8kPPE">▶︎ YouTube</a> · <!-- youtube:end --><a href="https://pegang.sasateguh.com">Live app</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#quick-start">Quick start</a> · <a href="https://pegang.sasateguh.com/skill.md">Agent skill</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY.md">Security</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://pegang.sasateguh.com">Live app</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#quick-start">Quick start</a> · <a href="https://pegang.sasateguh.com/skill.md">Agent skill</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY.md">Security</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-Measured on 8 Dec 2026: Pegang reads 236 tokenized stock tokens on Base and has written 171 agent notices, the latest also on Base Sepolia (testnet). On 7 Dec, 100 of 100 cold wallet lookups got a fresh read.
+Measured on 11 Dec 2026: Pegang reads 236 tokenized stock tokens on Base and has written 173 agent notices, 3 of them also on Base Sepolia (testnet). Outside programs made 14 MCP calls in the last 7 days.
 
 <p align="center"><img src="evidence/submission/01-home.png" alt="Pegang home page on the live site, desktop"></p>
 
@@ -31,7 +31,7 @@ Built for Stocks Maxxing Season (Base Builder Quest), Agentic Stock Finance trac
 
 | Criterion | Where to see it |
 | --- | --- |
-| **Traction, 50 %**: real usage, verified onchain | Not on Base mainnet yet. On Base Sepolia (testnet) the mirror contracts [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) and [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) record Holder Passes, token follows and agent notices, every transaction with Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) counts distinct wallets with a pass or a follow, lists the project wallets it leaves out, and shows agent notices apart as agent work. Audit on 8 December 2026 at Base Sepolia block 69120528 ([`evidence/measured/sepolia-audit-20261208-1606.json`](evidence/measured/sepolia-audit-20261208-1606.json)): 0 wallets with a pass or a follow, and 1 agent notice, the [JNJc multiplier change](https://base-sepolia.blockscout.com/tx/0x157c51463a0f17c2acb39d87928878661e3e5a65114443165e68317e98b1ffde) (agent work, not a user). Off chain, counted without keeping any address from 7 December 2026: 0 wallet lookups, 0 API calls from programs and 0 MCP calls in the last 7 days, with our own measuring left out ([`/v1/stats`](https://pegang.sasateguh.com/v1/stats), `usage`). How to recount, including a CDP SQL query: [`docs/hantar/TRACTION.md`](docs/hantar/TRACTION.md). |
+| **Traction, 50 %**: real usage, verified onchain | Not on Base mainnet yet. On Base Sepolia (testnet) the mirror contracts [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) and [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) record Holder Passes, token follows and agent notices, every transaction with Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) counts distinct wallets with a pass or a follow, lists the project wallets it leaves out, and shows agent notices apart as agent work. Audit on 11 December 2026 at Base Sepolia block 70409631 ([`evidence/measured/sepolia-audit-20261211-1543.json`](evidence/measured/sepolia-audit-20261211-1543.json)): 0 wallets with a pass or a follow, and 3 agent notices, the first the [JNJc multiplier change](https://base-sepolia.blockscout.com/tx/0x157c51463a0f17c2acb39d87928878661e3e5a65114443165e68317e98b1ffde) (agent work, not users). Off chain, counted without keeping any address, in the 7 days to 11 December 2026: 14 MCP calls, 22 reads of the agent skill files, 2 wallet lookups and 1 API call from a program, with our own measuring left out ([`/v1/stats`](https://pegang.sasateguh.com/v1/stats), `usage`). How to recount, including a CDP SQL query: [`docs/hantar/TRACTION.md`](docs/hantar/TRACTION.md). |
 | **Product, 25 %**: utility, creativity, execution | [A real holder wallet](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (screens below), [NVDAc token page](https://pegang.sasateguh.com/t/NVDAc), [agent notices](https://pegang.sasateguh.com/feed), the read-only API for other agents ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), and [Tests and numbers](#tests-and-numbers). |
 | **Build in public, 25 %**: dated progress posts and community growth | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), one dated line per build step since 15 November 2026, and the commit history. Drafts of the progress posts, each with the measurement behind its numbers, are in [`docs/bip/`](docs/bip/). Published posts on X are linked under [Build in public](#build-in-public). This README claims no community numbers. |
 
@@ -150,6 +150,15 @@ public site, for wallets holding 3 or more tokens, had a p95 of 2.94 s against a
 - A Holder Pass checks the balance when it is taken, not afterwards. One person can hold several addresses.
 
 See [`docs/SECURITY.md`](docs/SECURITY.md) for the full list.
+
+## Video
+
+The demo (116 s) shows a holder wallet, a token page, an agent notice on Base Sepolia and an MCP call. The same video in two places:
+
+<!-- videos:start -->
+- YouTube (Unlisted, 116 s): https://youtu.be/CRYd3v8kPPE
+- Loom, the same video: https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c
+<!-- videos:end -->
 
 ## Documentation
 

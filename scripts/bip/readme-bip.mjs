@@ -1,5 +1,7 @@
 // README build-in-public blocks (J2c). Writes two generated blocks in README.md (en) and README.ms.md (ms):
-//   <!-- video:start -->…<!-- video:end -->    inline, on the line after the title: link to the demo video (config/bip.json readme.demoVideo)
+//   <!-- video:start -->…<!-- video:end -->    inline, on the line after the title: the ONE demo video link of the header
+//                                              (config/bip.json readme.demoVideo.url, the YouTube copy; PL-40: one video in the header)
+//   <!-- videos:start --> … <!-- videos:end -->  the Video section further down: every copy of the same demo (YouTube, then Loom)
 //   <!-- bip:start --> … <!-- bip:end -->      dated list of published posts: posts with status "sent" and a url, then submissionPost
 // Labels come from config/i18n/<lang>.json readmeBip. Links are never written by hand: the test holds every x.com link in the
 // bip block to a sent url in config/bip.json, and --check fails when a README differs from what this script writes.
@@ -24,15 +26,16 @@ export function published(bip) {
   return posts.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }
 
-/** The two generated blocks for one language. */
+/** The generated blocks for one language. */
 export function blocks(bip, strings) {
   const s = strings.readmeBip;
   const v = bip.readme.demoVideo;
   const video = `<a href="${v.url}">▶︎ ${fill(s.demoVideo, { seconds: v.seconds })}</a>`;
   const list = published(bip).map((p) => `- ${p.date}: [${p.submission ? s.submission : fill(s.day, { day: p.day })}](${p.url})`);
-  // The YouTube copy sits first in the links row, not on the video line: one link there keeps the README header order (gilap wira).
-  const youtube = v.youtube ? `<a href="${v.youtube}">▶︎ ${s.youtube}</a> · ` : '';
-  return { video, youtube, bip: list.length ? list.join('\n') : s.none };
+  // Further copies of the same video (Loom) live in the Video section, never in the header: one video there (PL-40).
+  const copies = [[s.youtube, v.url], ...(v.loom ? [[s.loom, v.loom]] : [])];
+  const videos = copies.map(([label, url]) => `- ${fill(label, { seconds: v.seconds })}: ${url}`).join('\n');
+  return { video, videos, bip: list.length ? list.join('\n') : s.none };
 }
 
 /** Replaces the text between <!-- name:start --> and <!-- name:end -->; markers on one line stay inline. Throws when a marker is missing. */
@@ -46,11 +49,10 @@ export function replaceBlock(text, name, body) {
   return `${text.slice(0, i + start.length)}${sep}${body}${sep}${text.slice(j)}`;
 }
 
-/** Returns the README text with both blocks rewritten. */
+/** Returns the README text with every block rewritten. */
 export function render(text, bip, strings) {
   const b = blocks(bip, strings);
-  const out = replaceBlock(replaceBlock(text, 'video', b.video), 'bip', b.bip);
-  return out.includes('<!-- youtube:start -->') || b.youtube ? replaceBlock(out, 'youtube', b.youtube) : out;
+  return replaceBlock(replaceBlock(replaceBlock(text, 'video', b.video), 'videos', b.videos), 'bip', b.bip);
 }
 
 /** x.com links inside the bip block that are not a sent url in config/bip.json (should always be empty). */

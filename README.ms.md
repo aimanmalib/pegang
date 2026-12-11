@@ -2,15 +2,15 @@
 
 <h1 align="center">Pegang</h1>
 
-<p align="center"><!-- video:start --><a href="https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c">▶︎ Video demo (116 s)</a><!-- video:end --></p>
+<p align="center"><!-- video:start --><a href="https://youtu.be/CRYd3v8kPPE">▶︎ video, 116 s</a><!-- video:end --></p>
 
 <p align="center"><a href="https://pegang.sasateguh.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpegang.sasateguh.com&label=live%20app" alt="Status aplikasi hidup"></a> <img src="https://img.shields.io/badge/Stocks%20Maxxing%20Season-Agentic%20Stock%20Finance-1F5C46" alt="Stocks Maxxing Season, trek Agentic Stock Finance"></p>
 
 <p align="center"><b>The agent for people who already hold.</b> · <i>Ejen untuk orang yang sudah memegang.</i><br>
-<!-- youtube:start --><a href="https://youtu.be/CRYd3v8kPPE">▶︎ YouTube</a> · <!-- youtube:end --><a href="https://pegang.sasateguh.com">Aplikasi</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#mula-pantas">Mula pantas</a> · <a href="https://pegang.sasateguh.com/skill.md">Kemahiran ejen</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Seni bina</a> · <a href="docs/SECURITY.md">Keselamatan</a> · <a href="README.md">English</a><br>
+<a href="https://pegang.sasateguh.com">Aplikasi</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#mula-pantas">Mula pantas</a> · <a href="https://pegang.sasateguh.com/skill.md">Kemahiran ejen</a> · <a href="https://pegang.sasateguh.com/openapi.json">OpenAPI</a> · <a href="docs/ARCHITECTURE.md">Seni bina</a> · <a href="docs/SECURITY.md">Keselamatan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-Diukur pada 8 Dis 2026: Pegang membaca 236 token saham bertoken di Base dan telah menulis 171 notis ejen, yang terkini juga di Base Sepolia (testnet). Pada 7 Dis, 100 daripada 100 carian dompet sejuk mendapat bacaan segar.
+Diukur pada 11 Dis 2026: Pegang membaca 236 token saham bertoken di Base dan telah menulis 173 notis ejen, 3 daripadanya juga di Base Sepolia (testnet). Program luar membuat 14 panggilan MCP dalam 7 hari lepas.
 
 <p align="center"><img src="evidence/submission/01-home.png" alt="Halaman utama Pegang di laman hidup, desktop"></p>
 
@@ -30,7 +30,7 @@ Dibina untuk Stocks Maxxing Season (Base Builder Quest), trek Agentic Stock Fina
 
 | Kriteria | Di mana melihatnya |
 | --- | --- |
-| **Traction, 50 %**: penggunaan sebenar, disahkan onchain | Belum di Base mainnet. Di Base Sepolia (testnet), kontrak cermin [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) dan [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) merekod Holder Pass, ikutan token dan notis ejen, setiap transaksi dengan Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) mengira dompet berbeza yang ada pas atau ikutan, menyenaraikan dompet projek yang dikecualikan, dan memapar notis ejen secara berasingan sebagai kerja ejen. Audit 8 Disember 2026 pada blok Base Sepolia 69120528 ([`evidence/measured/sepolia-audit-20261208-1606.json`](evidence/measured/sepolia-audit-20261208-1606.json)): 0 dompet dengan pas atau ikutan, dan 1 notis ejen, iaitu [perubahan multiplier JNJc](https://base-sepolia.blockscout.com/tx/0x157c51463a0f17c2acb39d87928878661e3e5a65114443165e68317e98b1ffde) (kerja ejen, bukan pengguna). Di luar rantaian, dikira tanpa menyimpan sebarang alamat sejak 7 Disember 2026: 0 carian dompet, 0 panggilan API daripada program dan 0 panggilan MCP dalam 7 hari lepas, tanpa ukuran kami sendiri ([`/v1/stats`](https://pegang.sasateguh.com/v1/stats), `usage`). Cara mengira semula, termasuk pertanyaan CDP SQL: [`docs/hantar/TRACTION.md`](docs/hantar/TRACTION.md). |
+| **Traction, 50 %**: penggunaan sebenar, disahkan onchain | Belum di Base mainnet. Di Base Sepolia (testnet), kontrak cermin [`PegangAgent`](https://base-sepolia.blockscout.com/address/0xA9AF5Ab10D477503B047B9Ec63a2fE0A4FfB8FA7) dan [`PegangPass`](https://base-sepolia.blockscout.com/address/0x25B683CaC1608fc5cD1e609fFe259B8acA882B5C) merekod Holder Pass, ikutan token dan notis ejen, setiap transaksi dengan Builder Code `bc_odn9ipy6`. [/stats](https://pegang.sasateguh.com/stats) mengira dompet berbeza yang ada pas atau ikutan, menyenaraikan dompet projek yang dikecualikan, dan memapar notis ejen secara berasingan sebagai kerja ejen. Audit 11 Disember 2026 pada blok Base Sepolia 70409631 ([`evidence/measured/sepolia-audit-20261211-1543.json`](evidence/measured/sepolia-audit-20261211-1543.json)): 0 dompet dengan pas atau ikutan, dan 3 notis ejen, yang pertama [perubahan multiplier JNJc](https://base-sepolia.blockscout.com/tx/0x157c51463a0f17c2acb39d87928878661e3e5a65114443165e68317e98b1ffde) (kerja ejen, bukan pengguna). Di luar rantaian, dikira tanpa menyimpan sebarang alamat, dalam 7 hari hingga 11 Disember 2026: 14 panggilan MCP, 22 bacaan fail kemahiran ejen, 2 carian dompet dan 1 panggilan API daripada program, tanpa ukuran kami sendiri ([`/v1/stats`](https://pegang.sasateguh.com/v1/stats), `usage`). Cara mengira semula, termasuk pertanyaan CDP SQL: [`docs/hantar/TRACTION.md`](docs/hantar/TRACTION.md). |
 | **Product, 25 %**: kegunaan, kreativiti, pelaksanaan | [Dompet pemegang sebenar](https://pegang.sasateguh.com/w/0x8e740d5fa742b763cd82159894b9919ed57e4f70) (skrin di bawah), [halaman token NVDAc](https://pegang.sasateguh.com/t/NVDAc), [notis ejen](https://pegang.sasateguh.com/feed), API baca sahaja untuk ejen lain ([https://pegang.sasateguh.com/skill.md](https://pegang.sasateguh.com/skill.md)), dan [Ujian dan angka](#ujian-dan-angka). |
 | **Build in public, 25 %**: pos kemajuan bertarikh dan pertumbuhan komuniti | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md), satu baris bertarikh bagi setiap langkah binaan sejak 15 November 2026, dan sejarah komit. Draf pos kemajuan, setiap satu dengan ukuran di sebalik angkanya, ada dalam [`docs/bip/`](docs/bip/). Pos yang diterbitkan di X dipautkan di bawah [Bina secara terbuka](#bina-secara-terbuka). README ini tidak mendakwa angka komuniti. |
 
@@ -153,6 +153,15 @@ awam, bagi dompet yang memegang 3 token atau lebih, mencatat p95 2.94 s berbandi
 - Holder Pass menyemak baki ketika pas diambil, bukan selepas itu. Seorang boleh memegang beberapa alamat.
 
 Senarai penuh dalam [`docs/SECURITY.md`](docs/SECURITY.md).
+
+## Video
+
+Demo (116 s) menunjukkan dompet pemegang, halaman token, notis ejen di Base Sepolia dan satu panggilan MCP. Video yang sama di dua tempat:
+
+<!-- videos:start -->
+- YouTube (tidak tersenarai, 116 s): https://youtu.be/CRYd3v8kPPE
+- Loom, video yang sama: https://www.loom.com/share/7ae03c3aa0d944c69506ea2a3834226c
+<!-- videos:end -->
 
 ## Penafian
 

@@ -683,10 +683,11 @@
     "contractDescription": "Free, non-transferable passes for holders of tokenized stock tokens, issued on Base Sepolia, a test network. No value, no rights in any company, not investment advice."
   },
   "readmeBip": {
-    "demoVideo": "Demo video ({seconds} s)",
+    "demoVideo": "video, {seconds} s",
     "day": "Day {day}",
     "submission": "Submission post",
-    "youtube": "YouTube",
+    "youtube": "YouTube (Unlisted, {seconds} s)",
+    "loom": "Loom, the same video",
     "none": "No post is published yet."
   },
   "price": {

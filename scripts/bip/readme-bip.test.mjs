@@ -21,7 +21,7 @@ const fixture = {
   ],
   submissionPost: { url: 'https://x.com/acct/status/9', sentAt: '2026-12-04T12:00:00Z' },
 };
-const S = { readmeBip: { demoVideo: 'Demo video ({seconds} s)', day: 'Day {day}', submission: 'Submission post', none: 'None.', youtube: 'YouTube' } };
+const S = { readmeBip: { demoVideo: 'Demo video ({seconds} s)', day: 'Day {day}', submission: 'Submission post', none: 'None.', youtube: 'YouTube ({seconds} s)', loom: 'Loom copy' } };
 
 test('published lists sent posts with a url in time order, then the submission post', () => {
   assert.deepEqual(published(fixture).map((p) => p.url), [
@@ -46,7 +46,7 @@ test('replaceBlock throws when a marker is missing', () => {
 });
 
 test('a link written by hand into the bip block is caught', () => {
-  const doc = render('<p><!-- video:start --><!-- video:end --></p>\n<!-- bip:start -->\n<!-- bip:end -->\n', fixture, S);
+  const doc = render('<p><!-- video:start --><!-- video:end --></p>\n<!-- videos:start -->\n<!-- videos:end -->\n<!-- bip:start -->\n<!-- bip:end -->\n', fixture, S);
   assert.deepEqual(unknownLinks(doc, fixture), []);
   const forged = doc.replace('<!-- bip:end -->', '- 2026-12-05: [Day 6](https://x.com/acct/status/666)\n<!-- bip:end -->');
   assert.deepEqual(unknownLinks(forged, fixture), ['https://x.com/acct/status/666']);
@@ -70,13 +70,22 @@ for (const [lang, file] of Object.entries(READMES)) {
   });
 }
 
-test('the YouTube copy is its own block, written only when demoVideo.youtube is set', () => {
-  assert.equal(blocks(fixture, S).youtube, '');
-  const yt = { ...fixture, readme: { demoVideo: { ...fixture.readme.demoVideo, youtube: 'https://youtu.be/xyz' } } };
-  const b = blocks(yt, S);
-  assert.ok(!b.video.includes('youtu.be'));
-  assert.equal(b.youtube, '<a href="https://youtu.be/xyz">▶︎ YouTube</a> · ');
-  const doc = '<p><!-- video:start --><!-- video:end --></p>\n<!-- bip:start -->\n<!-- bip:end -->\n<p><!-- youtube:start --><!-- youtube:end --><a href="/">Live</a></p>\n';
-  assert.ok(render(doc, yt, S).includes('<!-- youtube:start --><a href="https://youtu.be/xyz">▶︎ YouTube</a> · <!-- youtube:end --><a href="/">Live</a>'));
-  assert.throws(() => render(doc.replace('<!-- youtube:start -->', ''), yt, S), /youtube/);
+test('the header carries one video link; the Video section lists every copy of the same video (PL-40)', () => {
+  const lm = { ...fixture, readme: { demoVideo: { url: 'https://youtu.be/xyz', seconds: 90, loom: 'https://www.loom.com/share/abc' } } };
+  const b = blocks(lm, S);
+  assert.equal(b.video, '<a href="https://youtu.be/xyz">▶︎ Demo video (90 s)</a>');
+  assert.ok(!b.video.includes('loom.com'));
+  assert.equal(b.videos, '- YouTube (90 s): https://youtu.be/xyz\n- Loom copy: https://www.loom.com/share/abc');
+  assert.equal(blocks(fixture, S).videos, '- YouTube (90 s): https://www.loom.com/share/abc');
+  const doc = '<p><!-- video:start --><!-- video:end --></p>\n<!-- videos:start -->\n<!-- videos:end -->\n<!-- bip:start -->\n<!-- bip:end -->\n';
+  assert.ok(render(doc, lm, S).includes('<!-- videos:start -->\n- YouTube (90 s): https://youtu.be/xyz\n- Loom copy: https://www.loom.com/share/abc\n<!-- videos:end -->'));
+  assert.throws(() => render(doc.replace('<!-- videos:start -->', ''), lm, S), /videos/);
 });
+
+for (const [lang, file] of Object.entries(READMES)) {
+  test(`${file}: exactly one video link in the first 60 lines (the header), and it is the configured one`, () => {
+    const head = read(file).split('\n').slice(0, 60).join('\n');
+    const links = [...head.matchAll(/https:\/\/(?:youtu\.be|www\.youtube\.com|www\.loom\.com|vimeo\.com)\/[^\s"')<]+/g)].map((m) => m[0]);
+    assert.deepEqual([...new Set(links)], [bip.readme.demoVideo.url], `${lang} header videos`);
+  });
+}
