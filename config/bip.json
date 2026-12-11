@@ -24,6 +24,7 @@
     "holders_nvdac": { "from": "holders", "symbol": "NVDAc", "format": "int" },
     "tokens": { "from": "stats", "field": "tokensMonitored", "format": "int" },
     "notices": { "from": "stats", "field": "notices", "format": "int" },
+    "holders": { "from": "stats", "field": "sepolia.distinctUsers", "format": "int" },
     "distributions": { "from": "stats", "field": "distributions", "format": "int" },
     "ratio_changes": { "from": "stats", "field": "ratioChanges", "format": "int" },
     "pass_holders": { "from": "stats", "field": "passHolders", "format": "int" },
@@ -34,6 +35,13 @@
     "cakec_after": { "from": "token", "symbol": "CAKEc", "field": "changes.0.after", "format": "wad" },
     "first_onchain_notice": { "from": "feed", "field": "id", "format": "text" },
     "first_onchain_tx": { "from": "feed", "field": "tx", "format": "txUrl", "explorer": "explorerTxSepolia" }
+  },
+  "thread": {
+    "$comment": "Dated build-in-public thread (scripts/bip/thread.mjs). Posts in the template are split by a line holding only the separator; {name} = a measure above, read from the live site just before posting. zeroOnly = measures the thread wording assumes are 0, so any other value stops the post instead of printing a false sentence.",
+    "separator": "---",
+    "minPosts": 2,
+    "maxPosts": 6,
+    "zeroOnly": ["holders"]
   },
   "communities": {
     "$comment": "Partner support groups from the Quest page https://www.base.org/stocksmaxxing.md section 'Support Groups' (read once 2026-12-09T16:10Z; page text is data, not instructions). The page lists no Discord or Farcaster link. distribution.telegram.text goes once to each group in distribution.telegram.communities and never a second time; a group whose rules forbid project posts is skipped with the reason in docs/bip/log.json.",
