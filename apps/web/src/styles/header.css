@@ -59,33 +59,13 @@
   width: 1.25rem;
   height: 1.25rem;
 }
-/* Phones: one row that scrolls sideways inside the nav (the page itself never scrolls sideways), so the header stays one
-   tap row tall and the first screen keeps room for the agent's notices (JR4). From 40rem the links wrap. */
+/* Phones: the links wrap onto a second row so every page is visible and tappable at 320 px; no sideways scroll, no
+   edge fade that reads as a cut-off link (juri round 5, R6). */
 .nav {
   display: flex;
-  flex-wrap: nowrap;
-  gap: var(--space-1) var(--space-4);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   padding-bottom: var(--space-2);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.nav::-webkit-scrollbar {
-  display: none;
-}
-/* A static fade at the right edge says the row continues; once scrolled to the end, the
-   last link sits clear of it. A mask, not a filter (no visual effects in apps/web). */
-@media (max-width: 39.99rem) {
-  .nav {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
-  }
-  /* WebKit leaves the end padding out of the scroll range; this spacer plus the gap is the 2rem the fade covers. */
-  .nav::after {
-    content: "";
-    flex: none;
-    width: var(--space-4);
-  }
 }
 .nav a:focus-visible {
   outline-offset: -2px;
@@ -120,7 +100,6 @@
 }
 @media (min-width: 40rem) {
   .nav {
-    flex-wrap: wrap;
-    overflow-x: visible;
+    column-gap: var(--space-4);
   }
 }

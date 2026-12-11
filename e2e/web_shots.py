@@ -4,7 +4,8 @@ deploy when PEGANG_BASE_URL is set (for example the pegang-api container address
 Chromium desktop 1440 and WebKit iPhone 13 (390 px), plus WebKit at 320 px; EN and BM; pages /, /w/<recorded holder>, /t/NVDAc, /c/NVDAc,
 /weekly/2026-11-16, /tokens, /feed, /n/1, /stats, /about, /docs, /ask, /inbox, /pass, /p/<recorded holder>. Fails on console errors, horizontal overflow (also with a source note open after scrolling), text
 below WCAG AA contrast, or (on the phone runs) any visible link, button or summary smaller than 44 x 44 CSS px, source notes open too, or (on desktop) any feed text column under 12rem,
-a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px.
+a form field, link or button without an accessible name, an image without alt, or a keyboard focus ring that is not a solid outline of at least 2 px, more than three rendered type families, or (phones) a main nav link
+outside the viewport or covered.
 On a deploy (PEGANG_BASE_URL) with flags.sepolia_relay on, /pass and /stats must show the testnet label (i18n home.netSepolia) as visible text in both languages.
 With /api/meta mintUi on, /pass shows the Base Account button (J2h); the home page carries the fc:miniapp tag exactly when /api/meta miniapp is on (J2g).
 Screenshots go to the directory given as the first argument.
@@ -98,6 +99,19 @@ FOCUS_JS = """
   return { tag: `${e.tagName}.${e.className}`, style: s.outlineStyle, width: parseFloat(s.outlineWidth) }; }
 """
 OVERFLOW_JS = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+# J5a (juri round 5 R6): every main nav link sits wholly inside the viewport and is not covered; reports the ones that do not.
+NAV_JS = """() => [...document.querySelectorAll('header .nav a')].filter((a) => {
+  const r = a.getBoundingClientRect();
+  if (r.left < 0 || r.right > document.documentElement.clientWidth || r.width === 0) return true;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !hit || !a.contains(hit);
+}).map((a) => a.textContent.trim())"""
+# J5a (juri round 5 R4/R9): the rendered type families (first family of every visible element with text); the house cap is three.
+FONT_MAX = 3
+FONTS_JS = """() => [...new Set([...document.querySelectorAll('body *')].filter((e) => {
+  if (!e.getClientRects().length) return false;
+  return [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName);
+}).map((e) => getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, '')))]"""
 CULPRIT_JS = """
 () => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('body *')]
   .filter((e) => e.getBoundingClientRect().right > w + 1).slice(-3).map((e) => `${e.tagName}.${e.className}`); }
@@ -193,6 +207,14 @@ def main(out: Path) -> int:
                         if over > 0:
                             failures.append(f"{tag}: horizontal overflow {over}px {page.evaluate(CULPRIT_JS)}")
                         phone = name != "chromium-1440"
+                        cut = page.evaluate(NAV_JS) if phone else []
+                        if cut:
+                            failures.append(f"{tag}: nav links cut off or covered {cut}")
+                        fams = page.evaluate(FONTS_JS)
+                        if len(fams) > FONT_MAX:
+                            failures.append(f"{tag}: {len(fams)} type families {fams}")
+                        if key == "home" and phone:
+                            page.locator("header.hdr").screenshot(path=str(out / f"pegang-nav-{lang}-{name}{DARK}.png"))
                         small = page.evaluate(TAP_JS, TAP_MIN) if phone else []
                         if small:
                             failures.append(f"{tag}: {len(small)} touch targets under {TAP_MIN}px {small[:4]}")

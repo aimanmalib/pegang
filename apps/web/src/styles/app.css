@@ -3,6 +3,20 @@
 *::after {
   box-sizing: border-box;
 }
+/* Form controls take the page font; browsers default them to their own (-webkit-standard), a fourth face. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+/* Code-like elements default to the browser's monospace; the house mono replaces it. */
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--mono);
+}
 html {
   background: var(--paper);
   color: var(--ink);
