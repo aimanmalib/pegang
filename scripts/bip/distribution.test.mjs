@@ -17,7 +17,7 @@ const LONGEST = 'W'.repeat(dist.symbolMaxChars);
 test('distribution block has the agreed shape', () => {
   assert.equal(dist.repliesPerDay, 5);
   assert.equal(dist.maxAgeHours, 72);
-  assert.ok(dist.replyTemplates.length >= 1 && dist.replyTemplates.length <= 3);
+  assert.ok(dist.replyTemplates.length >= 1 && dist.replyTemplates.length <= 4);
   assert.ok(dist.replyTemplates.filter((t) => !t.needsLive).length >= 2, 'two templates usable before the pass is live');
   assert.ok(dist.excludeAuthors.includes('aimanmalib_'));
   assert.deepEqual([...dist.match.phrases].sort(), ['dividend', 'multiplier'], 'KP31: only multiplier or dividend as phrases');
@@ -53,6 +53,25 @@ test('a template or message that names the pass or the follow is marked needsLiv
   }
   if (live.test(dist.telegram.text)) assert.equal(dist.telegram.needsLive, true);
   assert.ok(telegram({}, cfg).errors.includes('needs the live pass or follow flow'));
+});
+
+test('J5d T8: the builder reply names the event, links the home page, asks for nothing and stays in the daily reply quota', () => {
+  const t = dist.replyTemplates.find((x) => x.id === 'builder');
+  assert.ok(t, 'builder template present');
+  assert.equal(t.needsSymbol, false);
+  assert.ok(!t.needsLive, 'usable before the pass is live');
+  const r = reply({ id: 'builder' }, cfg);
+  assert.deepEqual(r.errors, [], r.text);
+  assert.ok(r.length <= dist.maxChars, String(r.length));
+  assert.match(r.text, /Stocks Maxxing/);
+  assert.match(r.text, /pegang\.sasateguh\.com/);
+  assert.doesNotMatch(r.text, /\b(like|retweet|repost|vote|follow me|reward|airdrop|giveaway)\b/i);
+  // Same quota: five posts in a day still give five replies, whatever template each one gets.
+  const now = '2026-12-12T10:00:00Z';
+  const posts = Array.from({ length: 8 }, (_, i) => ({ url: `https://x.com/u${i}/status/${100 + i}`, pengarang: `U @u${i}`, masa: '2026-12-12T09:00:00Z', teks: 'the dividend multiplier changed' }));
+  const { picked } = selectReplies(posts, { now, symbols: [] }, cfg);
+  assert.equal(picked.length, dist.repliesPerDay);
+  assert.ok(picked.some((p) => p.template === 'builder'), 'phrase posts rotate through the builder reply');
 });
 
 test('each broken rule is named', () => {
@@ -117,7 +136,8 @@ test('selection: on topic, newest first, one per author, within age, never exclu
   assert.deepEqual(picked.map((p) => p.author), ['alpha', 'theta']);
   assert.equal(picked[0].symbol, 'NVDAc');
   assert.match(picked[0].text, /\/t\/NVDAc\b|pegang\.sasateguh\.com$/);
-  assert.equal(picked[1].template, 'wallet', 'a phrase-only post gets the template without a symbol');
+  assert.equal(dist.replyTemplates.find((t) => t.id === picked[1].template).needsSymbol, false, 'a phrase-only post gets a template without a symbol');
+  assert.equal(picked[1].symbol, null);
   const why = Object.fromEntries(skipped.map((s) => [s.url.split('/')[3] + s.url.slice(-4), s.reason]));
   assert.ok(Object.values(why).includes('author already has a reply'));
   assert.ok(Object.values(why).includes('off topic'));
