@@ -157,7 +157,7 @@ Senarai penuh dalam [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## Video
 
-Demo (116 s) menunjukkan dompet pemegang, halaman token, notis ejen di Base Sepolia dan satu panggilan MCP. Video yang sama di dua tempat:
+Demo (116 s) menunjukkan notis SNDKc yang disiarkan tujuh jam sebelum perubahan berkuat kuasa, dompet pemegang dalam unit setara saham, suapan notis dan laporan mingguan, satu transaksi notis di Base Sepolia, halaman Holder Pass, Tanya Pegang menolak memberi nasihat, serta API, pelayan MCP (empat alat baca sahaja) dan fail kemahiran. Video yang sama di dua tempat:
 
 <!-- videos:start -->
 - YouTube (tidak tersenarai, 116 s): https://youtu.be/CRYd3v8kPPE

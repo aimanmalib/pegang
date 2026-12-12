@@ -154,7 +154,7 @@ See [`docs/SECURITY.md`](docs/SECURITY.md) for the full list.
 
 ## Video
 
-The demo (116 s) shows a holder wallet, a token page, an agent notice on Base Sepolia and an MCP call. The same video in two places:
+The demo (116 s) shows the SNDKc notice posted seven hours before the change took effect, a holder wallet in share equivalents, the notice feed and weekly report, one notice transaction on Base Sepolia, the Holder Pass page, Ask Pegang declining to give advice, and the API, MCP server (four read-only tools) and skill file. The same video in two places:
 
 <!-- videos:start -->
 - YouTube (Unlisted, 116 s): https://youtu.be/CRYd3v8kPPE
