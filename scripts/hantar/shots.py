@@ -3,6 +3,7 @@
 
 Usage (host): ujian-pelayar.sh python3 scripts/hantar/shots.py [base-url]   (default https://pegang.sasateguh.com)
 The wallet is a public holder address already used by e2e/web_shots.py; the app shows it shortened.
+Requests to the site carry x-pegang-measure: 1, so taking these images is never counted as use (/stats usage).
 """
 import sys
 from pathlib import Path
@@ -23,6 +24,12 @@ PAGES = [
 PHONE = [("06-wallet-iphone13.png", f"/w/{WALLET}")]
 
 
+def measured(ctx):
+    """Mark same-origin requests as measurement traffic; other hosts get no extra header (no CORS preflight)."""
+    ctx.route(BASE + "/**", lambda r: r.continue_(headers={**r.request.headers, "x-pegang-measure": "1"}))
+    return ctx
+
+
 def capture(page, errors: list[str], shots: list[tuple[str, str]]) -> None:
     page.on("console", lambda m: errors.append(f"{page.url}: {m.text}") if m.type == "error" else None)
     for name, path in shots:
@@ -40,10 +47,10 @@ def main() -> int:
         logo.set_content(f"<html><body style='margin:0'>{(IMG / 'logo.svg').read_text()}</body></html>")
         logo.locator("svg").screenshot(path=str(IMG / "logo-512.png"), omit_background=True)
         ctx = b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=4 / 3, locale="en-US")
-        capture(ctx.new_page(), errors, PAGES)
+        capture(measured(ctx).new_page(), errors, PAGES)
         b.close()
         w = p.webkit.launch()
-        capture(w.new_context(**p.devices["iPhone 13"], locale="en-US").new_page(), errors, PHONE)
+        capture(measured(w.new_context(**p.devices["iPhone 13"], locale="en-US")).new_page(), errors, PHONE)
         w.close()
     for e in errors:
         print("console error:", e)

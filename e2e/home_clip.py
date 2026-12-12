@@ -1,7 +1,7 @@
 """Home page demo clip on the live site (H6): the video element plays in WebKit iPhone 13 and Chromium desktop, without console
 errors, and the page does not scroll sideways at 320 px. Writes one screenshot per browser to the folder given as argv[1].
 Usage (host): PEGANG_BASE_URL=https://pegang.sasateguh.com ujian-pelayar.sh python3 e2e/home_clip.py <out-dir>
-GET only: every other request method is aborted.
+GET only: every other request method is aborted. Requests to the site carry x-pegang-measure: 1 (never counted as use).
 """
 import json
 import os
@@ -27,7 +27,8 @@ with sync_playwright() as p:
     for name, engine, opts in runs:
         b = engine.launch()
         ctx = b.new_context(**opts, locale="en-US")
-        ctx.route("**/*", lambda r: r.continue_() if r.request.method in ("GET", "HEAD") else r.abort())
+        ctx.route("**/*", lambda r: r.abort() if r.request.method not in ("GET", "HEAD") else r.continue_(
+            headers={**r.request.headers, "x-pegang-measure": "1"}) if r.request.url.startswith(BASE + "/") else r.continue_())
         pg = ctx.new_page()
         errors: list[str] = []
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
