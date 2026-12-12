@@ -111,6 +111,41 @@
       "messageId": 2850,
       "sentAt": "2026-12-11T00:08:23Z",
       "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "o1exchange",
+      "messageId": 1004,
+      "sentAt": "2026-12-12T01:31:44Z",
+      "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "stonksexchange",
+      "messageId": 418,
+      "sentAt": "2026-12-12T01:32:04Z",
+      "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "feelcash",
+      "messageId": 744,
+      "sentAt": "2026-12-12T01:32:25Z",
+      "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "clanker",
+      "messageId": 589,
+      "sentAt": "2026-12-12T01:32:46Z",
+      "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "telegram-others",
+      "community": "sento",
+      "messageId": 116519,
+      "sentAt": "2026-12-12T01:33:07Z",
+      "text": "distribution.telegramOthers.text"
     }
   ]
 }
