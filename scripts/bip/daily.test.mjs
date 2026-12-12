@@ -101,9 +101,9 @@ const fakeFetch = async (url) => {
   return FIXTURES[key];
 };
 
-test('every dated post builds ready from fixtures, within the length limit', async () => {
-  for (const p of bip.posts.filter((x) => x.date && !x.status)) {
-    const post = await buildPost({ date: p.date, now: Date.now(), fetchJson: fakeFetch });
+test('every dated first post of a day builds ready from fixtures, within the length limit', async () => {
+  for (const p of bip.posts.filter((x) => x.date && !x.status && x.second !== true)) {
+    const post = await buildPost({ date: p.date, n: p.n, now: Date.now(), fetchJson: fakeFetch });
     assert.deepEqual(post.errors, [], `${p.date}: ${post.text}`);
     assert.ok(post.length <= rules.maxChars);
     assert.ok(post.media, `${p.date}: media page key`);

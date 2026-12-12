@@ -48,6 +48,7 @@ Pos kemajuan yang diterbitkan dari akaun projek di X, yang terawal dahulu. Senar
 - 2026-12-09: [Hari 25](https://x.com/aimanmalib_/status/2130649211217781212)
 - 2026-12-09: [Pos hantaran](https://x.com/aimanmalib_/status/2130664564530520267)
 - 2026-12-11: [Hari 26](https://x.com/aimanmalib_/status/2131179937952600395)
+- 2026-12-12: [Hari 28](https://x.com/aimanmalib_/status/2131547983099633852)
 <!-- bip:end -->
 
 ## Apa yang berfungsi hari ini

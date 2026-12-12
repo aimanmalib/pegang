@@ -68,6 +68,12 @@ export function sentPosts(bip) {
   return sent.sort((x, y) => String(x.sentAt ?? x.date).localeCompare(String(y.sentAt ?? y.date)));
 }
 
+/** The link a top-posts slot shows: for a thread, its last post (the one carrying the day's numbers), else the post itself. */
+export function topUrl(post) {
+  const last = Array.isArray(post?.threadUrls) ? post.threadUrls.at(-1) : null;
+  return typeof last === 'string' && /\/status\/\d+/.test(last) ? last : post.url;
+}
+
 /**
  * Form boxes to tick: the options whose symbol (after aliases, form label -> engine symbol) the engine monitored that day.
  * Without a measured symbol list nothing is ticked and the slot stays missing.
@@ -114,7 +120,7 @@ export function slotValues({ audit, auditAt, stats, holders, bip, submission = {
   const sent = sentPosts(bip);
   if (sent.length) v.post_urls = sent.map((p) => p.url).join('\n');
   const top = sent.filter((p) => p.url !== bip?.submissionPost?.url).reverse().slice(0, submission.topPosts ?? 3);
-  if (top.length) v.top_posts = top.map((p) => p.url).join('\n');
+  if (top.length) v.top_posts = top.map(topUrl).join('\n');
   put('submission_post_url', bip?.submissionPost?.url);
   put('bankr_catalog', bankrCatalog(bip?.bankrSkill));
   for (const [k, x] of Object.entries(owner)) put(k, x);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bankrCatalog, build, metricsOrderProblems, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, xCheck } from './fill.mjs';
+import { bankrCatalog, build, metricsOrderProblems, checkRepoOrDocs, chooseRepoOrDocs, chooseSocials, linkValues, fill, html, newest, ownerValues, pasteValue, sections, slotValues, stampOf, tickedStocks, topUrl, xCheck } from './fill.mjs';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -135,6 +135,15 @@ test('top posts: newest first, at most topPosts, never the submission post; post
   const w = slotValues({ bip, submission: SUBMISSION });
   assert.equal(w.post_urls, 'https://x.com/a/status/1\nhttps://x.com/a/status/2\nhttps://x.com/a/status/3\nhttps://x.com/a/status/4');
   assert.equal(slotValues({ bip: { posts: [] } }).top_posts, undefined);
+});
+
+test('top posts: a thread links its last post (the numbers), post_urls keep the opener', () => {
+  const thread = { status: 'sent', url: 'https://x.com/a/status/90', sentAt: '2026-12-13T00:00:00Z',
+    threadUrls: ['https://x.com/a/status/90', 'https://x.com/a/status/91', 'https://x.com/a/status/95'] };
+  const v = slotValues({ bip: { ...bip, posts: [...bip.posts, thread] }, submission: SUBMISSION });
+  assert.equal(v.top_posts.split('\n')[0], 'https://x.com/a/status/95');
+  assert.ok(v.post_urls.endsWith('https://x.com/a/status/90'));
+  assert.equal(topUrl({ url: 'https://x.com/a/status/7', threadUrls: ['not a status'] }), 'https://x.com/a/status/7');
 });
 
 test('owner values come from the fact register command, with the prefix once; an unreadable value stays absent', () => {
