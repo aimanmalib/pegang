@@ -213,8 +213,12 @@ test('distribution log: entries have a known kind; telegram goes once per commun
   for (const [day, n] of Object.entries(perDay)) assert.ok(n <= cfg.distribution.repliesPerDay, `${day}: ${n} replies`);
   const sc = log.entries.filter((e) => e.kind === 'showcase');
   assert.ok(sc.length <= 1, 'one Showcase message in the Quest');
+  // The submission post can be replaced (J6b: video v4); a Showcase reply sent earlier stays under the post that was current then.
+  const submissionPosts = [cfg.submissionPost, ...(cfg.submissionPost.earlier ?? [])];
   for (const e of sc) {
-    assert.equal(e.target, cfg.submissionPost.url, 'Showcase reply sits under our submission post');
+    const under = submissionPosts.find((p) => p.url === e.target);
+    assert.ok(under, `Showcase reply sits under one of our submission posts: ${e.target}`);
+    assert.ok(Date.parse(e.sentAt) >= Date.parse(under.sentAt), 'Showcase reply comes after the post it answers');
     const url = e.url.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);
     assert.ok(url && ours.includes(url[1].toLowerCase()), `showcase url is on the project account: ${e.url}`);
     assert.ok(!Number.isNaN(Date.parse(e.sentAt)), e.sentAt);
