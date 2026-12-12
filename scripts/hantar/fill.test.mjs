@@ -199,11 +199,24 @@ test('a section that opens with a fenced block pastes the block with its line br
   assert.deepEqual(pasteValue('First line\nsame paragraph.\n\nNote.'), { value: 'First line same paragraph.', note: 'Note.' });
 });
 
-test('the PH7 field texts are pasted as written (slots only where a number is measured on the day)', () => {
+test('the filled Project Details answer stays inside the budget in config/submission.json (PH9 6.2)', () => {
+  const rules = json('config/bip.json').rules;
+  const values = slotValues({ audit, auditAt: '2026-12-08T16:06:00Z', stats, holders, bip, submission: SUBMISSION, owner, repoOrDocs: 'https://pegang.sasateguh.com/docs', socials: 'https://x.com/aimanmalib_' });
+  const pd = build(REAL, values, rules).fields.find((f) => f.title === 'Project Details').value;
+  const { maxWords, maxChars } = SUBMISSION.projectDetailsBudget;
+  assert.doesNotMatch(pd, /\{[a-z_]+\}/, 'every slot is filled before measuring');
+  assert.ok(pd.split(/\s+/).filter(Boolean).length <= maxWords, `words over ${maxWords}`);
+  assert.ok(pd.length <= maxChars, `characters over ${maxChars}`);
+  const over = `${pd} ${'word '.repeat(maxWords)}`;
+  assert.ok(over.split(/\s+/).filter(Boolean).length > maxWords, 'the check fails on a text past the budget');
+});
+
+test('the PH7/PH9 field texts are pasted as written (slots only where a number is measured on the day)', () => {
   const body = new Map(sections(REAL));
   const v = (s) => pasteValue(body.get(s)).value;
   assert.equal(v('One liner'), 'Pegang is an agent for people who already hold Coinbase tokenized stocks on Base. It reads {tokens} tokens every 5 minutes, writes a notice when a multiplier changes, and shows any wallet in share-equivalent units with the block behind each number.');
-  assert.match(v('Project Details'), /10 Dec: offered the read-only skill to the BankrBot\/skills catalog \(pull request 915\)\.$/m);
+  // (iii) = PH9 6.2: the 10 Dec line names the MCP Registry and Glama listings (BUILD-LOG MC2) before the Bankr pull request.
+  assert.match(v('Project Details'), /10 Dec: the MCP server was listed in the official MCP Registry and on Glama, and I offered the read-only skill to the BankrBot\/skills catalog \(pull request 915\)\.$/m);
   assert.match(v('Support needed'), /^I need to reach people who already hold tokenized stocks\./);
   assert.match(v('Core metrics and analytics source'), /^Quest period: 5 Nov to 12 Dec 2026\./);
   const live = REAL.match(/Live on Base Mainnet/gi) ?? [];

@@ -11,5 +11,10 @@
   "repoOrDocs": {
     "repo": "aimanmalib/pegang",
     "docsLinks": ["https://pegang.sasateguh.com/docs", "https://pegang.sasateguh.com/openapi.json", "https://pegang.sasateguh.com/skill.md"]
+  },
+  "projectDetailsBudget": {
+    "$comment": "Length budget for the filled Project Details answer (i)-(iv), set in the round-6 review: the form states no limit, so this keeps the four answers readable on one screen. scripts/hantar/fill.test.mjs checks the filled text against it.",
+    "maxWords": 420,
+    "maxChars": 2600
   }
 }
