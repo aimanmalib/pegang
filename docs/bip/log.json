@@ -146,6 +146,17 @@
       "messageId": 116519,
       "sentAt": "2026-12-12T01:33:07Z",
       "text": "distribution.telegramOthers.text"
+    },
+    {
+      "kind": "showcase-roundup",
+      "target": "https://x.com/buildonbase/status/2131441455801720858",
+      "url": "https://x.com/aimanmalib_/status/2131699267668750590",
+      "sentAt": "2026-12-12T10:34:45Z",
+      "projects": [
+        "Pegang",
+        "Sharefeed",
+        "Sampul"
+      ]
     }
   ]
 }

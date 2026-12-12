@@ -178,7 +178,7 @@ test('selection: a url that is not the author status page, or a future or missin
 
 test('distribution log: entries have a known kind; telegram goes once per community; replies never repeat an author', () => {
   const log = readJson('docs/bip/log.json');
-  const kinds = new Set(['reply', 'telegram', 'telegram-others', 'showcase', 'skipped']);
+  const kinds = new Set(['reply', 'telegram', 'telegram-others', 'showcase', 'showcase-roundup', 'skipped']);
   for (const e of log.entries) assert.ok(kinds.has(e.kind), e.kind);
   const tg = log.entries.filter((e) => e.kind === 'telegram');
   assert.equal(new Set(tg.map((e) => e.community)).size, tg.length, 'one message per community');
@@ -222,6 +222,16 @@ test('distribution log: entries have a known kind; telegram goes once per commun
     const url = e.url.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);
     assert.ok(url && ours.includes(url[1].toLowerCase()), `showcase url is on the project account: ${e.url}`);
     assert.ok(!Number.isNaN(Date.parse(e.sentAt)), e.sentAt);
+  }
+  // J7e (ADR 0075): one reply naming the three entries, under a post written by @buildonbase itself; kept apart from `showcase`.
+  const roundup = log.entries.filter((e) => e.kind === 'showcase-roundup');
+  assert.ok(roundup.length <= 1, 'one roundup reply in the Quest');
+  for (const e of roundup) {
+    assert.match(e.target, /^https:\/\/x\.com\/buildonbase\/status\/\d+$/i, 'roundup answers a post by @buildonbase');
+    const url = e.url.match(/^https:\/\/x\.com\/(\w+)\/status\/\d+$/);
+    assert.ok(url && ours.includes(url[1].toLowerCase()), `roundup url is on the project account: ${e.url}`);
+    assert.ok(!Number.isNaN(Date.parse(e.sentAt)), e.sentAt);
+    assert.ok(Array.isArray(e.projects) && e.projects.includes('Pegang'), 'roundup names Pegang');
   }
   assert.ok(!/0x[0-9a-fA-F]{40}/.test(JSON.stringify(log)), 'no wallet addresses');
 });
